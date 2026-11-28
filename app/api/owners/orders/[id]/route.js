@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
 import { assertManagedBranch } from "@/lib/owner-scope";
+import { deductForOrder } from "@/lib/inventory/deductForOrder"; // ← ADD
 
 const ORDER_INCLUDE = {
   order_items: {
@@ -139,11 +140,10 @@ export async function PATCH(request, { params }) {
     }
 
     // ── Payment gate for ONLINE orders ──
-    // Buyer-placed orders (source = "customer" or "qr") cannot advance until
-    // payment_status becomes "paid". They can still be rejected / cancelled.
     const isOnline = existing.source === "customer" || existing.source === "qr";
     const isAdvancing = ADVANCING.includes(body.status);
-    const isPaid = existing.payment_status === "paid";
+    const isPaid =
+      existing.payment_status === "paid" || existing.status === "paid";
 
     if (isOnline && isAdvancing && !isPaid) {
       return NextResponse.json(
@@ -166,6 +166,19 @@ export async function PATCH(request, { params }) {
       data,
       include: ORDER_INCLUDE,
     });
+
+    // ↓ ADD: deduct inventory the FIRST time this order hits "paid"
+    const becamePaid = updated.status === "paid" && existing.status !== "paid";
+    if (becamePaid) {
+      try {
+        await deductForOrder(id, user.id);
+      } catch (err) {
+        // Don't fail the payment if inventory fails.
+        // deductForOrder is idempotent — a retry won't double-deduct.
+        console.error("Inventory deduction failed for order", id, err);
+      }
+    }
+    // ↑ END ADD
 
     // Free the table when the order reaches a terminal state
     if (updated.table_session_id && TERMINAL.includes(updated.status)) {

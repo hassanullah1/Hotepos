@@ -12,9 +12,11 @@ import {
   X,
   Loader2,
   AlertCircle,
+  BookOpen,
 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { useAdminPreferences } from "@/providers/AdminPreferencesProvider";
+import RecipeModal from "@/components/RecipeModal";
 
 const HOTEL_PROFILE_PATH = "/admin/profile";
 const HESABPAY_PATTERN = /^07\d{8}$/;
@@ -42,6 +44,7 @@ const EMPTY_ITEM = {
   image_url: "",
   unit_id: "",
   unit_quantity: "",
+  product_kind: "prepared",
 };
 
 const inputClass =
@@ -66,8 +69,6 @@ export default function MenuPage() {
   const [me, setMe] = useState(null);
   const isOwner = me?.role === "hotel_owner";
   const isBranchManager = me?.role === "branch_manager";
-  // Owners edit the hotel-wide menu. Branch managers only edit their branch
-  // (price override, available, online).
   const canEditCatalog = isOwner;
 
   const [hotels, setHotels] = useState([]);
@@ -86,6 +87,7 @@ export default function MenuPage() {
   const [loadingItems, setLoadingItems] = useState(false);
   const [categoryForm, setCategoryForm] = useState(null);
   const [itemForm, setItemForm] = useState(null);
+  const [recipeFor, setRecipeFor] = useState(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -280,8 +282,6 @@ export default function MenuPage() {
 
   useEffect(() => {
     if (!me) return;
-    // /api/owners/hotel/:id is owner-only, so branch managers skip the lookup
-    // (avoids the 404). The server is the final authority anyway.
     if (!isOwner) {
       setHesabpayStatus("valid");
       return;
@@ -397,6 +397,7 @@ export default function MenuPage() {
         i.unit_quantity != null && i.unit_quantity !== ""
           ? String(i.unit_quantity)
           : "",
+      product_kind: i.product_kind || "prepared",
     });
   }
 
@@ -408,7 +409,6 @@ export default function MenuPage() {
     setError("");
     const isEdit = !!itemForm.id;
 
-    // Branch managers can only update their own branch's item (never create).
     if (!canEditCatalog && !isEdit) {
       setError("Only the hotel owner can create menu items");
       setSaving(false);
@@ -434,7 +434,7 @@ export default function MenuPage() {
           product_category_id: itemForm.product_category_id || null,
           is_available: itemForm.is_available,
           is_online: itemForm.is_online,
-
+          product_kind: itemForm.product_kind || "prepared",
           unit_id: unitId,
           unit_quantity:
             unitId &&
@@ -445,7 +445,6 @@ export default function MenuPage() {
               : null,
         }
       : {
-          // branch manager: branch-level fields only
           branch_id: branchId,
           price_override:
             itemForm.price_override === "" || itemForm.price_override == null
@@ -494,7 +493,6 @@ export default function MenuPage() {
     }
   }
 
-  // Empty input = reset to the hotel's base price (price_override = null)
   async function quickPrice(i, newPrice) {
     const raw = String(newPrice).trim();
     const n = raw === "" ? null : Number(raw);
@@ -875,7 +873,7 @@ export default function MenuPage() {
                           {i.is_online ? "Online" : "POS only"}
                         </button>
 
-                        <div className="mt-auto pt-1 flex gap-4">
+                        <div className="mt-auto pt-1 flex gap-4 flex-wrap">
                           <button
                             onClick={() => openEditItem(i)}
                             className="inline-flex items-center gap-1 text-xs text-teal-700/70 hover:text-teal-700 dark:text-teal-300/70 dark:hover:text-teal-300"
@@ -883,6 +881,16 @@ export default function MenuPage() {
                             <Pencil size={13} />
                             {t.common.edit}
                           </button>
+                          {canEditCatalog && (
+                            <button
+                              onClick={() => setRecipeFor(i)}
+                              className="inline-flex items-center gap-1 text-xs text-amber-700/80 hover:text-amber-700 dark:text-amber-400/80 dark:hover:text-amber-400"
+                              title="Set which inventory ingredients this item uses"
+                            >
+                              <BookOpen size={13} />
+                              Recipe
+                            </button>
+                          )}
                           {canEditCatalog && (
                             <button
                               onClick={() => deleteItem(i)}
@@ -949,6 +957,17 @@ export default function MenuPage() {
           saving={saving}
           error={error}
           guardOnline={guardOnline}
+        />
+      )}
+
+      {recipeFor && branchId && (
+        <RecipeModal
+          menuItemId={recipeFor.id}
+          menuItemName={recipeFor.name}
+          productKind={recipeFor.product_kind}
+          branchId={branchId}
+          onClose={() => setRecipeFor(null)}
+          onSaved={loadItems}
         />
       )}
 
@@ -1287,89 +1306,59 @@ function ItemModal({
                 className="block w-full text-xs text-teal-900 dark:text-teal-100 file:me-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 file:cursor-pointer"
               />
               {uploadingImage && (
-                <p className="inline-flex items-center gap-1.5 text-xs text-teal-700 dark:text-teal-300">
+                <p className="text-[11px] text-teal-700/70 dark:text-teal-300/70 flex items-center gap-1">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  {t.branch.items.uploading}
+                  Uploading…
                 </p>
               )}
               {form.image_url && !uploadingImage && (
                 <button
                   type="button"
                   onClick={removeImage}
-                  className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                  className="text-[11px] text-red-600 hover:text-red-700 font-medium"
                 >
-                  {t.branch.items.removeImage}
+                  Remove image
                 </button>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className={labelClass}>
-                {t.branch.items.namePlaceholder || "Name"} *
-              </label>
-              <input
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass}>
-                {t.branch.items.categoryLabel || "Menu category"}
-              </label>
-              <select
-                value={form.category_id}
-                onChange={(e) =>
-                  setForm({ ...form, category_id: e.target.value })
-                }
-                className={inputClass}
-              >
-                <option value="">{t.branch.items.noCategory}</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className={labelClass}>
+              {t.branch.items.namePlaceholder || "Name"} *
+            </label>
+            <input
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className={inputClass}
+            />
           </div>
 
           <div>
             <label className={labelClass}>
-              {t.branch.items.productCategory ||
-                "Marketplace category (helps customers find it)"}
+              {t.branch.items.descriptionPlaceholder || "Description"}
             </label>
-            <select
-              value={form.product_category_id || ""}
+            <textarea
+              value={form.description}
               onChange={(e) =>
-                setForm({ ...form, product_category_id: e.target.value })
+                setForm({ ...form, description: e.target.value })
               }
+              rows={2}
               className={inputClass}
-            >
-              <option value="">
-                {t.branch.items.noProductCategory || "— Not tagged —"}
-              </option>
-              {productCategories.map((pc) => (
-                <option key={pc.id} value={pc.id}>
-                  {pc.icon ? `${pc.icon} ` : ""}
-                  {pc.name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>
-                {t.branch.items.basePrice || "Base price (hotel-wide)"} *
+                {t.branch.items.basePricePlaceholder || "Base price"} *
               </label>
               <input
                 required
                 type="number"
                 step="0.01"
+                min="0"
                 value={form.base_price}
                 onChange={(e) =>
                   setForm({ ...form, base_price: e.target.value })
@@ -1377,18 +1366,15 @@ function ItemModal({
                 dir="ltr"
                 className={inputClass}
               />
-              <p className="mt-1 text-[11px] text-teal-700/60 dark:text-teal-300/60">
-                Changing this affects every branch. Use the card's quick price
-                to set a per-branch override.
-              </p>
             </div>
             <div>
               <label className={labelClass}>
-                {t.branch.items.taxPlaceholder || "Tax rate %"}
+                {t.branch.items.taxRatePlaceholder || "Tax rate (%)"}
               </label>
               <input
                 type="number"
                 step="0.01"
+                min="0"
                 value={form.tax_rate}
                 onChange={(e) =>
                   setForm({ ...form, tax_rate: Number(e.target.value) })
@@ -1399,27 +1385,88 @@ function ItemModal({
             </div>
           </div>
 
-          {/* ── unit row (unit + quantity) ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>
-                {t.branch.items.unitLabel || "Unit (optional)"}
+                {t.branch.items.categoryPlaceholder || "Menu category"}
               </label>
               <select
-                value={form.unit_id || ""}
-                onChange={(e) => {
-                  const newUnitId = e.target.value;
-                  setForm({
-                    ...form,
-                    unit_id: newUnitId,
-                    unit_quantity: newUnitId ? form.unit_quantity : "",
-                  });
-                }}
+                value={form.category_id || ""}
+                onChange={(e) =>
+                  setForm({ ...form, category_id: e.target.value })
+                }
                 className={inputClass}
               >
                 <option value="">
-                  {t.branch.items.noUnit || "— No unit —"}
+                  {t.branch.items.noCategory || "— None —"}
                 </option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>
+                {t.branch.items.productCategoryPlaceholder ||
+                  "Product category (online chips)"}
+              </label>
+              <select
+                value={form.product_category_id || ""}
+                onChange={(e) =>
+                  setForm({ ...form, product_category_id: e.target.value })
+                }
+                className={inputClass}
+              >
+                <option value="">
+                  {t.branch.items.noProductCategory || "— None —"}
+                </option>
+                {productCategories.map((pc) => (
+                  <option key={pc.id} value={pc.id}>
+                    {pc.icon ? `${pc.icon} ` : ""}
+                    {pc.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Item type</label>
+            <select
+              value={form.product_kind || "prepared"}
+              onChange={(e) =>
+                setForm({ ...form, product_kind: e.target.value })
+              }
+              className={inputClass}
+            >
+              <option value="prepared">
+                Prepared dish — Kabli rice, kabab (tracked by counting)
+              </option>
+              <option value="packaged">
+                Packaged — Coca-Cola, water, beer (auto-deduct per sale)
+              </option>
+              <option value="retail">Retail item — sold as-is</option>
+              <option value="ingredient">Ingredient — not sold directly</option>
+            </select>
+            <p className="mt-1 text-[11px] text-teal-700/60 dark:text-teal-300/60">
+              Packaged items decrease inventory stock automatically when sold.
+              Prepared dishes are tracked by weekly counting.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={labelClass}>
+                {t.branch.items.unitPlaceholder || "Unit (serving)"}
+              </label>
+              <select
+                value={form.unit_id || ""}
+                onChange={(e) => setForm({ ...form, unit_id: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">{t.branch.items.noUnit || "— None —"}</option>
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
@@ -1430,68 +1477,62 @@ function ItemModal({
             </div>
             <div>
               <label className={labelClass}>
-                {t.branch.items.unitQuantityLabel || "Quantity"}
+                {t.branch.items.unitQtyPlaceholder || "Quantity"}
               </label>
               <input
                 type="number"
                 step="0.001"
-                value={form.unit_quantity ?? ""}
+                min="0"
+                value={form.unit_quantity}
                 onChange={(e) =>
                   setForm({ ...form, unit_quantity: e.target.value })
                 }
-                disabled={!form.unit_id}
-                placeholder="1, 250, 500…"
                 dir="ltr"
                 className={inputClass}
+                disabled={!form.unit_id}
               />
             </div>
           </div>
 
-          <p className="text-[11px] text-teal-700/60 dark:text-teal-300/60 -mt-2">
-            {t.branch.items.unitHint ||
-              "Shown on the public home page next to the price (e.g. “1 Plate”, “250 Gram”). Leave empty for items without a portion."}
-          </p>
-
-          <div>
-            <label className={labelClass}>
-              {t.branch.items.descriptionPlaceholder || "Description"}
+          <div className="flex flex-wrap gap-4">
+            <label className="flex items-center gap-2 text-sm text-teal-900 dark:text-teal-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={form.is_available}
+                onChange={(e) =>
+                  setForm({ ...form, is_available: e.target.checked })
+                }
+                className="h-4 w-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500"
+              />
+              {t.branch.items.availableLabel || "Available"}
             </label>
-            <textarea
-              rows={2}
-              value={form.description}
-              onChange={(e) =>
-                setForm({ ...form, description: e.target.value })
-              }
-              className={inputClass + " resize-none"}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-            <ToggleTile
-              checked={form.is_available}
-              onChange={(v) => setForm({ ...form, is_available: v })}
-              label={t.branch.items.available}
-            />
-            <ToggleTile
-              checked={form.is_kitchen}
-              onChange={(v) => setForm({ ...form, is_kitchen: v })}
-              label={t.branch.items.kitchen}
-            />
-            <ToggleTile
-              checked={form.is_online}
-              onChange={(v) => {
-                if (
-                  v &&
-                  typeof guardOnline === "function" &&
-                  !guardOnline(true)
-                )
-                  return;
-                setForm({ ...form, is_online: v });
-              }}
-              label={t.branch.items.online || "Online (this branch)"}
-              icon={form.is_online ? <Globe size={12} /> : <Store size={12} />}
-              accent={form.is_online ? "emerald" : undefined}
-            />
+            <label className="flex items-center gap-2 text-sm text-teal-900 dark:text-teal-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={form.is_kitchen}
+                onChange={(e) =>
+                  setForm({ ...form, is_kitchen: e.target.checked })
+                }
+                className="h-4 w-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500"
+              />
+              {t.branch.items.kitchenLabel || "Needs kitchen"}
+            </label>
+            <label className="flex items-center gap-2 text-sm text-teal-900 dark:text-teal-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={!!form.is_online}
+                onChange={(e) => {
+                  const next = e.target.checked;
+                  if (!guardOnline(next)) {
+                    e.target.checked = false;
+                    return;
+                  }
+                  setForm({ ...form, is_online: next });
+                }}
+                className="h-4 w-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500"
+              />
+              {t.branch.items.onlineLabel || "Available online"}
+            </label>
           </div>
         </div>
 
@@ -1519,7 +1560,7 @@ function ItemModal({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Branch manager: branch-only editor (price, available, online)      */
+/*  Branch manager: price override + this branch's availability/online */
 /* ------------------------------------------------------------------ */
 function BranchItemModal({
   t,
@@ -1578,63 +1619,56 @@ function BranchItemModal({
             </div>
           )}
 
-          <div className="flex items-center gap-3">
-            <div className="h-16 w-16 shrink-0 rounded-xl overflow-hidden border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center">
-              {form.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={form.image_url}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <ImageOff className="h-5 w-5 text-teal-400" />
-              )}
-            </div>
-            <p className="text-xs text-teal-700/70 dark:text-teal-300/70">
-              {t.branch.items.managerHint ||
-                "Item details are managed by the hotel owner. You can set the price, availability and online visibility for your branch."}
-            </p>
-          </div>
-
           <div>
             <label className={labelClass}>
-              {t.branch.items.branchPrice || "Price at this branch"}
+              {t.branch.items.priceOverridePlaceholder ||
+                "Price for this branch (empty = use hotel price)"}
             </label>
             <input
               type="number"
               step="0.01"
               min="0"
-              dir="ltr"
               value={form.price_override}
               onChange={(e) =>
                 setForm({ ...form, price_override: e.target.value })
               }
-              placeholder={String(form.base_price ?? "")}
+              dir="ltr"
               className={inputClass}
+              placeholder={String(form.base_price ?? "")}
             />
             <p className="mt-1 text-[11px] text-teal-700/60 dark:text-teal-300/60">
-              {t.branch.items.branchPriceHint ||
-                `Leave empty to use the hotel price (${form.base_price}).`}
+              Hotel base price: <b>{form.base_price}</b>
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <ToggleTile
-              checked={form.is_available}
-              onChange={(v) => setForm({ ...form, is_available: v })}
-              label={t.branch.items.available}
-            />
-            <ToggleTile
-              checked={form.is_online}
-              onChange={(v) => {
-                if (v && !guardOnline(true)) return;
-                setForm({ ...form, is_online: v });
-              }}
-              label={t.branch.items.online || "Online (this branch)"}
-              icon={form.is_online ? <Globe size={12} /> : <Store size={12} />}
-              accent={form.is_online ? "emerald" : undefined}
-            />
+          <div className="flex flex-col gap-3">
+            <label className="flex items-center gap-2 text-sm text-teal-900 dark:text-teal-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={form.is_available}
+                onChange={(e) =>
+                  setForm({ ...form, is_available: e.target.checked })
+                }
+                className="h-4 w-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500"
+              />
+              {t.branch.items.availableLabel || "Available at this branch"}
+            </label>
+            <label className="flex items-center gap-2 text-sm text-teal-900 dark:text-teal-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={!!form.is_online}
+                onChange={(e) => {
+                  const next = e.target.checked;
+                  if (!guardOnline(next)) {
+                    e.target.checked = false;
+                    return;
+                  }
+                  setForm({ ...form, is_online: next });
+                }}
+                className="h-4 w-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500"
+              />
+              {t.branch.items.onlineLabel || "Visible to online customers"}
+            </label>
           </div>
         </div>
 
@@ -1658,34 +1692,5 @@ function BranchItemModal({
         </div>
       </form>
     </div>
-  );
-}
-
-function ToggleTile({ checked, onChange, label, icon, accent }) {
-  const borderCls = checked
-    ? accent === "emerald"
-      ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/60 dark:bg-emerald-950/30"
-      : "border-teal-300 dark:border-teal-700 bg-teal-50/60 dark:bg-teal-900/30"
-    : "border-teal-200 dark:border-teal-800 bg-white dark:bg-teal-900/20";
-
-  return (
-    <label
-      className={`flex items-center gap-2 rounded-lg border px-3 py-2 cursor-pointer select-none transition-colors ${borderCls}`}
-    >
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500 shrink-0"
-      />
-      {icon && (
-        <span className="shrink-0 text-teal-700 dark:text-teal-300">
-          {icon}
-        </span>
-      )}
-      <span className="text-sm text-teal-900 dark:text-teal-100 truncate">
-        {label}
-      </span>
-    </label>
   );
 }

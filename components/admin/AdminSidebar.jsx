@@ -39,6 +39,7 @@ import {
   MessageCircle,
   ArrowRight,
   LayoutGrid,
+  Package,
 } from "lucide-react";
 
 /* ==================================================================
@@ -125,7 +126,13 @@ const NAV_ITEMS = [
     roles: ["hotel_owner", "branch_manager"],
     icon: UserCheck,
   },
-
+  {
+    href: "/admin/owners/inventory",
+    key: "inventory", // must match t.inventory.* in translations
+    section: "ops",
+    roles: ["hotel_owner", "branch_manager"],
+    icon: Package, // matches inventory, not staff
+  },
   /* ── RESTRICTED (plan-gated) ───────────────────────────────── */
   {
     href: "/admin/rooms",
