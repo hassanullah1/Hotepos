@@ -2,12 +2,15 @@
 
 import { usePathname } from "next/navigation";
 import { useAdminPreferences } from "@/providers/AdminPreferencesProvider";
-import { Sun, Moon, Globe } from "lucide-react";
+import { Sun, Moon, Globe, Download } from "lucide-react";
 
 export default function AdminTopbar() {
   const pathname = usePathname();
   const { t, theme, toggleTheme, lang, setLang, availableLanguages } =
     useAdminPreferences();
+
+  const APP_DOWNLOAD_URL =
+    "https://expo.dev/artifacts/eas/-r2YUdWYEpi21dB5w2wdzgdRlnCvAJkdSDCT7isXywA.apk";
 
   const pageTitle =
     pathname === "/admin"
@@ -28,6 +31,16 @@ export default function AdminTopbar() {
       </h1>
 
       <div className="flex shrink-0 items-center gap-2">
+        <a
+          href={APP_DOWNLOAD_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-orange-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-orange-700 active:scale-95"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Download App</span>
+        </a>
+
         <div className="relative">
           <Globe
             className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-400"
