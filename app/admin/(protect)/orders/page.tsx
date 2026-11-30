@@ -164,8 +164,10 @@ export default function OrdersPage() {
     (async () => {
       try {
         const res = await fetchWithAuth("/api/owners/hotel");
+
         if (handle401(res)) return;
         const data = await res.json();
+        console.log(data);
         setHotels(data.hotels || []);
         const only = data.hotels?.length === 1 ? data.hotels[0].id : "";
         setSelectedHotelId(data.selectedHotelId || only || "");
@@ -678,7 +680,15 @@ export default function OrdersPage() {
   }
 
   function printOrder(order: any) {
+    console.log(hotels);
     let target = "Takeaway";
+    const hotelName = hotels[0]?.name || "";
+    const branch = branches.find((b: any) => b.id === branchId) || null;
+    const branchName = branch?.name || "";
+    const branchPhone = branch?.phone || "";
+    const branchAddress = [branch?.address, branch?.city]
+      .filter(Boolean)
+      .join(", ");
     if (order.room_stay?.room?.room_number) {
       target = `Room ${order.room_stay.room.room_number}`;
       if (order.room_stay.guest_name)
@@ -737,6 +747,7 @@ export default function OrdersPage() {
       font-size: 12px;
       line-height: 1.3;
     }
+    .h-name { font-size: 15px; font-weight: 700; margin-bottom: 1mm; }
     .muted { color: #000; font-size: 11px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     td { padding: 2px 0; }
@@ -747,9 +758,15 @@ export default function OrdersPage() {
       body { -webkit-print-color-adjust: exact; }
     }
   </style></head><body>
-  <div class="center">
-    <div class="muted">${escapeHtml(target)} · ${created}</div>
-  </div>
+<div class="center" dir="rtl">
+  ${hotelName ? `<div class="h-name">${escapeHtml(hotelName)}</div>` : ""}
+  ${branchName ? `<div class="b-name">څانګه: ${escapeHtml(branchName)}</div>` : ""}
+  ${branchPhone ? `<div>موبایل: ${escapeHtml(branchPhone)}</div>` : ""}
+  ${branchAddress ? `<div class="muted">آدرس: ${escapeHtml(branchAddress)}</div>` : ""}
+</div>
+<div class="center">
+  <div class="muted">${escapeHtml(target)} · ${created}</div>
+</div>
   ${deliveryBlock}
   <hr/>
   <table>${rowsHtml}</table>
