@@ -150,8 +150,10 @@ export default function HeaderClient() {
     //   icon: ShoppingBag,
     // },
     { href: "/about", label: t("about"), icon: Info },
+
     { href: "/pricing", label: t("pricing"), icon: Tag },
     { href: "/tutorials", label: t("tutorials"), icon: Book },
+    { href: "/policy", label: t("policy"), icon: Info },
     { href: "/contact", label: t("contact"), icon: Contact },
   ];
 
