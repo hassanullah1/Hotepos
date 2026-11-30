@@ -725,30 +725,46 @@ export default function OrdersPage() {
       : "";
 
     const html = `<!doctype html><html><head><meta charset="utf-8"/>
-      <title>${escapeHtml(order.order_number)}</title>
-      <style>
-        body{font-family:ui-monospace,Menlo,monospace;padding:16px;max-width:320px}
-        h1{font-size:16px;margin:0 0 4px}
-        .muted{color:#666;font-size:12px;margin-bottom:8px}
-        table{width:100%;border-collapse:collapse;font-size:13px}
-        td{padding:3px 0}
-        hr{border:none;border-top:1px dashed #999;margin:8px 0}
-        .total{font-weight:700;font-size:14px;text-align:right}
-        .center{text-align:center}
-      </style></head><body>
-      <div class="center">
-        <div class="muted">${escapeHtml(target)} · ${created}</div>
-      </div>
-      ${deliveryBlock}
-      <hr/>
-      <table>${rowsHtml}</table>
-      <hr/>
-      <div class="total">TOTAL: ${Number(order.total_amount).toFixed(2)}</div>
-      ${order.notes ? `<hr/><div class="muted">Note: ${escapeHtml(order.notes)}</div>` : ""}
-      <hr/>
-      <div class="center muted">${escapeHtml(order.order_number)}</div>
-      <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),300);}</script>
-      </body></html>`;
+  <title>${escapeHtml(order.order_number)}</title>
+  <style>
+    /* 80mm roll, height follows the content, no margins → no header/footer, no extra paper */
+    @page { size: 80mm auto; margin: 0; }
+    html, body { margin: 0; padding: 0; height: auto; }
+    body {
+      width: 72mm;              /* use 48mm for 58mm printers */
+      padding: 2mm 4mm 0 4mm;   /* no bottom padding */
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .muted { color: #000; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    td { padding: 2px 0; }
+    hr { border: none; border-top: 1px dashed #000; margin: 4px 0; }
+    .total { font-weight: 700; font-size: 13px; text-align: right; }
+    .center { text-align: center; }
+    @media print {
+      body { -webkit-print-color-adjust: exact; }
+    }
+  </style></head><body>
+  <div class="center">
+    <div class="muted">${escapeHtml(target)} · ${created}</div>
+  </div>
+  ${deliveryBlock}
+  <hr/>
+  <table>${rowsHtml}</table>
+  <hr/>
+  <div class="total">TOTAL: ${Number(order.total_amount).toFixed(2)}</div>
+  ${order.notes ? `<hr/><div class="muted">Note: ${escapeHtml(order.notes)}</div>` : ""}
+  <hr/>
+  <div class="center muted">${escapeHtml(order.order_number)}</div>
+  <script>
+    window.onload = () => {
+      window.print();
+    };
+    window.onafterprint = () => window.close();
+  </script>
+  </body></html>`;
     const w = window.open("", "_blank", "width=360,height=640");
     if (!w) return;
     w.document.open();
