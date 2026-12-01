@@ -14,6 +14,8 @@ import {
   Loader2,
   Globe,
   Store,
+  Wallet,
+  AlertTriangle,
 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { usePermissions } from "@/lib/usePermissions";
@@ -52,6 +54,58 @@ function Badge({ tone = "neutral", children }) {
   );
 }
 
+/** NEW — small stat tile used in the summary grid */
+function StatCard({ icon: Icon, label, count, amount, tone = "neutral" }) {
+  const tones = {
+    neutral: {
+      wrap: "border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800",
+      icon: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300",
+      value: "text-[#10243A] dark:text-[#EDEBE3]",
+    },
+    teal: {
+      wrap: "border-teal-200 bg-teal-50/60 dark:border-teal-900/40 dark:bg-teal-900/10",
+      icon: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+      value: "text-teal-800 dark:text-teal-300",
+    },
+    emerald: {
+      wrap: "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/40 dark:bg-emerald-900/10",
+      icon: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+      value: "text-emerald-800 dark:text-emerald-300",
+    },
+    amber: {
+      wrap: "border-amber-200 bg-amber-50/60 dark:border-amber-900/40 dark:bg-amber-900/10",
+      icon: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+      value: "text-amber-800 dark:text-amber-300",
+    },
+    red: {
+      wrap: "border-red-200 bg-red-50/60 dark:border-red-900/40 dark:bg-red-900/10",
+      icon: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+      value: "text-red-800 dark:text-red-300",
+    },
+  };
+  const c = tones[tone] || tones.neutral;
+  return (
+    <div className={`rounded-xl border p-4 shadow-sm ${c.wrap}`}>
+      <div className="flex items-center gap-2">
+        <span
+          className={`inline-flex h-7 w-7 items-center justify-center rounded-md ${c.icon}`}
+        >
+          <Icon size={14} />
+        </span>
+        <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          {label}
+        </span>
+      </div>
+      <div className={`mt-2 text-xl font-semibold ${c.value}`}>
+        {amount.toLocaleString()}
+      </div>
+      <div className="text-xs text-gray-500 dark:text-gray-400">
+        {count} hotel{count === 1 ? "" : "s"}
+      </div>
+    </div>
+  );
+}
+
 const STATUS_TONE = {
   active: "active",
   trialing: "active",
@@ -71,6 +125,9 @@ const VERIFICATION_ICON = {
 };
 
 const VERIFICATION_OPTIONS = ["pending", "contacted", "verified", "rejected"];
+
+// NEW — subscription statuses that we treat as "expired / overdue"
+const EXPIRED_STATUSES = ["past_due", "suspended", "cancelled", "canceled"];
 
 export default function HotelsListPage() {
   const router = useRouter();
@@ -184,9 +241,27 @@ export default function HotelsListPage() {
   const showActionsColumn =
     hasPermission("hotels.edit") || hasPermission("hotels.delete");
 
-  const pendingCount = hotels.filter(
+  // ---------- NEW: amount + count calculations ----------
+  const sumDue = (arr) =>
+    arr.reduce((s, h) => s + Number(h.monthly_due || 0), 0);
+
+  const pendingHotels = hotels.filter(
     (h) => h.verification_status === "pending",
-  ).length;
+  );
+  const verifiedHotels = hotels.filter(
+    (h) => h.verification_status === "verified",
+  );
+  const expiredHotels = hotels.filter((h) =>
+    EXPIRED_STATUSES.includes(h.subscription_status),
+  );
+
+  const pendingCount = pendingHotels.length;
+
+  const allAmount = sumDue(hotels); // total for every hotel
+  const verifiedAmount = sumDue(verifiedHotels);
+  const pendingAmount = sumDue(pendingHotels);
+  const expiredAmount = sumDue(expiredHotels); // overdue / suspended / cancelled
+  // ------------------------------------------------
 
   const colCount = 6 + (isSuperAdmin ? 2 : 0) + (showActionsColumn ? 1 : 0);
 
@@ -271,6 +346,41 @@ export default function HotelsListPage() {
         </div>
       )}
 
+      {/* ---------- NEW: amount breakdown cards ---------- */}
+      {!loading && hotels.length > 0 && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            icon={Wallet}
+            tone="teal"
+            label="All hotels (total)"
+            count={hotels.length}
+            amount={allAmount}
+          />
+          <StatCard
+            icon={ShieldCheck}
+            tone="emerald"
+            label="Verified"
+            count={verifiedHotels.length}
+            amount={verifiedAmount}
+          />
+          <StatCard
+            icon={Clock}
+            tone="amber"
+            label="Pending verification"
+            count={pendingHotels.length}
+            amount={pendingAmount}
+          />
+          <StatCard
+            icon={AlertTriangle}
+            tone="red"
+            label="Expired / overdue"
+            count={expiredHotels.length}
+            amount={expiredAmount}
+          />
+        </div>
+      )}
+      {/* ------------------------------------------------ */}
+
       {error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-400">
           {error}
@@ -320,7 +430,7 @@ export default function HotelsListPage() {
               </tr>
             ) : (
               hotels.map((h) => {
-                const vStatus = h.verification_status || "pending";
+                const vStatus = h.verification_status ?? "pending";
                 const VIcon = VERIFICATION_ICON[vStatus] || Clock;
                 const isUpdating = updatingId === h.id;
 

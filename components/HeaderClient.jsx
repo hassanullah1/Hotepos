@@ -25,6 +25,7 @@ import {
   LogOut,
   ShoppingBag,
   Receipt,
+  ShieldCheck,
 } from "lucide-react";
 
 const LANGUAGES = [
@@ -153,7 +154,7 @@ export default function HeaderClient() {
     { href: "/pricing", label: t("pricing"), icon: Tag },
     { href: "/tutorials", label: t("tutorials"), icon: Book },
     { href: "/about", label: t("about"), icon: Info },
-    { href: "/policy", label: t("policy"), icon: Info },
+    { href: "/policy", label: t("policy"), icon: ShieldCheck },
     { href: "/contact", label: t("contact"), icon: Contact },
   ];
 
