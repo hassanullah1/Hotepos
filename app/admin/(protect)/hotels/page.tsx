@@ -129,6 +129,40 @@ const VERIFICATION_OPTIONS = ["pending", "contacted", "verified", "rejected"];
 // NEW — subscription statuses that we treat as "expired / overdue"
 const EXPIRED_STATUSES = ["past_due", "suspended", "cancelled", "canceled"];
 
+/* NEW — days until a date, positive = future, negative = past, null = no date */
+function daysUntil(iso?: string | null): number | null {
+  if (!iso) return null;
+  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
+}
+
+/* NEW — render the expiry line (date + days left) with proper colors */
+function ExpiryLine({ expiresAt }: { expiresAt?: string | null }) {
+  const days = daysUntil(expiresAt);
+  if (days === null) return null;
+
+  const expired = days < 0;
+  const soon = days >= 0 && days <= 7;
+
+  const cls = expired
+    ? "text-red-600 dark:text-red-400"
+    : soon
+      ? "text-amber-600 dark:text-amber-400"
+      : "text-gray-500 dark:text-gray-400";
+
+  const date = new Date(expiresAt as string).toLocaleDateString();
+  const label = expired
+    ? `Expired ${Math.abs(days)}d ago`
+    : days === 0
+      ? "Expires today"
+      : `${days}d left`;
+
+  return (
+    <div className={`mt-1 text-[11px] font-medium ${cls}`}>
+      {date} · {label}
+    </div>
+  );
+}
+
 export default function HotelsListPage() {
   const router = useRouter();
   const { t, dir } = useAdminPreferences();
@@ -473,6 +507,8 @@ export default function HotelsListPage() {
                         {t.hotels.statuses[h.subscription_status] ||
                           h.subscription_status}
                       </Badge>
+                      {/* NEW — expiry date + days left */}
+                      <ExpiryLine expiresAt={h.subscription_expires_at} />
                     </td>
 
                     {isSuperAdmin && (

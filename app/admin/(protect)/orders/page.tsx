@@ -26,6 +26,15 @@ import {
   User,
   MapPin,
   Navigation,
+  Maximize2,
+  Minimize2,
+  LayoutGrid,
+  PanelRight,
+  PanelRightClose,
+  PanelRightOpen,
+  ShoppingCart,
+  Pin,
+  GripVertical,
 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { useAdminPreferences } from "@/providers/AdminPreferencesProvider";
@@ -113,6 +122,43 @@ export default function OrdersPage() {
   const [saving, setSaving] = useState(false);
 
   const [draft, setDraft] = useState<any>(null);
+
+  // ── Full-screen POS mode ──
+  // design "drawer" = orders slide over the menu, design "dock" = orders panel docked beside the menu
+  const [fullscreen, setFullscreen] = useState(false);
+  const [design, setDesign] = useState<"drawer" | "dock">("drawer");
+  const [panelOpen, setPanelOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("pos_design");
+      if (saved === "drawer" || saved === "dock") {
+        setDesign(saved);
+      }
+    } catch {}
+  }, []);
+
+  function changeDesign(d: "drawer" | "dock") {
+    setDesign(d);
+    try {
+      localStorage.setItem("pos_design", d);
+    } catch {}
+  }
+
+  // Esc closes full screen, page does not scroll behind it
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [fullscreen]);
 
   // Guards for polling
   const ordersInFlight = useRef(false);
@@ -419,8 +465,6 @@ export default function OrdersPage() {
   /* ───────────── Draft helpers ───────────── */
 
   function defaultScope() {
-    if (roomStays.length > 0) return "table";
-    if (tables.length > 0) return "table";
     return "takeaway";
   }
 
@@ -806,6 +850,28 @@ export default function OrdersPage() {
 
   const isOnlineView = sourceFilter === "online";
 
+  const menuPanelProps = {
+    draft,
+    tables,
+    roomStays,
+    customers,
+    customersHotelId,
+    onCustomerCreated: handleCustomerCreated,
+    menuItems,
+    draftTotal,
+    onPickTable: pickTable,
+    onPickRoom: pickRoom,
+    onSetScope: setScope,
+    onSetCustomer: setCustomer,
+    onAddItem: addItem,
+    onDecItem: decItem,
+    onRemoveItem: removeItem,
+    onCancel: cancelDraft,
+    onSubmit: submitDraft,
+    saving,
+    t,
+  };
+
   return (
     <div className="min-h-screen p-4" dir={dir}>
       <div className="max-w-7xl mx-auto">
@@ -915,6 +981,16 @@ export default function OrdersPage() {
                 History
               </Link>
             )}
+
+            {/* Full-screen POS */}
+            <button
+              onClick={() => setFullscreen(true)}
+              disabled={!branchId}
+              title="Full screen POS"
+              className="h-9 w-9 rounded-full flex items-center justify-center bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-colors disabled:opacity-40"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
 
             <button
               onClick={() => loadAll()}
@@ -1065,30 +1141,711 @@ export default function OrdersPage() {
             </div>
 
             <aside className="lg:sticky lg:top-4 h-fit">
-              <MenuPanel
-                draft={draft}
-                tables={tables}
-                roomStays={roomStays}
-                customers={customers}
-                customersHotelId={customersHotelId}
-                onCustomerCreated={handleCustomerCreated}
-                menuItems={menuItems}
-                draftTotal={draftTotal}
-                onPickTable={pickTable}
-                onPickRoom={pickRoom}
-                onSetScope={setScope}
-                onSetCustomer={setCustomer}
-                onAddItem={addItem}
-                onDecItem={decItem}
-                onRemoveItem={removeItem}
-                onCancel={cancelDraft}
-                onSubmit={submitDraft}
-                saving={saving}
-                t={t}
-              />
+              <MenuPanel {...menuPanelProps} />
             </aside>
           </div>
         )}
+      </div>
+
+      {/* ═══ FULL-SCREEN POS ═══ */}
+      {fullscreen && (
+        <PosFullscreen
+          dir={dir}
+          design={design}
+          onDesign={changeDesign}
+          panelOpen={panelOpen}
+          setPanelOpen={setPanelOpen}
+          onExit={() => setFullscreen(false)}
+          onRefresh={() => loadAll()}
+          loading={loading}
+          error={error}
+          onDismissError={() => setError("")}
+          branchName={
+            isOwner
+              ? branches.find((b: any) => b.id === branchId)?.name
+              : me.branch?.name
+          }
+          menuItems={menuItems}
+          draft={draft}
+          draftTotal={draftTotal}
+          onAddItem={addItem}
+          sourceFilter={sourceFilter}
+          setSourceFilter={setSourceFilter}
+          sourceCounts={sourceCounts}
+          visibleOrders={visibleOrders}
+          openCount={openOrders.length}
+          newCount={openOrders.filter((o: any) => o.status === "open").length}
+          renderOrder={(o: any, onAddToOrder: () => void) => (
+            <OrderRow
+              key={o.id}
+              compact
+              order={o}
+              active={draft?.mode === "add" && draft.orderId === o.id}
+              onPrint={() => printOrder(o)}
+              onStatus={(s: string) => updateOrderStatus(o.id, s)}
+              onCancel={() => cancelOrder(o.id)}
+              onReject={() => rejectOrder(o.id)}
+              onAddItem={() => {
+                startAddToOrder(o.id);
+                onAddToOrder();
+              }}
+              onRemoveItem={(iid: string) => removeOrderItem(o.id, iid)}
+              t={t}
+            />
+          )}
+          menuPanelProps={menuPanelProps}
+          t={t}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   PosFullscreen — whole-screen menu + hover-to-peek orders panel
+   • Hover the edge handle  → panel peeks open (menu stays usable)
+   • Click handle / click inside the panel / press "O" → panel is pinned
+   • Design "drawer": pinned panel slides over the menu with a dim backdrop
+   • Design "dock":   pinned panel pushes the menu so both stay visible
+   ═══════════════════════════════════════════════ */
+function PosFullscreen({
+  dir,
+  design,
+  onDesign,
+  panelOpen,
+  setPanelOpen,
+  onExit,
+  onRefresh,
+  loading,
+  error,
+  onDismissError,
+  branchName,
+  menuItems,
+  draft,
+  draftTotal,
+  onAddItem,
+  sourceFilter,
+  setSourceFilter,
+  sourceCounts,
+  visibleOrders,
+  openCount,
+  newCount,
+  renderOrder,
+  menuPanelProps,
+  t,
+}: any) {
+  const [tab, setTab] = useState<"cart" | "orders">("cart");
+  const [peek, setPeek] = useState(false);
+  const openTimer = useRef<any>(null);
+  const closeTimer = useRef<any>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<any>(null);
+  const lastPos = useRef<{ x: number; y: number } | null>(null);
+  const [barPos, setBarPos] = useState<{ x: number; y: number } | null>(null);
+  const isDrawer = design === "drawer";
+  const visible = panelOpen || peek;
+
+  useEffect(
+    () => () => {
+      clearTimeout(openTimer.current);
+      clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  function peekOpen() {
+    clearTimeout(closeTimer.current);
+    clearTimeout(openTimer.current);
+    // tiny intent delay so a mouse passing by does not trigger it
+    openTimer.current = setTimeout(() => setPeek(true), 120);
+  }
+  function peekClose() {
+    clearTimeout(openTimer.current);
+    clearTimeout(closeTimer.current);
+    if (panelOpen) return;
+    closeTimer.current = setTimeout(() => setPeek(false), 350);
+  }
+  function pin(nextTab?: "cart" | "orders") {
+    if (nextTab) setTab(nextTab);
+    clearTimeout(closeTimer.current);
+    setPeek(false);
+    setPanelOpen(true);
+  }
+  function closePanel() {
+    setPeek(false);
+    setPanelOpen(false);
+  }
+
+  // ── draggable checkout bar ──
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("pos_bar");
+      if (v) setBarPos(JSON.parse(v));
+    } catch {}
+  }, []);
+
+  function startDrag(e: any) {
+    const bar = barRef.current;
+    const box = contentRef.current;
+    if (!bar || !box) return;
+    const b = bar.getBoundingClientRect();
+    const c = box.getBoundingClientRect();
+    dragRef.current = {
+      dx: e.clientX - b.left,
+      dy: e.clientY - b.top,
+      c,
+      w: b.width,
+      h: b.height,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const start = { x: b.left - c.left, y: b.top - c.top };
+    lastPos.current = start;
+    setBarPos(start);
+    e.preventDefault();
+  }
+  function moveDrag(e: any) {
+    const d = dragRef.current;
+    if (!d) return;
+    const x = Math.min(Math.max(0, e.clientX - d.c.left - d.dx), d.c.width - d.w);
+    const y = Math.min(Math.max(0, e.clientY - d.c.top - d.dy), d.c.height - d.h);
+    lastPos.current = { x, y };
+    setBarPos({ x, y });
+  }
+  function endDrag() {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    try {
+      localStorage.setItem("pos_bar", JSON.stringify(lastPos.current));
+    } catch {}
+  }
+  function resetBar() {
+    setBarPos(null);
+    try {
+      localStorage.removeItem("pos_bar");
+    } catch {}
+  }
+
+  // keyboard: "O" toggles the orders panel
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "o" || e.key === "O") {
+        if (panelOpen) closePanel();
+        else pin();
+      }
+    };
+    document.addEventListener("keydown", h);
+    return () => document.removeEventListener("keydown", h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelOpen]);
+
+  const cartQty = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const i of draft?.items || []) map[i.menu_item_id] = i.quantity;
+    return map;
+  }, [draft]);
+  const cartCount = (draft?.items || []).reduce(
+    (s: number, i: any) => s + i.quantity,
+    0,
+  );
+
+  // where will this order go? (shown in the checkout bar)
+  const ctx = useMemo(() => {
+    const { tables, roomStays } = menuPanelProps;
+    if (draft?.mode === "add") return { label: "Adding to order", ready: true };
+    const scope = draft?.scope || "takeaway";
+    if (scope === "takeaway") return { label: "Takeaway", ready: true };
+    if (scope === "room") {
+      const s = roomStays.find((x: any) => x.id === draft?.roomStayId);
+      return s
+        ? { label: `Room ${s.room?.room_number || ""}`, ready: true }
+        : { label: "Choose a room", ready: false };
+    }
+    const tb = tables.find((x: any) => x.id === draft?.tableId);
+    return tb
+      ? { label: `Table ${tb.table_number}`, ready: true }
+      : { label: "Choose a table", ready: false };
+  }, [draft, menuPanelProps]);
+
+  /* ── menu tiles (plain function, NOT a component → no remount/flicker) ── */
+  const renderTile = (m: any) => {
+    const qty = cartQty[m.id] || 0;
+
+    if (isDrawer) {
+      // Design 1 — image on top, details below
+      return (
+        <button
+          key={m.id}
+          onClick={() => onAddItem(m.id)}
+          className={`group relative text-start rounded-2xl overflow-hidden bg-white dark:bg-teal-950/60 border outline-none transition-all duration-200 motion-reduce:transition-none hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-900/10 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-teal-500 ${
+            qty > 0
+              ? "border-teal-500 ring-2 ring-teal-500/30"
+              : "border-teal-100 dark:border-teal-800 hover:border-teal-400"
+          }`}
+        >
+          <div className="relative aspect-[4/3] bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-900/40 dark:to-teal-950 overflow-hidden flex items-center justify-center">
+            {m.image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={m.image_url}
+                alt={m.name}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              />
+            ) : (
+              <ImageOff className="h-7 w-7 text-teal-300 dark:text-teal-700" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <span className="absolute bottom-2 end-2 h-10 w-10 rounded-full bg-white text-teal-700 shadow-lg flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+              <Plus className="h-5 w-5" />
+            </span>
+            {qty > 0 && (
+              <span
+                key={qty}
+                className="pos-pop absolute top-2 start-2 min-w-[28px] h-7 px-1.5 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shadow-md"
+              >
+                {qty}
+              </span>
+            )}
+          </div>
+          <div className="p-3">
+            <div className="text-sm font-semibold text-teal-950 dark:text-teal-50 line-clamp-2 leading-snug min-h-[2.5rem]">
+              {m.name}
+            </div>
+            <div className="mt-1.5 inline-flex rounded-full bg-teal-50 dark:bg-teal-900/50 px-2.5 py-0.5 text-sm font-bold text-teal-700 dark:text-teal-200 tabular-nums">
+              {Number(m.price).toFixed(2)}
+            </div>
+          </div>
+        </button>
+      );
+    }
+
+    // Design 2 — full-bleed image tile with overlay text
+    return (
+      <button
+        key={m.id}
+        onClick={() => onAddItem(m.id)}
+        className={`group relative aspect-square text-start rounded-2xl overflow-hidden bg-gradient-to-br from-teal-600 to-teal-800 outline-none transition-all duration-200 motion-reduce:transition-none hover:scale-[1.03] hover:shadow-2xl hover:shadow-teal-900/30 active:scale-95 focus-visible:ring-4 focus-visible:ring-teal-300 ${
+          qty > 0 ? "ring-4 ring-amber-400" : ""
+        }`}
+      >
+        {m.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={m.image_url}
+            alt={m.name}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          />
+        ) : (
+          <ImageOff className="absolute top-1/3 left-1/2 -translate-x-1/2 h-8 w-8 text-white/30" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-teal-400/0 group-hover:bg-teal-400/20 transition-colors" />
+        <div className="absolute inset-x-0 bottom-0 p-3">
+          <div className="text-sm font-semibold text-white line-clamp-2 leading-snug drop-shadow">
+            {m.name}
+          </div>
+          <div className="mt-1 text-sm font-bold text-amber-300 tabular-nums">
+            {Number(m.price).toFixed(2)}
+          </div>
+        </div>
+        <span className="absolute top-2 end-2 h-9 w-9 rounded-full bg-white/95 text-teal-700 flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200">
+          <Plus className="h-4 w-4" />
+        </span>
+        {qty > 0 && (
+          <span
+            key={qty}
+            className="pos-pop absolute top-2 start-2 min-w-[28px] h-7 px-1.5 rounded-full bg-amber-400 text-black text-xs font-bold flex items-center justify-center shadow-md"
+          >
+            {qty}
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  const grid = (
+    <div className="flex-1 min-h-0 overflow-y-auto p-4">
+      {loading && menuItems.length === 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
+          {[...Array(12)].map((_, i) => (
+            <div
+              key={i}
+              className="aspect-[4/3] rounded-2xl bg-teal-100/50 dark:bg-teal-900/20 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : menuItems.length === 0 ? (
+        <p className="text-sm text-teal-700/70 dark:text-teal-300/70 py-16 text-center">
+          {t.orders?.noMenu || "No menu items for this branch."}
+        </p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 pb-28 pe-6">
+          {menuItems.map(renderTile)}
+        </div>
+      )}
+    </div>
+  );
+
+  /* ── side panel content ── */
+  const panel = (
+    <div className="h-full flex flex-col bg-white dark:bg-[#0E2F2C] border-s border-teal-100 dark:border-teal-800/60">
+      {!panelOpen && (
+        <div className="flex items-center justify-center gap-1.5 bg-teal-600 text-white text-[11px] font-medium py-1">
+          <Pin className="h-3 w-3" />
+          Click anywhere to keep this open
+        </div>
+      )}
+
+      <div className="flex items-center gap-1 p-2 border-b border-teal-100 dark:border-teal-800/60">
+        <div className="flex-1 flex items-center gap-1 p-0.5 rounded-full bg-teal-50 dark:bg-teal-900/30">
+          <button
+            onClick={() => setTab("cart")}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-9 rounded-full transition-all ${
+              tab === "cart"
+                ? "bg-teal-600 text-white shadow-sm"
+                : "text-teal-800 dark:text-teal-200 hover:bg-white/70 dark:hover:bg-teal-900/40"
+            }`}
+          >
+            <ShoppingCart className="h-3.5 w-3.5" />
+            {draft?.mode === "add"
+              ? t.orders?.addItem || "Add items"
+              : t.orders?.newOrder || "New order"}
+            {cartCount > 0 && (
+              <span
+                className={`text-[10px] rounded-full px-1.5 ${
+                  tab === "cart"
+                    ? "bg-white/25"
+                    : "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200"
+                }`}
+              >
+                {cartCount}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setTab("orders")}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-9 rounded-full transition-all ${
+              tab === "orders"
+                ? "bg-teal-600 text-white shadow-sm"
+                : "text-teal-800 dark:text-teal-200 hover:bg-white/70 dark:hover:bg-teal-900/40"
+            }`}
+          >
+            <Receipt className="h-3.5 w-3.5" />
+            {t.orders?.title || "Orders"}
+            <span
+              className={`text-[10px] rounded-full px-1.5 ${
+                tab === "orders"
+                  ? "bg-white/25"
+                  : newCount > 0
+                    ? "bg-rose-500 text-white"
+                    : "bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200"
+              }`}
+            >
+              {openCount}
+            </span>
+          </button>
+        </div>
+        <button
+          onClick={closePanel}
+          title="Close"
+          className="h-10 w-10 shrink-0 rounded-full flex items-center justify-center text-teal-700 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="flex-1 min-h-0">
+        {tab === "cart" ? (
+          <MenuPanel {...menuPanelProps} composerOnly />
+        ) : (
+          <div className="h-full flex flex-col">
+            <div className="flex items-center gap-1.5 flex-wrap px-3 py-2.5 border-b border-teal-100 dark:border-teal-800/60">
+              {[
+                { key: "pos", label: "POS", count: sourceCounts.pos, icon: ShoppingBag },
+                { key: "online", label: "Online", count: sourceCounts.online, icon: Globe },
+                { key: "qr", label: "QR", count: sourceCounts.qr, icon: Table2 },
+              ]
+                .filter(
+                  (f) => f.key === "pos" || f.count > 0 || sourceFilter === f.key,
+                )
+                .map((f) => {
+                  const Icon = f.icon;
+                  const active = sourceFilter === f.key;
+                  return (
+                    <button
+                      key={f.key}
+                      onClick={() => setSourceFilter(f.key)}
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-3 h-8 rounded-full transition-colors ${
+                        active
+                          ? "bg-teal-600 text-white"
+                          : "border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-900/40"
+                      }`}
+                    >
+                      <Icon className="h-3 w-3 opacity-80" />
+                      {f.label}
+                      <span className="text-[10px] font-semibold opacity-80">
+                        {f.count}
+                      </span>
+                    </button>
+                  );
+                })}
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+              {visibleOrders.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-center py-12 rounded-2xl border border-dashed border-teal-200 dark:border-teal-800">
+                  <Receipt className="h-6 w-6 text-teal-300 dark:text-teal-700 mb-2" />
+                  <p className="text-sm text-teal-700/70 dark:text-teal-300/70">
+                    All caught up — no open orders.
+                  </p>
+                </div>
+              ) : (
+                visibleOrders.map((o: any) => renderOrder(o, () => setTab("cart")))
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      dir={dir}
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#F4FAF9] dark:bg-[#0B2624]"
+    >
+      <style>{`
+        @keyframes pos-pop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+        .pos-pop{animation:pos-pop .3s ease-out}
+        @media (prefers-reduced-motion:reduce){.pos-pop{animation:none}}
+      `}</style>
+
+      {/* top bar */}
+      <div className="h-16 shrink-0 flex items-center justify-between gap-3 px-4 bg-white dark:bg-[#0E2F2C] border-b border-teal-100 dark:border-teal-800/60 shadow-sm">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={onExit}
+            title="Exit full screen (Esc)"
+            className="h-10 w-10 shrink-0 rounded-full flex items-center justify-center border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-900/40 transition-colors"
+          >
+            <Minimize2 className="h-4 w-4" />
+          </button>
+          <div className="h-10 w-10 rounded-xl bg-teal-600 flex items-center justify-center text-white shrink-0">
+            <Utensils className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 leading-tight">
+            <div className="text-sm font-semibold text-teal-950 dark:text-teal-50 truncate">
+              {t.orders?.menu || "Menu"}
+            </div>
+            {branchName && (
+              <div className="text-[11px] text-teal-700/70 dark:text-teal-300/70 truncate">
+                {branchName}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-0.5 p-0.5 rounded-full bg-teal-50 dark:bg-teal-900/30">
+            <button
+              onClick={() => onDesign("drawer")}
+              title="Design 1 — Drawer"
+              className={`h-9 px-3.5 rounded-full inline-flex items-center gap-1.5 text-xs font-medium transition-all ${
+                isDrawer
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "text-teal-800 dark:text-teal-200 hover:bg-white/70 dark:hover:bg-teal-900/40"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />1
+            </button>
+            <button
+              onClick={() => onDesign("dock")}
+              title="Design 2 — Dock"
+              className={`h-9 px-3.5 rounded-full inline-flex items-center gap-1.5 text-xs font-medium transition-all ${
+                !isDrawer
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "text-teal-800 dark:text-teal-200 hover:bg-white/70 dark:hover:bg-teal-900/40"
+              }`}
+            >
+              <PanelRight className="h-3.5 w-3.5" />2
+            </button>
+          </div>
+
+          <button
+            onClick={onRefresh}
+            disabled={loading}
+            title="Refresh"
+            className="h-10 w-10 rounded-full flex items-center justify-center border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-900/40 disabled:opacity-40"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+
+          <button
+            onClick={() => (panelOpen ? closePanel() : pin())}
+            title={panelOpen ? "Close orders (O)" : "Open orders (O)"}
+            className={`relative h-10 rounded-full px-4 inline-flex items-center gap-2 text-xs font-semibold transition-colors ${
+              panelOpen
+                ? "bg-teal-600 text-white"
+                : "border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-900/40"
+            }`}
+          >
+            {panelOpen ? (
+              <PanelRightClose className="h-4 w-4" />
+            ) : (
+              <PanelRightOpen className="h-4 w-4" />
+            )}
+            <span className="hidden sm:inline">{t.orders?.title || "Orders"}</span>
+            <span
+              className={`text-[11px] rounded-full px-1.5 py-0.5 ${
+                panelOpen
+                  ? "bg-white/25"
+                  : newCount > 0
+                    ? "bg-rose-500 text-white"
+                    : "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200"
+              }`}
+            >
+              {openCount}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="shrink-0 mx-4 mt-3 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/40 dark:border-red-900 px-3 py-2 text-sm text-red-700 dark:text-red-300">
+          <span>{error}</span>
+          <button onClick={onDismissError} className="shrink-0">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* content */}
+      <div ref={contentRef} className="relative flex-1 min-h-0 overflow-hidden">
+        {/* menu (in dock design it makes room for the pinned panel) */}
+        <div
+          className={`h-full flex flex-col transition-[padding] duration-300 ease-out ${
+            !isDrawer && panelOpen
+              ? "ltr:pr-[min(440px,100vw)] rtl:pl-[min(440px,100vw)]"
+              : ""
+          }`}
+        >
+          {grid}
+        </div>
+
+        {/* checkout bar — drag the grip anywhere, double-click grip to reset */}
+        {cartCount > 0 && !panelOpen && (
+          <div
+            ref={barRef}
+            style={barPos ? { left: barPos.x, top: barPos.y } : undefined}
+            className={`absolute z-10 w-[min(576px,calc(100%-2rem))] flex items-center gap-2 rounded-2xl bg-teal-900 text-white dark:bg-teal-100 dark:text-teal-950 shadow-2xl shadow-teal-950/40 pe-2 ps-1 py-2 ${
+              barPos ? "" : "bottom-4 left-1/2 -translate-x-1/2"
+            }`}
+          >
+            <div
+              onPointerDown={startDrag}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onDoubleClick={resetBar}
+              title="Drag to move · double-click to reset"
+              className="h-10 w-6 shrink-0 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none opacity-60 hover:opacity-100"
+            >
+              <GripVertical className="h-5 w-5" />
+            </div>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative h-10 w-10 rounded-xl bg-white/15 dark:bg-teal-900/10 flex items-center justify-center shrink-0">
+                <ShoppingCart className="h-5 w-5" />
+                <span
+                  key={cartCount}
+                  className="pos-pop absolute -top-1.5 -end-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-black text-[11px] font-bold flex items-center justify-center"
+                >
+                  {cartCount}
+                </span>
+              </div>
+              <div className="leading-tight min-w-0">
+                <div className="text-base font-bold tabular-nums">
+                  {draftTotal.toFixed(2)}
+                </div>
+                <div
+                  className={`text-[11px] font-medium truncate ${
+                    ctx.ready ? "opacity-70" : "text-amber-300 dark:text-amber-700"
+                  }`}
+                >
+                  {ctx.label}
+                </div>
+              </div>
+            </div>
+            <div className="flex-1" />
+            <button
+              onClick={() => menuPanelProps.onCancel()}
+              title="Clear"
+              className="h-10 w-10 rounded-xl flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-white/10 dark:hover:bg-teal-900/10"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => pin("cart")}
+              className="h-11 rounded-xl px-5 text-sm font-bold text-black bg-amber-400 hover:bg-amber-300 active:scale-95 transition-all"
+            >
+              Review &amp; send
+            </button>
+          </div>
+        )}
+
+        {/* backdrop — drawer design, pinned only */}
+        {isDrawer && (
+          <div
+            onClick={closePanel}
+            className={`absolute inset-0 z-20 bg-black/30 transition-opacity duration-300 ${
+              panelOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          />
+        )}
+
+        {/* edge handle: hover = peek, click = pin */}
+        {!visible && (
+          <button
+            onMouseEnter={peekOpen}
+            onMouseLeave={peekClose}
+            onClick={() => pin()}
+            title="Orders (O)"
+            className="group absolute top-1/2 -translate-y-1/2 end-0 z-20 w-10 h-40 rounded-s-2xl bg-teal-600 hover:w-12 text-white shadow-lg flex flex-col items-center justify-center gap-2 transition-all duration-200"
+          >
+            {newCount > 0 && (
+              <span className="absolute top-2 start-1/2 -translate-x-1/2 flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
+              </span>
+            )}
+            <Receipt className="h-5 w-5" />
+            <span className="text-sm font-bold tabular-nums">{openCount}</span>
+            <PanelRightOpen className="h-4 w-4 opacity-70 group-hover:opacity-100" />
+          </button>
+        )}
+
+        {/* the panel itself */}
+        <aside
+          aria-hidden={!visible}
+          onMouseEnter={() => clearTimeout(closeTimer.current)}
+          onMouseLeave={peekClose}
+          onMouseDownCapture={() => {
+            if (!panelOpen) pin();
+          }}
+          className={`absolute top-0 bottom-0 z-30 w-[min(440px,100vw)] transition-[right,left,visibility] duration-300 ease-out motion-reduce:transition-none ${
+            visible
+              ? "visible ltr:right-0 rtl:left-0"
+              : "invisible ltr:-right-full rtl:-left-full"
+          } ${
+            !isDrawer && panelOpen
+              ? "shadow-none"
+              : "shadow-[0_0_40px_rgba(0,0,0,0.25)]"
+          }`}
+        >
+          {panel}
+        </aside>
       </div>
     </div>
   );
@@ -1100,6 +1857,7 @@ export default function OrdersPage() {
 function OrderRow({
   order,
   active,
+  compact = false,
   onPrint,
   onStatus,
   onCancel,
@@ -1110,6 +1868,7 @@ function OrderRow({
 }: {
   order: any;
   active: boolean;
+  compact?: boolean;
   onPrint: () => void;
   onStatus: (s: string) => void;
   onCancel: () => void;
@@ -1175,7 +1934,7 @@ function OrderRow({
               : isQr
                 ? "border-blue-200 dark:border-blue-800"
                 : "border-teal-200 dark:border-teal-800"
-      } ${STATUS_BG[order.status] || ""}`}
+      } ${compact ? "bg-white dark:bg-teal-950/40" : STATUS_BG[order.status] || ""}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-teal-100 dark:border-teal-800/60 gap-2">
@@ -1211,6 +1970,7 @@ function OrderRow({
             </span>
           )}
 
+          {!compact && (
           <span
             className={`inline-flex items-center gap-1 rounded-full bg-white/70 dark:bg-teal-950/40 px-2 py-0.5 text-[11px] font-medium shrink-0 ${
               STATUS_TEXT[order.status] || "text-gray-500"
@@ -1223,6 +1983,7 @@ function OrderRow({
             />
             {order.status.replace("_", " ")}
           </span>
+          )}
 
           <span className="text-[11px] text-teal-700/70 dark:text-teal-300/70 truncate">
             {order.order_number}
@@ -1389,7 +2150,7 @@ function OrderRow({
             </button>
           )}
 
-          {order.status === "open" && (
+          {!compact && order.status === "open" && (
             <button
               onClick={() => onStatus("in_progress")}
               disabled={blockedByPayment}
@@ -1398,7 +2159,7 @@ function OrderRow({
               {t.orders?.startPreparing || "Prepare"}
             </button>
           )}
-          {order.status === "in_progress" && (
+          {!compact && order.status === "in_progress" && (
             <button
               onClick={() => onStatus("served")}
               disabled={blockedByPayment}
@@ -1613,6 +2374,8 @@ function CustomerPicker({
 
 /* ═══════════════════════════════════════════════
    MenuPanel
+   composerOnly = no menu grid (used inside the full-screen side panel:
+   scope / table / room / customer / cart / submit only)
    ═══════════════════════════════════════════════ */
 function MenuPanel({
   draft,
@@ -1633,11 +2396,12 @@ function MenuPanel({
   onCancel,
   onSubmit,
   saving,
+  composerOnly = false,
   t,
 }: any) {
   const isNew = !draft || draft.mode === "new";
   const items = draft?.items || [];
-  const scope = draft?.scope || "table";
+  const scope = draft?.scope || "takeaway";
 
   const hasTables = tables.length > 0;
   const hasRooms = roomStays.length > 0;
@@ -1706,8 +2470,25 @@ function MenuPanel({
     }
   }
 
+  const pickWarning =
+    isNew && !scopeReady ? (
+      <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 rounded-lg px-2.5 py-1.5 mb-2">
+        {scope === "room"
+          ? t.orders?.pickRoomFirst ||
+            "Pick an active room above to start adding items."
+          : t.orders?.pickTableFirst ||
+            "Pick a table above to start adding items."}
+      </p>
+    ) : null;
+
   return (
-    <div className="rounded-2xl border border-teal-200 dark:border-teal-800 bg-white dark:bg-teal-950/60 overflow-hidden shadow-sm flex flex-col max-h-[calc(100vh-140px)]">
+    <div
+      className={
+        composerOnly
+          ? "h-full flex flex-col bg-white dark:bg-[#0E2F2C]"
+          : "rounded-2xl border border-teal-200 dark:border-teal-800 bg-white dark:bg-teal-950/60 overflow-hidden shadow-sm flex flex-col max-h-[calc(100vh-140px)]"
+      }
+    >
       <div className="px-3 py-2.5 border-b border-teal-100 dark:border-teal-800/60">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-sm font-semibold text-teal-950 dark:text-white truncate">
@@ -1729,6 +2510,17 @@ function MenuPanel({
 
         {isNew && (
           <div className="flex items-center gap-1 mb-2 p-0.5 rounded-full bg-teal-50 dark:bg-teal-900/30 w-fit">
+            <button
+              onClick={() => onSetScope("takeaway")}
+              className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full transition-colors ${
+                scope === "takeaway"
+                  ? "bg-gray-600 text-white"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-gray-800/40"
+              }`}
+            >
+              <ShoppingBag className="h-3 w-3" />
+              {t.orders?.scopeTakeaway || "Takeaway"}
+            </button>
             {hasTables && (
               <button
                 onClick={() => onSetScope("table")}
@@ -1755,17 +2547,6 @@ function MenuPanel({
                 {t.orders?.scopeRoom || "Room"}
               </button>
             )}
-            <button
-              onClick={() => onSetScope("takeaway")}
-              className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full transition-colors ${
-                scope === "takeaway"
-                  ? "bg-gray-600 text-white"
-                  : "text-gray-700 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-gray-800/40"
-              }`}
-            >
-              <ShoppingBag className="h-3 w-3" />
-              {t.orders?.scopeTakeaway || "Takeaway"}
-            </button>
           </div>
         )}
 
@@ -1863,61 +2644,75 @@ function MenuPanel({
         )}
       </div>
 
-      <div
-        className={`px-3 py-2.5 overflow-y-auto flex-1 min-h-0 ${
-          isNew && !scopeReady ? "opacity-50 pointer-events-none" : ""
-        }`}
-      >
-        {isNew && !scopeReady && (
-          <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 rounded-lg px-2.5 py-1.5 mb-2">
-            {scope === "room"
-              ? t.orders?.pickRoomFirst ||
-                "Pick an active room above to start adding items."
-              : t.orders?.pickTableFirst ||
-                "Pick a table above to start adding items."}
-          </p>
-        )}
+      {/* Menu grid (normal mode only) */}
+      {!composerOnly && (
+        <div
+          className={`px-3 py-2.5 overflow-y-auto flex-1 min-h-0 ${
+            isNew && !scopeReady ? "opacity-50 pointer-events-none" : ""
+          }`}
+        >
+          {pickWarning}
 
-        {menuItems.length === 0 ? (
-          <p className="text-xs text-teal-700/70 dark:text-teal-300/70 py-3 text-center">
-            {t.orders?.noMenu || "No menu items for this branch."}
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {menuItems.map((m: any) => (
-              <button
-                key={m.id}
-                onClick={() => onAddItem(m.id)}
-                className="text-start rounded-lg border border-teal-100 dark:border-teal-800 p-1.5 hover:bg-teal-50 dark:hover:bg-teal-900/40 hover:border-teal-300 dark:hover:border-teal-700 transition-colors flex gap-2 items-center min-w-0"
-              >
-                <div className="h-11 w-11 rounded-md bg-teal-50 dark:bg-teal-900/40 overflow-hidden shrink-0 flex items-center justify-center">
-                  {m.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={m.image_url}
-                      alt={m.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <ImageOff className="h-4 w-4 text-teal-400/70 dark:text-teal-600/70" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[12px] font-medium text-teal-950 dark:text-teal-50 truncate leading-tight">
-                    {m.name}
+          {menuItems.length === 0 ? (
+            <p className="text-xs text-teal-700/70 dark:text-teal-300/70 py-3 text-center">
+              {t.orders?.noMenu || "No menu items for this branch."}
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              {menuItems.map((m: any) => (
+                <button
+                  key={m.id}
+                  onClick={() => onAddItem(m.id)}
+                  className="text-start rounded-lg border border-teal-100 dark:border-teal-800 p-1.5 hover:bg-teal-50 dark:hover:bg-teal-900/40 hover:border-teal-300 dark:hover:border-teal-700 transition-colors flex gap-2 items-center min-w-0"
+                >
+                  <div className="h-11 w-11 rounded-md bg-teal-50 dark:bg-teal-900/40 overflow-hidden shrink-0 flex items-center justify-center">
+                    {m.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.image_url}
+                        alt={m.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <ImageOff className="h-4 w-4 text-teal-400/70 dark:text-teal-600/70" />
+                    )}
                   </div>
-                  <div className="text-[11px] text-teal-700/70 dark:text-teal-300/70 tabular-nums">
-                    {Number(m.price).toFixed(2)}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12px] font-medium text-teal-950 dark:text-teal-50 truncate leading-tight">
+                      {m.name}
+                    </div>
+                    <div className="text-[11px] text-teal-700/70 dark:text-teal-300/70 tabular-nums">
+                      {Number(m.price).toFixed(2)}
+                    </div>
                   </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Composer-only: hint when nothing is in the cart */}
+      {composerOnly && (
+        <div className={items.length === 0 ? "flex-1 min-h-0 px-3 py-3" : "px-3 pt-3"}>
+          {pickWarning}
+          {items.length === 0 && (
+            <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-teal-200 dark:border-teal-800 px-4">
+              <ShoppingBag className="h-6 w-6 text-teal-300 dark:text-teal-700 mb-2" />
+              <p className="text-sm text-teal-700/70 dark:text-teal-300/70">
+                Tap a menu item to add it here.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {draft && items.length > 0 && (
-        <div className="border-t border-teal-100 dark:border-teal-800/60 bg-teal-50/40 dark:bg-teal-900/20">
+        <div
+          className={`border-t border-teal-100 dark:border-teal-800/60 bg-teal-50/40 dark:bg-teal-900/20 ${
+            composerOnly ? "flex-1 min-h-0 flex flex-col" : ""
+          }`}
+        >
           <div className="px-3 py-1.5 flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-teal-700/70 dark:text-teal-300/70">
               {t.orders?.cart || "Cart"} ({items.length})
@@ -1926,7 +2721,11 @@ function MenuPanel({
               {draftTotal.toFixed(2)}
             </span>
           </div>
-          <div className="px-3 pb-2 max-h-40 overflow-y-auto">
+          <div
+            className={`px-3 pb-2 overflow-y-auto ${
+              composerOnly ? "flex-1 min-h-0" : "max-h-40"
+            }`}
+          >
             <ul className="space-y-1">
               {items.map((ci: any) => {
                 const item = menuItems.find(
@@ -1992,7 +2791,7 @@ function MenuPanel({
 
       {quickOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4"
           onMouseDown={(e: any) => {
             if (e.target === e.currentTarget) setQuickOpen(false);
           }}
