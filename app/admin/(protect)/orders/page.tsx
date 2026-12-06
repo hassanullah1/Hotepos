@@ -312,9 +312,25 @@ export default function OrdersPage() {
 
     // keep only items available at this branch (server already filters;
     // this is a second safety net)
-    const available = ((await mRes.json()).items || []).filter(
-      (m: any) => m.is_available !== false,
-    );
+    const available = ((await mRes.json()).items || [])
+      .filter((m: any) => m.is_available !== false)
+      .sort((a: any, b: any) => {
+        // 1) category sort_order first
+        const ca = a.category?.sort_order ?? Number.MAX_SAFE_INTEGER;
+        const cb = b.category?.sort_order ?? Number.MAX_SAFE_INTEGER;
+        if (ca !== cb) return ca - cb;
+
+        // 2) item sort_order inside the same category
+        const sa = a.sort_order ?? 0;
+        const sb = b.sort_order ?? 0;
+        if (sa !== sb) return sa - sb;
+
+        // 3) alphabetical fallback so the order is stable
+        return String(a.name).localeCompare(String(b.name));
+      });
+
+
+
     setMenuItems(available);
 
     // drop anything in the cart that is no longer available
@@ -2731,6 +2747,7 @@ function MenuPanel({
                 const item = menuItems.find(
                   (m: any) => m.id === ci.menu_item_id,
                 );
+                
                 return (
                   <li
                     key={ci.menu_item_id}

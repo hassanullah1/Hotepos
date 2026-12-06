@@ -193,7 +193,7 @@ export async function PATCH(
     const fresh = await prisma.menu_items.findUnique({
       where: { id },
       include: {
-        menu_categories: { select: { id: true, name: true } },
+        menu_categories: { select: { id: true, name: true, sort_order  :true} },
         product_category: { select: { id: true, key: true, name: true } },
         unit: { select: { id: true, name: true, short_name: true } },
         branch_items: branchId ? { where: { branch_id: branchId } } : true,

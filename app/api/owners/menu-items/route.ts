@@ -18,7 +18,7 @@ const ITEM_SELECT = {
   product_category_id: true,
   unit_id: true,
   unit_quantity: true,
-  menu_categories: { select: { id: true, name: true } },
+  menu_categories: { select: { id: true, name: true, sort_order: true } },
   product_category: { select: { id: true, key: true, name: true } },
   unit: { select: { id: true, name: true, short_name: true } },
   branch_items: {
