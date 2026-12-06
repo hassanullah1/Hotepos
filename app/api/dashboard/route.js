@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
 import { resolveDashboardScope } from "@/lib/dashboard-scope";
+import {
+  ensureWeeklyArchive,
+  kabulWeekStartSaturday,
+  kabulDateKey as archiveDateKey,
+  KEEP_LIVE_DAYS,
+} from "@/lib/order-archive";
 
 // ---------------------------------------------------------------------------
 // Timezone helpers — the platform operates on Kabul time (UTC+4:30, no DST).
@@ -10,6 +16,14 @@ import { resolveDashboardScope } from "@/lib/dashboard-scope";
 // ---------------------------------------------------------------------------
 const KABUL_OFFSET_MS = 4.5 * 60 * 60 * 1000; // +04:30, fixed — no DST
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The dashboard trend is ALWAYS the last 7 days, read from live orders.
+// The weekly archive never deletes anything newer than KEEP_LIVE_DAYS (7),
+// so these numbers are never affected by archiving.
+const TREND_DAYS = KEEP_LIVE_DAYS;
+
+// How many weeks the "weekly history" chart shows (current week included)
+const HISTORY_WEEKS = 8;
 
 /** UTC instant corresponding to 00:00 Kabul on the day containing `now`. */
 function kabulStartOfDay(now = new Date()) {
@@ -38,12 +52,6 @@ function toNum(v) {
     : Number(v);
 }
 
-// A row counts as "paid" if the explicit payment_status is 'paid'
-// OR the order lifecycle reached 'paid'. paid_at is used when set,
-// otherwise updated_at / created_at as the effective paid instant.
-const PAID_TIME_EXPR = `COALESCE(paid_at, updated_at, created_at)`;
-const PAID_FILTER = `(payment_status = 'paid' OR status = 'paid')`;
-
 export async function GET(request) {
   const user = await getAuthUser(request);
   if (!user)
@@ -52,10 +60,6 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const hotelId = searchParams.get("hotel_id") || undefined;
   const branchId = searchParams.get("branch_id") || undefined;
-  const trendDays = Math.min(
-    Math.max(Number(searchParams.get("trend_days")) || 7, 1),
-    30,
-  );
 
   const scope = await resolveDashboardScope(user, { hotelId, branchId });
   if (scope.error)
@@ -82,15 +86,31 @@ export async function GET(request) {
       activeShifts: 0,
       branchPerformance: [],
       topBranch: null,
+      weeklyHistory: [],
     });
   }
+
+  // ---------------------------------------------------------------------
+  // Weekly archive (background, not awaited).
+  //  - archives only finished, NON-online orders older than the last 7 days
+  //    (and older than the current week)
+  //  - runs once per branch per week; later calls exit immediately
+  // ---------------------------------------------------------------------
+  ensureWeeklyArchive(branchIds).catch((e) =>
+    console.error("[dashboard] archive error:", e?.message),
+  );
 
   // Kabul calendar day boundaries, expressed as absolute UTC instants.
   const today = kabulStartOfDay();
   const tomorrow = addDays(today, 1);
-  const trendStart = addDays(today, -(trendDays - 1));
+  const trendStart = addDays(today, -(TREND_DAYS - 1));
   const todayDateStr = kabulDateKey(today);
   const trendStartDateStr = kabulDateKey(trendStart);
+
+  // Weekly history window (Saturday-based weeks, Kabul time)
+  const currentWeekStart = kabulWeekStartSaturday(new Date());
+  const historyStart = addDays(currentWeekStart, -(HISTORY_WEEKS - 1) * 7);
+  const historyStartDateStr = archiveDateKey(historyStart);
 
   const [
     salesTodayRaw,
@@ -104,9 +124,9 @@ export async function GET(request) {
     lowStockRaw,
     activeShifts,
     branchPerformanceRaw,
+    weeklyHistoryRaw,
   ] = await Promise.all([
-    // Today's sales — from orders marked paid, regardless of whether a
-    // `payments` row was written for them.
+    // Today's sales — from orders marked paid
     prisma.$queryRaw`
       SELECT COALESCE(SUM(total_amount), 0) AS total,
              COUNT(*)::int AS paid_count
@@ -125,7 +145,7 @@ export async function GET(request) {
       },
     }),
 
-    // Today's approved/paid expenses (date column compares on Kabul day)
+    // Today's approved/paid expenses
     prisma.$queryRaw`
       SELECT COALESCE(SUM(amount), 0) AS total
       FROM expenses
@@ -134,7 +154,7 @@ export async function GET(request) {
         AND status IN ('approved', 'paid')
     `,
 
-    // Daily sales trend — grouped by KABUL calendar day, from orders
+    // Daily sales trend (last 7 Kabul days) — live orders
     prisma.$queryRaw`
       SELECT (COALESCE(paid_at, updated_at, created_at) AT TIME ZONE 'Asia/Kabul')::date::text AS day,
              COALESCE(SUM(total_amount), 0) AS total
@@ -159,8 +179,7 @@ export async function GET(request) {
       ORDER BY 1
     `,
 
-    // Best sellers over the trend window (all order items, paid or not —
-    // this is a "what's popular" view, not a revenue view)
+    // Best sellers over the last 7 days (live orders)
     prisma.$queryRaw`
       SELECT mi.name AS name,
              SUM(oi.quantity) AS qty,
@@ -175,7 +194,7 @@ export async function GET(request) {
       LIMIT 5
     `,
 
-    // Expense breakdown by category over the trend window
+    // Expense breakdown by category over the last 7 days
     prisma.$queryRaw`
       SELECT COALESCE(ec.name, 'Uncategorized') AS category,
              SUM(e.amount) AS total
@@ -208,7 +227,7 @@ export async function GET(request) {
       },
     }),
 
-    // Low stock alerts (quantity_on_hand <= reorder_level needs raw SQL)
+    // Low stock alerts
     prisma.$queryRaw`
       SELECT id, name, unit, quantity_on_hand, reorder_level
       FROM inventory_items
@@ -223,7 +242,7 @@ export async function GET(request) {
       where: { branch_id: { in: branchIds }, status: "open" },
     }),
 
-    // Per-branch sales vs expenses over the trend window
+    // Per-branch sales vs expenses over the last 7 days
     prisma.$queryRaw`
       SELECT b.id AS branch_id,
              b.name AS branch_name,
@@ -248,6 +267,35 @@ export async function GET(request) {
       ) exp ON exp.branch_id = b.id
       WHERE b.id = ANY(${branchIds}::uuid[])
       ORDER BY sales DESC
+    `,
+
+    // Weekly history = ARCHIVED weeks (summary table) + weeks still LIVE.
+    // Archived orders are deleted and live orders still exist, so the two
+    // parts never overlap and nothing is counted twice.
+    prisma.$queryRaw`
+      SELECT week_start::text AS week_start,
+             COALESCE(SUM(total), 0) AS total
+      FROM (
+        SELECT week_start, closed_total AS total
+        FROM (
+          SELECT week_start, SUM(total_amount) AS closed_total
+          FROM order_weekly_summaries
+          WHERE branch_id = ANY(${branchIds}::uuid[])
+            AND week_start >= ${historyStartDateStr}::date
+          GROUP BY week_start
+        ) s
+        UNION ALL
+        SELECT (date_trunc('week',
+                 (COALESCE(paid_at, updated_at, created_at) AT TIME ZONE 'Asia/Kabul')
+                 + interval '2 days') - interval '2 days')::date AS week_start,
+               total_amount AS total
+        FROM orders
+        WHERE branch_id = ANY(${branchIds}::uuid[])
+          AND (payment_status = 'paid' OR status = 'paid')
+          AND COALESCE(paid_at, updated_at, created_at) >= ${historyStart}
+      ) x
+      GROUP BY week_start
+      ORDER BY week_start
     `,
   ]);
 
@@ -274,7 +322,7 @@ export async function GET(request) {
     salesTrendRaw.map((r) => [String(r.day).slice(0, 10), toNum(r.total)]),
   );
   const salesTrend = [];
-  for (let i = 0; i < trendDays; i++) {
+  for (let i = 0; i < TREND_DAYS; i++) {
     const dayInstant = addDays(trendStart, i);
     const key = kabulDateKey(dayInstant);
     salesTrend.push({ date: key, sales: trendMap.get(key) || 0 });
@@ -288,6 +336,23 @@ export async function GET(request) {
     hour,
     sales: hourlyMap.get(hour) || 0,
   }));
+
+  // Fill every week in the history window, even weeks with 0 sales.
+  const weekMap = new Map(
+    weeklyHistoryRaw.map((r) => [
+      String(r.week_start).slice(0, 10),
+      toNum(r.total),
+    ]),
+  );
+  const weeklyHistory = [];
+  for (let i = 0; i < HISTORY_WEEKS; i++) {
+    const key = archiveDateKey(addDays(historyStart, i * 7));
+    weeklyHistory.push({
+      weekStart: key,
+      sales: weekMap.get(key) || 0,
+      isCurrent: i === HISTORY_WEEKS - 1,
+    });
+  }
 
   const topMenuItems = topMenuItemsRaw.map((r) => ({
     name: r.name,
@@ -341,55 +406,6 @@ export async function GET(request) {
         }
       : null;
 
-  // ---------- diagnostics (server logs only, no UI impact) ----------
-  if (sales === 0 && ordersCountToday > 0) {
-    try {
-      const [statusRows, payRows, paymentRows] = await Promise.all([
-        prisma.orders.groupBy({
-          by: ["status"],
-          where: {
-            branch_id: { in: branchIds },
-            created_at: { gte: today, lt: tomorrow },
-          },
-          _count: { _all: true },
-        }),
-        prisma.orders.groupBy({
-          by: ["payment_status"],
-          where: {
-            branch_id: { in: branchIds },
-            created_at: { gte: today, lt: tomorrow },
-          },
-          _count: { _all: true },
-        }),
-        prisma.payments.groupBy({
-          by: ["status"],
-          where: {
-            orders: { branch_id: { in: branchIds } },
-            paid_at: { gte: today, lt: tomorrow },
-          },
-          _count: { _all: true },
-        }),
-      ]);
-      console.warn("[dashboard] sales=0 with orders today — inspection", {
-        todayCount: ordersCountToday,
-        orders_by_status: statusRows.map((r) => ({
-          status: r.status,
-          n: r._count._all,
-        })),
-        orders_by_payment_status: payRows.map((r) => ({
-          payment_status: r.payment_status,
-          n: r._count._all,
-        })),
-        payments_by_status: paymentRows.map((r) => ({
-          status: r.status,
-          n: r._count._all,
-        })),
-      });
-    } catch (e) {
-      console.warn("[dashboard] diagnostic failed:", e?.message);
-    }
-  }
-
   return NextResponse.json({
     scope,
     todaySummary,
@@ -402,5 +418,6 @@ export async function GET(request) {
     activeShifts,
     branchPerformance,
     topBranch,
+    weeklyHistory,
   });
 }

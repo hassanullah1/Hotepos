@@ -130,9 +130,78 @@ model business_types {
   name      String  @db.VarChar(100)
   is_active Boolean @default(true)
 
-  hotels hotels[]
+  hotels          hotels[]
+  pending_signups pending_signups[]
 
   @@index([is_active], map: "idx_business_types_active")
+}
+
+/// One row per branch / week / order_type / source
+model order_weekly_summaries {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branch_id  String   @db.Uuid
+  week_start DateTime @db.Date // first day of the week (Saturday)
+  order_type String   @db.VarChar(20)
+  source     String   @db.VarChar(20)
+
+  order_count     Int @default(0)
+  closed_count    Int @default(0)
+  cancelled_count Int @default(0)
+  rejected_count  Int @default(0)
+
+  subtotal        Decimal @default(0) @db.Decimal(14, 2)
+  discount_amount Decimal @default(0) @db.Decimal(14, 2)
+  tax_amount      Decimal @default(0) @db.Decimal(14, 2)
+  service_charge  Decimal @default(0) @db.Decimal(14, 2)
+  total_amount    Decimal @default(0) @db.Decimal(14, 2)
+  paid_amount     Decimal @default(0) @db.Decimal(14, 2)
+
+  archived_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([branch_id, week_start, order_type, source])
+  @@index([branch_id, week_start])
+}
+
+/// Top-selling items per branch / week
+model order_item_weekly_summaries {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branch_id     String   @db.Uuid
+  menu_item_id  String   @db.Uuid
+  week_start    DateTime @db.Date
+  item_name     String   @db.VarChar(150) // snapshot
+  quantity_sold Int      @default(0)
+  revenue       Decimal  @default(0) @db.Decimal(14, 2)
+  order_count   Int      @default(0)
+  archived_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([branch_id, menu_item_id, week_start])
+  @@index([branch_id, week_start])
+}
+
+/// Money by payment method per week
+model payment_weekly_summaries {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branch_id      String   @db.Uuid
+  week_start     DateTime @db.Date
+  method_name    String   @db.VarChar(50)
+  payments_count Int      @default(0)
+  amount         Decimal  @default(0) @db.Decimal(14, 2)
+
+  @@unique([branch_id, week_start, method_name])
+  @@index([branch_id, week_start])
+}
+
+/// Marks that a branch was archived for a given cutoff week (runs once per week)
+model order_archive_runs {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branch_id       String    @db.Uuid
+  cutoff_week     DateTime  @db.Date
+  orders_archived Int       @default(0)
+  ran_at          DateTime  @default(now()) @db.Timestamptz(6)
+  completed_at    DateTime? @db.Timestamptz(6)
+
+  @@unique([branch_id, cutoff_week])
+  @@index([cutoff_week])
 }
 
 // =========================================================
@@ -197,6 +266,7 @@ model pending_signups {
   owner_name           String  @db.VarChar(150)
   email                String  @db.VarChar(150)
   phone                String? @db.VarChar(30)
+  business_type_id     String? @db.Uuid
 
   reveal_password   String?   @db.VarChar(64)
   reveal_expires_at DateTime? @db.Timestamptz(6)
@@ -210,6 +280,7 @@ model pending_signups {
   paid_at            DateTime?          @db.Timestamptz(6)
   expires_at         DateTime?          @db.Timestamptz(6)
   subscription_plans subscription_plans @relation(fields: [subscription_plan_id], references: [id])
+  business_types     business_types?    @relation(fields: [business_type_id], references: [id], onDelete: SetNull)
 
   @@index([subscription_plan_id], map: "idx_pending_signups_plan")
   @@index([status], map: "idx_pending_signups_status")

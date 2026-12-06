@@ -176,6 +176,55 @@ exports.Prisma.Business_typesScalarFieldEnum = {
   is_active: 'is_active'
 };
 
+exports.Prisma.Order_weekly_summariesScalarFieldEnum = {
+  id: 'id',
+  branch_id: 'branch_id',
+  week_start: 'week_start',
+  order_type: 'order_type',
+  source: 'source',
+  order_count: 'order_count',
+  closed_count: 'closed_count',
+  cancelled_count: 'cancelled_count',
+  rejected_count: 'rejected_count',
+  subtotal: 'subtotal',
+  discount_amount: 'discount_amount',
+  tax_amount: 'tax_amount',
+  service_charge: 'service_charge',
+  total_amount: 'total_amount',
+  paid_amount: 'paid_amount',
+  archived_at: 'archived_at'
+};
+
+exports.Prisma.Order_item_weekly_summariesScalarFieldEnum = {
+  id: 'id',
+  branch_id: 'branch_id',
+  menu_item_id: 'menu_item_id',
+  week_start: 'week_start',
+  item_name: 'item_name',
+  quantity_sold: 'quantity_sold',
+  revenue: 'revenue',
+  order_count: 'order_count',
+  archived_at: 'archived_at'
+};
+
+exports.Prisma.Payment_weekly_summariesScalarFieldEnum = {
+  id: 'id',
+  branch_id: 'branch_id',
+  week_start: 'week_start',
+  method_name: 'method_name',
+  payments_count: 'payments_count',
+  amount: 'amount'
+};
+
+exports.Prisma.Order_archive_runsScalarFieldEnum = {
+  id: 'id',
+  branch_id: 'branch_id',
+  cutoff_week: 'cutoff_week',
+  orders_archived: 'orders_archived',
+  ran_at: 'ran_at',
+  completed_at: 'completed_at'
+};
+
 exports.Prisma.HotelsScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -208,6 +257,7 @@ exports.Prisma.Pending_signupsScalarFieldEnum = {
   owner_name: 'owner_name',
   email: 'email',
   phone: 'phone',
+  business_type_id: 'business_type_id',
   reveal_password: 'reveal_password',
   reveal_expires_at: 'reveal_expires_at',
   status: 'status',
@@ -832,6 +882,10 @@ exports.Prisma.ModelName = {
   role_permissions: 'role_permissions',
   buyers: 'buyers',
   business_types: 'business_types',
+  order_weekly_summaries: 'order_weekly_summaries',
+  order_item_weekly_summaries: 'order_item_weekly_summaries',
+  payment_weekly_summaries: 'payment_weekly_summaries',
+  order_archive_runs: 'order_archive_runs',
   hotels: 'hotels',
   hotel_owners: 'hotel_owners',
   pending_signups: 'pending_signups',

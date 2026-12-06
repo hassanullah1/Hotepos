@@ -21,6 +21,7 @@ import {
   CircleDollarSign,
   ArrowUpRight,
   ArrowDownRight,
+  Archive,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -383,6 +384,31 @@ export default function DashboardPage() {
       })),
     [data],
   );
+
+  // Weekly history (archived weeks + live weeks), label = week start date
+  const chartWeeks = useMemo(
+    () =>
+      (data?.weeklyHistory || []).map((r) => ({
+        ...r,
+        label: new Date(`${r.weekStart}T00:00:00`).toLocaleDateString(
+          locale || undefined,
+          { month: "short", day: "numeric" },
+        ),
+      })),
+    [data, locale],
+  );
+
+  const weeklyStats = useMemo(() => {
+    if (!chartWeeks.length) return null;
+    const total = chartWeeks.reduce((s, r) => s + (Number(r.sales) || 0), 0);
+    let best = chartWeeks[0];
+    for (const r of chartWeeks) if (r.sales > best.sales) best = r;
+    return {
+      total,
+      avg: total / chartWeeks.length,
+      best: { label: best.label, value: best.sales },
+    };
+  }, [chartWeeks]);
 
   const trendStats = useMemo(() => {
     const vals = chartDates.map((r) => Number(r.sales) || 0);
@@ -949,6 +975,105 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
             </div>
+          </div>
+
+          {/* ───────── Weekly history (archived + live weeks) ───────── */}
+          <div className={cardClass}>
+            <SectionTitle icon={Archive} tone="indigo">
+              {(
+                d.charts?.weekly || "Weekly sales — last {weeks} weeks"
+              ).replace("{weeks}", chartWeeks.length || 8)}
+            </SectionTitle>
+            {weeklyStats && (
+              <div className="mb-4 grid grid-cols-3 gap-2">
+                {[
+                  {
+                    k: d.stats?.total || "Total",
+                    v: currency(weeklyStats.total),
+                  },
+                  {
+                    k: d.stats?.avgPerWeek || "Avg / week",
+                    v: currency(weeklyStats.avg),
+                  },
+                  {
+                    k: (d.stats?.bestWeek || "Best week · {label}").replace(
+                      "{label}",
+                      weeklyStats.best.label,
+                    ),
+                    v: currency(weeklyStats.best.value),
+                  },
+                ].map((x) => (
+                  <div
+                    key={x.k}
+                    className="rounded-xl bg-gray-50 px-3 py-2 dark:bg-gray-900/40"
+                  >
+                    <p className="truncate text-[10px] uppercase tracking-wider text-gray-400">
+                      {x.k}
+                    </p>
+                    <p className="truncate text-sm font-bold tabular-nums">
+                      {x.v}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="h-60 sm:h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartWeeks}
+                  margin={{ left: 0, right: 8, top: 8 }}
+                >
+                  <defs>
+                    <linearGradient id="weekFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#818cf8" />
+                      <stop offset="100%" stopColor="#4f46e5" />
+                    </linearGradient>
+                    <linearGradient id="weekNow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2dd4bf" />
+                      <stop offset="100%" stopColor="#0d9488" />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke={GRID_STROKE}
+                  />
+                  <XAxis
+                    dataKey="label"
+                    tick={TICK}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={TICK}
+                    axisLine={false}
+                    tickLine={false}
+                    width={44}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "rgba(148,163,184,0.12)" }}
+                    content={
+                      <ChartTooltip
+                        names={{ sales: d.legend?.sales || "Sales" }}
+                      />
+                    }
+                  />
+                  <Bar dataKey="sales" radius={[6, 6, 0, 0]}>
+                    {chartWeeks.map((r) => (
+                      <Cell
+                        key={r.weekStart}
+                        fill={r.isCurrent ? "url(#weekNow)" : "url(#weekFill)"}
+                        fillOpacity={r.sales > 0 ? 1 : 0.35}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="mt-2 text-[11px] text-gray-400">
+              {d.weeklyNote ||
+                "Weeks start on Saturday. Older weeks come from the weekly archive; the current week is live."}
+            </p>
           </div>
 
           {/* ───────── Per-branch comparison ───────── */}

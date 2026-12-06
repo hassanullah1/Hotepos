@@ -181,6 +181,8 @@ export async function PATCH(request, { params }) {
     // ↑ END ADD
 
     // Free the table when the order reaches a terminal state
+    // Free the table + close the session when the order reaches a terminal state
+    // (paid, closed, cancelled, rejected) — and nothing else is still open on it.
     if (updated.table_session_id && TERMINAL.includes(updated.status)) {
       const stillOpen = await prisma.orders.count({
         where: {
@@ -188,11 +190,29 @@ export async function PATCH(request, { params }) {
           status: { in: ["open", "in_progress", "served"] },
         },
       });
+
       if (stillOpen === 0) {
-        await prisma.table_sessions.update({
+        // 1) find the table behind the session
+        const session = await prisma.table_sessions.findUnique({
           where: { id: updated.table_session_id },
-          data: { status: "closed", closed_at: new Date() },
+          select: { table_id: true, status: true },
         });
+
+        if (session) {
+          // 2) close the session (if it isn't already)
+          if (session.status === "open") {
+            await prisma.table_sessions.update({
+              where: { id: updated.table_session_id },
+              data: { status: "closed", closed_at: new Date() },
+            });
+          }
+
+          // 3) free the table  ← THE MISSING LINE
+          await prisma.dining_tables.update({
+            where: { id: session.table_id },
+            data: { status: "available" },
+          });
+        }
       }
     }
 

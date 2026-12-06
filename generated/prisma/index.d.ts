@@ -50,6 +50,26 @@ export type buyers = $Result.DefaultSelection<Prisma.$buyersPayload>
  */
 export type business_types = $Result.DefaultSelection<Prisma.$business_typesPayload>
 /**
+ * Model order_weekly_summaries
+ * One row per branch / week / order_type / source
+ */
+export type order_weekly_summaries = $Result.DefaultSelection<Prisma.$order_weekly_summariesPayload>
+/**
+ * Model order_item_weekly_summaries
+ * Top-selling items per branch / week
+ */
+export type order_item_weekly_summaries = $Result.DefaultSelection<Prisma.$order_item_weekly_summariesPayload>
+/**
+ * Model payment_weekly_summaries
+ * Money by payment method per week
+ */
+export type payment_weekly_summaries = $Result.DefaultSelection<Prisma.$payment_weekly_summariesPayload>
+/**
+ * Model order_archive_runs
+ * Marks that a branch was archived for a given cutoff week (runs once per week)
+ */
+export type order_archive_runs = $Result.DefaultSelection<Prisma.$order_archive_runsPayload>
+/**
  * Model hotels
  * This table contains check constraints and requires additional setup for migrations.
  */
@@ -508,6 +528,46 @@ export class PrismaClient<
     * ```
     */
   get business_types(): Prisma.business_typesDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.order_weekly_summaries`: Exposes CRUD operations for the **order_weekly_summaries** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Order_weekly_summaries
+    * const order_weekly_summaries = await prisma.order_weekly_summaries.findMany()
+    * ```
+    */
+  get order_weekly_summaries(): Prisma.order_weekly_summariesDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.order_item_weekly_summaries`: Exposes CRUD operations for the **order_item_weekly_summaries** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Order_item_weekly_summaries
+    * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findMany()
+    * ```
+    */
+  get order_item_weekly_summaries(): Prisma.order_item_weekly_summariesDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.payment_weekly_summaries`: Exposes CRUD operations for the **payment_weekly_summaries** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Payment_weekly_summaries
+    * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findMany()
+    * ```
+    */
+  get payment_weekly_summaries(): Prisma.payment_weekly_summariesDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.order_archive_runs`: Exposes CRUD operations for the **order_archive_runs** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Order_archive_runs
+    * const order_archive_runs = await prisma.order_archive_runs.findMany()
+    * ```
+    */
+  get order_archive_runs(): Prisma.order_archive_runsDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.hotels`: Exposes CRUD operations for the **hotels** model.
@@ -1468,6 +1528,10 @@ export namespace Prisma {
     role_permissions: 'role_permissions',
     buyers: 'buyers',
     business_types: 'business_types',
+    order_weekly_summaries: 'order_weekly_summaries',
+    order_item_weekly_summaries: 'order_item_weekly_summaries',
+    payment_weekly_summaries: 'payment_weekly_summaries',
+    order_archive_runs: 'order_archive_runs',
     hotels: 'hotels',
     hotel_owners: 'hotel_owners',
     pending_signups: 'pending_signups',
@@ -1535,7 +1599,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "users" | "roles" | "permissions" | "role_permissions" | "buyers" | "business_types" | "hotels" | "hotel_owners" | "pending_signups" | "email_verifications" | "subscription_plans" | "sections" | "plan_sections" | "provinces" | "branches" | "audit_logs" | "customers" | "dining_areas" | "dining_tables" | "table_sessions" | "menu_categories" | "units" | "menu_items" | "product_categories" | "branch_menu_items" | "menu_item_modifier_groups" | "menu_item_modifiers" | "inventory_items" | "menu_item_ingredients" | "inventory_transactions" | "orders" | "online_order_details" | "platform_settings" | "order_payouts" | "order_items" | "kitchen_ticket_items" | "kitchen_tickets" | "reviews" | "discounts" | "order_discounts" | "payment_methods" | "payments" | "invoices" | "pos_devices" | "printers" | "shifts" | "staff_leave_requests" | "expense_categories" | "expenses" | "staff_salaries" | "payroll_runs" | "payslips" | "staff_advances" | "tutorials" | "staff_attendance" | "room_types" | "rooms" | "room_stays"
+      modelProps: "users" | "roles" | "permissions" | "role_permissions" | "buyers" | "business_types" | "order_weekly_summaries" | "order_item_weekly_summaries" | "payment_weekly_summaries" | "order_archive_runs" | "hotels" | "hotel_owners" | "pending_signups" | "email_verifications" | "subscription_plans" | "sections" | "plan_sections" | "provinces" | "branches" | "audit_logs" | "customers" | "dining_areas" | "dining_tables" | "table_sessions" | "menu_categories" | "units" | "menu_items" | "product_categories" | "branch_menu_items" | "menu_item_modifier_groups" | "menu_item_modifiers" | "inventory_items" | "menu_item_ingredients" | "inventory_transactions" | "orders" | "online_order_details" | "platform_settings" | "order_payouts" | "order_items" | "kitchen_ticket_items" | "kitchen_tickets" | "reviews" | "discounts" | "order_discounts" | "payment_methods" | "payments" | "invoices" | "pos_devices" | "printers" | "shifts" | "staff_leave_requests" | "expense_categories" | "expenses" | "staff_salaries" | "payroll_runs" | "payslips" | "staff_advances" | "tutorials" | "staff_attendance" | "room_types" | "rooms" | "room_stays"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1980,6 +2044,302 @@ export namespace Prisma {
           count: {
             args: Prisma.business_typesCountArgs<ExtArgs>
             result: $Utils.Optional<Business_typesCountAggregateOutputType> | number
+          }
+        }
+      }
+      order_weekly_summaries: {
+        payload: Prisma.$order_weekly_summariesPayload<ExtArgs>
+        fields: Prisma.order_weekly_summariesFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.order_weekly_summariesFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.order_weekly_summariesFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>
+          }
+          findFirst: {
+            args: Prisma.order_weekly_summariesFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.order_weekly_summariesFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>
+          }
+          findMany: {
+            args: Prisma.order_weekly_summariesFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>[]
+          }
+          create: {
+            args: Prisma.order_weekly_summariesCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>
+          }
+          createMany: {
+            args: Prisma.order_weekly_summariesCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.order_weekly_summariesCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>[]
+          }
+          delete: {
+            args: Prisma.order_weekly_summariesDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>
+          }
+          update: {
+            args: Prisma.order_weekly_summariesUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>
+          }
+          deleteMany: {
+            args: Prisma.order_weekly_summariesDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.order_weekly_summariesUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.order_weekly_summariesUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>[]
+          }
+          upsert: {
+            args: Prisma.order_weekly_summariesUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_weekly_summariesPayload>
+          }
+          aggregate: {
+            args: Prisma.Order_weekly_summariesAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOrder_weekly_summaries>
+          }
+          groupBy: {
+            args: Prisma.order_weekly_summariesGroupByArgs<ExtArgs>
+            result: $Utils.Optional<Order_weekly_summariesGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.order_weekly_summariesCountArgs<ExtArgs>
+            result: $Utils.Optional<Order_weekly_summariesCountAggregateOutputType> | number
+          }
+        }
+      }
+      order_item_weekly_summaries: {
+        payload: Prisma.$order_item_weekly_summariesPayload<ExtArgs>
+        fields: Prisma.order_item_weekly_summariesFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.order_item_weekly_summariesFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.order_item_weekly_summariesFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>
+          }
+          findFirst: {
+            args: Prisma.order_item_weekly_summariesFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.order_item_weekly_summariesFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>
+          }
+          findMany: {
+            args: Prisma.order_item_weekly_summariesFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>[]
+          }
+          create: {
+            args: Prisma.order_item_weekly_summariesCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>
+          }
+          createMany: {
+            args: Prisma.order_item_weekly_summariesCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.order_item_weekly_summariesCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>[]
+          }
+          delete: {
+            args: Prisma.order_item_weekly_summariesDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>
+          }
+          update: {
+            args: Prisma.order_item_weekly_summariesUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>
+          }
+          deleteMany: {
+            args: Prisma.order_item_weekly_summariesDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.order_item_weekly_summariesUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.order_item_weekly_summariesUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>[]
+          }
+          upsert: {
+            args: Prisma.order_item_weekly_summariesUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_item_weekly_summariesPayload>
+          }
+          aggregate: {
+            args: Prisma.Order_item_weekly_summariesAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOrder_item_weekly_summaries>
+          }
+          groupBy: {
+            args: Prisma.order_item_weekly_summariesGroupByArgs<ExtArgs>
+            result: $Utils.Optional<Order_item_weekly_summariesGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.order_item_weekly_summariesCountArgs<ExtArgs>
+            result: $Utils.Optional<Order_item_weekly_summariesCountAggregateOutputType> | number
+          }
+        }
+      }
+      payment_weekly_summaries: {
+        payload: Prisma.$payment_weekly_summariesPayload<ExtArgs>
+        fields: Prisma.payment_weekly_summariesFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.payment_weekly_summariesFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.payment_weekly_summariesFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>
+          }
+          findFirst: {
+            args: Prisma.payment_weekly_summariesFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.payment_weekly_summariesFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>
+          }
+          findMany: {
+            args: Prisma.payment_weekly_summariesFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>[]
+          }
+          create: {
+            args: Prisma.payment_weekly_summariesCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>
+          }
+          createMany: {
+            args: Prisma.payment_weekly_summariesCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.payment_weekly_summariesCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>[]
+          }
+          delete: {
+            args: Prisma.payment_weekly_summariesDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>
+          }
+          update: {
+            args: Prisma.payment_weekly_summariesUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>
+          }
+          deleteMany: {
+            args: Prisma.payment_weekly_summariesDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.payment_weekly_summariesUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.payment_weekly_summariesUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>[]
+          }
+          upsert: {
+            args: Prisma.payment_weekly_summariesUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$payment_weekly_summariesPayload>
+          }
+          aggregate: {
+            args: Prisma.Payment_weekly_summariesAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayment_weekly_summaries>
+          }
+          groupBy: {
+            args: Prisma.payment_weekly_summariesGroupByArgs<ExtArgs>
+            result: $Utils.Optional<Payment_weekly_summariesGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.payment_weekly_summariesCountArgs<ExtArgs>
+            result: $Utils.Optional<Payment_weekly_summariesCountAggregateOutputType> | number
+          }
+        }
+      }
+      order_archive_runs: {
+        payload: Prisma.$order_archive_runsPayload<ExtArgs>
+        fields: Prisma.order_archive_runsFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.order_archive_runsFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.order_archive_runsFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>
+          }
+          findFirst: {
+            args: Prisma.order_archive_runsFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.order_archive_runsFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>
+          }
+          findMany: {
+            args: Prisma.order_archive_runsFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>[]
+          }
+          create: {
+            args: Prisma.order_archive_runsCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>
+          }
+          createMany: {
+            args: Prisma.order_archive_runsCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.order_archive_runsCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>[]
+          }
+          delete: {
+            args: Prisma.order_archive_runsDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>
+          }
+          update: {
+            args: Prisma.order_archive_runsUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>
+          }
+          deleteMany: {
+            args: Prisma.order_archive_runsDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.order_archive_runsUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.order_archive_runsUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>[]
+          }
+          upsert: {
+            args: Prisma.order_archive_runsUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$order_archive_runsPayload>
+          }
+          aggregate: {
+            args: Prisma.Order_archive_runsAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOrder_archive_runs>
+          }
+          groupBy: {
+            args: Prisma.order_archive_runsGroupByArgs<ExtArgs>
+            result: $Utils.Optional<Order_archive_runsGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.order_archive_runsCountArgs<ExtArgs>
+            result: $Utils.Optional<Order_archive_runsCountAggregateOutputType> | number
           }
         }
       }
@@ -5945,6 +6305,10 @@ export namespace Prisma {
     role_permissions?: role_permissionsOmit
     buyers?: buyersOmit
     business_types?: business_typesOmit
+    order_weekly_summaries?: order_weekly_summariesOmit
+    order_item_weekly_summaries?: order_item_weekly_summariesOmit
+    payment_weekly_summaries?: payment_weekly_summariesOmit
+    order_archive_runs?: order_archive_runsOmit
     hotels?: hotelsOmit
     hotel_owners?: hotel_ownersOmit
     pending_signups?: pending_signupsOmit
@@ -6409,10 +6773,12 @@ export namespace Prisma {
 
   export type Business_typesCountOutputType = {
     hotels: number
+    pending_signups: number
   }
 
   export type Business_typesCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     hotels?: boolean | Business_typesCountOutputTypeCountHotelsArgs
+    pending_signups?: boolean | Business_typesCountOutputTypeCountPending_signupsArgs
   }
 
   // Custom InputTypes
@@ -6431,6 +6797,13 @@ export namespace Prisma {
    */
   export type Business_typesCountOutputTypeCountHotelsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: hotelsWhereInput
+  }
+
+  /**
+   * Business_typesCountOutputType without action
+   */
+  export type Business_typesCountOutputTypeCountPending_signupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: pending_signupsWhereInput
   }
 
 
@@ -13952,6 +14325,7 @@ export namespace Prisma {
     name?: boolean
     is_active?: boolean
     hotels?: boolean | business_types$hotelsArgs<ExtArgs>
+    pending_signups?: boolean | business_types$pending_signupsArgs<ExtArgs>
     _count?: boolean | Business_typesCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["business_types"]>
 
@@ -13979,6 +14353,7 @@ export namespace Prisma {
   export type business_typesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "is_active", ExtArgs["result"]["business_types"]>
   export type business_typesInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     hotels?: boolean | business_types$hotelsArgs<ExtArgs>
+    pending_signups?: boolean | business_types$pending_signupsArgs<ExtArgs>
     _count?: boolean | Business_typesCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type business_typesIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -13988,6 +14363,7 @@ export namespace Prisma {
     name: "business_types"
     objects: {
       hotels: Prisma.$hotelsPayload<ExtArgs>[]
+      pending_signups: Prisma.$pending_signupsPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -14389,6 +14765,7 @@ export namespace Prisma {
   export interface Prisma__business_typesClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     hotels<T extends business_types$hotelsArgs<ExtArgs> = {}>(args?: Subset<T, business_types$hotelsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$hotelsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pending_signups<T extends business_types$pending_signupsArgs<ExtArgs> = {}>(args?: Subset<T, business_types$pending_signupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$pending_signupsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14839,6 +15216,30 @@ export namespace Prisma {
   }
 
   /**
+   * business_types.pending_signups
+   */
+  export type business_types$pending_signupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the pending_signups
+     */
+    select?: pending_signupsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the pending_signups
+     */
+    omit?: pending_signupsOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: pending_signupsInclude<ExtArgs> | null
+    where?: pending_signupsWhereInput
+    orderBy?: pending_signupsOrderByWithRelationInput | pending_signupsOrderByWithRelationInput[]
+    cursor?: pending_signupsWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: Pending_signupsScalarFieldEnum | Pending_signupsScalarFieldEnum[]
+  }
+
+  /**
    * business_types without action
    */
   export type business_typesDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14854,6 +15255,4411 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: business_typesInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model order_weekly_summaries
+   */
+
+  export type AggregateOrder_weekly_summaries = {
+    _count: Order_weekly_summariesCountAggregateOutputType | null
+    _avg: Order_weekly_summariesAvgAggregateOutputType | null
+    _sum: Order_weekly_summariesSumAggregateOutputType | null
+    _min: Order_weekly_summariesMinAggregateOutputType | null
+    _max: Order_weekly_summariesMaxAggregateOutputType | null
+  }
+
+  export type Order_weekly_summariesAvgAggregateOutputType = {
+    order_count: number | null
+    closed_count: number | null
+    cancelled_count: number | null
+    rejected_count: number | null
+    subtotal: Decimal | null
+    discount_amount: Decimal | null
+    tax_amount: Decimal | null
+    service_charge: Decimal | null
+    total_amount: Decimal | null
+    paid_amount: Decimal | null
+  }
+
+  export type Order_weekly_summariesSumAggregateOutputType = {
+    order_count: number | null
+    closed_count: number | null
+    cancelled_count: number | null
+    rejected_count: number | null
+    subtotal: Decimal | null
+    discount_amount: Decimal | null
+    tax_amount: Decimal | null
+    service_charge: Decimal | null
+    total_amount: Decimal | null
+    paid_amount: Decimal | null
+  }
+
+  export type Order_weekly_summariesMinAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    week_start: Date | null
+    order_type: string | null
+    source: string | null
+    order_count: number | null
+    closed_count: number | null
+    cancelled_count: number | null
+    rejected_count: number | null
+    subtotal: Decimal | null
+    discount_amount: Decimal | null
+    tax_amount: Decimal | null
+    service_charge: Decimal | null
+    total_amount: Decimal | null
+    paid_amount: Decimal | null
+    archived_at: Date | null
+  }
+
+  export type Order_weekly_summariesMaxAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    week_start: Date | null
+    order_type: string | null
+    source: string | null
+    order_count: number | null
+    closed_count: number | null
+    cancelled_count: number | null
+    rejected_count: number | null
+    subtotal: Decimal | null
+    discount_amount: Decimal | null
+    tax_amount: Decimal | null
+    service_charge: Decimal | null
+    total_amount: Decimal | null
+    paid_amount: Decimal | null
+    archived_at: Date | null
+  }
+
+  export type Order_weekly_summariesCountAggregateOutputType = {
+    id: number
+    branch_id: number
+    week_start: number
+    order_type: number
+    source: number
+    order_count: number
+    closed_count: number
+    cancelled_count: number
+    rejected_count: number
+    subtotal: number
+    discount_amount: number
+    tax_amount: number
+    service_charge: number
+    total_amount: number
+    paid_amount: number
+    archived_at: number
+    _all: number
+  }
+
+
+  export type Order_weekly_summariesAvgAggregateInputType = {
+    order_count?: true
+    closed_count?: true
+    cancelled_count?: true
+    rejected_count?: true
+    subtotal?: true
+    discount_amount?: true
+    tax_amount?: true
+    service_charge?: true
+    total_amount?: true
+    paid_amount?: true
+  }
+
+  export type Order_weekly_summariesSumAggregateInputType = {
+    order_count?: true
+    closed_count?: true
+    cancelled_count?: true
+    rejected_count?: true
+    subtotal?: true
+    discount_amount?: true
+    tax_amount?: true
+    service_charge?: true
+    total_amount?: true
+    paid_amount?: true
+  }
+
+  export type Order_weekly_summariesMinAggregateInputType = {
+    id?: true
+    branch_id?: true
+    week_start?: true
+    order_type?: true
+    source?: true
+    order_count?: true
+    closed_count?: true
+    cancelled_count?: true
+    rejected_count?: true
+    subtotal?: true
+    discount_amount?: true
+    tax_amount?: true
+    service_charge?: true
+    total_amount?: true
+    paid_amount?: true
+    archived_at?: true
+  }
+
+  export type Order_weekly_summariesMaxAggregateInputType = {
+    id?: true
+    branch_id?: true
+    week_start?: true
+    order_type?: true
+    source?: true
+    order_count?: true
+    closed_count?: true
+    cancelled_count?: true
+    rejected_count?: true
+    subtotal?: true
+    discount_amount?: true
+    tax_amount?: true
+    service_charge?: true
+    total_amount?: true
+    paid_amount?: true
+    archived_at?: true
+  }
+
+  export type Order_weekly_summariesCountAggregateInputType = {
+    id?: true
+    branch_id?: true
+    week_start?: true
+    order_type?: true
+    source?: true
+    order_count?: true
+    closed_count?: true
+    cancelled_count?: true
+    rejected_count?: true
+    subtotal?: true
+    discount_amount?: true
+    tax_amount?: true
+    service_charge?: true
+    total_amount?: true
+    paid_amount?: true
+    archived_at?: true
+    _all?: true
+  }
+
+  export type Order_weekly_summariesAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which order_weekly_summaries to aggregate.
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_weekly_summaries to fetch.
+     */
+    orderBy?: order_weekly_summariesOrderByWithRelationInput | order_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: order_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned order_weekly_summaries
+    **/
+    _count?: true | Order_weekly_summariesCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: Order_weekly_summariesAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: Order_weekly_summariesSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: Order_weekly_summariesMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: Order_weekly_summariesMaxAggregateInputType
+  }
+
+  export type GetOrder_weekly_summariesAggregateType<T extends Order_weekly_summariesAggregateArgs> = {
+        [P in keyof T & keyof AggregateOrder_weekly_summaries]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOrder_weekly_summaries[P]>
+      : GetScalarType<T[P], AggregateOrder_weekly_summaries[P]>
+  }
+
+
+
+
+  export type order_weekly_summariesGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: order_weekly_summariesWhereInput
+    orderBy?: order_weekly_summariesOrderByWithAggregationInput | order_weekly_summariesOrderByWithAggregationInput[]
+    by: Order_weekly_summariesScalarFieldEnum[] | Order_weekly_summariesScalarFieldEnum
+    having?: order_weekly_summariesScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: Order_weekly_summariesCountAggregateInputType | true
+    _avg?: Order_weekly_summariesAvgAggregateInputType
+    _sum?: Order_weekly_summariesSumAggregateInputType
+    _min?: Order_weekly_summariesMinAggregateInputType
+    _max?: Order_weekly_summariesMaxAggregateInputType
+  }
+
+  export type Order_weekly_summariesGroupByOutputType = {
+    id: string
+    branch_id: string
+    week_start: Date
+    order_type: string
+    source: string
+    order_count: number
+    closed_count: number
+    cancelled_count: number
+    rejected_count: number
+    subtotal: Decimal
+    discount_amount: Decimal
+    tax_amount: Decimal
+    service_charge: Decimal
+    total_amount: Decimal
+    paid_amount: Decimal
+    archived_at: Date
+    _count: Order_weekly_summariesCountAggregateOutputType | null
+    _avg: Order_weekly_summariesAvgAggregateOutputType | null
+    _sum: Order_weekly_summariesSumAggregateOutputType | null
+    _min: Order_weekly_summariesMinAggregateOutputType | null
+    _max: Order_weekly_summariesMaxAggregateOutputType | null
+  }
+
+  type GetOrder_weekly_summariesGroupByPayload<T extends order_weekly_summariesGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<Order_weekly_summariesGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof Order_weekly_summariesGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], Order_weekly_summariesGroupByOutputType[P]>
+            : GetScalarType<T[P], Order_weekly_summariesGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type order_weekly_summariesSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    order_type?: boolean
+    source?: boolean
+    order_count?: boolean
+    closed_count?: boolean
+    cancelled_count?: boolean
+    rejected_count?: boolean
+    subtotal?: boolean
+    discount_amount?: boolean
+    tax_amount?: boolean
+    service_charge?: boolean
+    total_amount?: boolean
+    paid_amount?: boolean
+    archived_at?: boolean
+  }, ExtArgs["result"]["order_weekly_summaries"]>
+
+  export type order_weekly_summariesSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    order_type?: boolean
+    source?: boolean
+    order_count?: boolean
+    closed_count?: boolean
+    cancelled_count?: boolean
+    rejected_count?: boolean
+    subtotal?: boolean
+    discount_amount?: boolean
+    tax_amount?: boolean
+    service_charge?: boolean
+    total_amount?: boolean
+    paid_amount?: boolean
+    archived_at?: boolean
+  }, ExtArgs["result"]["order_weekly_summaries"]>
+
+  export type order_weekly_summariesSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    order_type?: boolean
+    source?: boolean
+    order_count?: boolean
+    closed_count?: boolean
+    cancelled_count?: boolean
+    rejected_count?: boolean
+    subtotal?: boolean
+    discount_amount?: boolean
+    tax_amount?: boolean
+    service_charge?: boolean
+    total_amount?: boolean
+    paid_amount?: boolean
+    archived_at?: boolean
+  }, ExtArgs["result"]["order_weekly_summaries"]>
+
+  export type order_weekly_summariesSelectScalar = {
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    order_type?: boolean
+    source?: boolean
+    order_count?: boolean
+    closed_count?: boolean
+    cancelled_count?: boolean
+    rejected_count?: boolean
+    subtotal?: boolean
+    discount_amount?: boolean
+    tax_amount?: boolean
+    service_charge?: boolean
+    total_amount?: boolean
+    paid_amount?: boolean
+    archived_at?: boolean
+  }
+
+  export type order_weekly_summariesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branch_id" | "week_start" | "order_type" | "source" | "order_count" | "closed_count" | "cancelled_count" | "rejected_count" | "subtotal" | "discount_amount" | "tax_amount" | "service_charge" | "total_amount" | "paid_amount" | "archived_at", ExtArgs["result"]["order_weekly_summaries"]>
+
+  export type $order_weekly_summariesPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "order_weekly_summaries"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branch_id: string
+      week_start: Date
+      order_type: string
+      source: string
+      order_count: number
+      closed_count: number
+      cancelled_count: number
+      rejected_count: number
+      subtotal: Prisma.Decimal
+      discount_amount: Prisma.Decimal
+      tax_amount: Prisma.Decimal
+      service_charge: Prisma.Decimal
+      total_amount: Prisma.Decimal
+      paid_amount: Prisma.Decimal
+      archived_at: Date
+    }, ExtArgs["result"]["order_weekly_summaries"]>
+    composites: {}
+  }
+
+  type order_weekly_summariesGetPayload<S extends boolean | null | undefined | order_weekly_summariesDefaultArgs> = $Result.GetResult<Prisma.$order_weekly_summariesPayload, S>
+
+  type order_weekly_summariesCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<order_weekly_summariesFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: Order_weekly_summariesCountAggregateInputType | true
+    }
+
+  export interface order_weekly_summariesDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['order_weekly_summaries'], meta: { name: 'order_weekly_summaries' } }
+    /**
+     * Find zero or one Order_weekly_summaries that matches the filter.
+     * @param {order_weekly_summariesFindUniqueArgs} args - Arguments to find a Order_weekly_summaries
+     * @example
+     * // Get one Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends order_weekly_summariesFindUniqueArgs>(args: SelectSubset<T, order_weekly_summariesFindUniqueArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Order_weekly_summaries that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {order_weekly_summariesFindUniqueOrThrowArgs} args - Arguments to find a Order_weekly_summaries
+     * @example
+     * // Get one Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends order_weekly_summariesFindUniqueOrThrowArgs>(args: SelectSubset<T, order_weekly_summariesFindUniqueOrThrowArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Order_weekly_summaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_weekly_summariesFindFirstArgs} args - Arguments to find a Order_weekly_summaries
+     * @example
+     * // Get one Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends order_weekly_summariesFindFirstArgs>(args?: SelectSubset<T, order_weekly_summariesFindFirstArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Order_weekly_summaries that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_weekly_summariesFindFirstOrThrowArgs} args - Arguments to find a Order_weekly_summaries
+     * @example
+     * // Get one Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends order_weekly_summariesFindFirstOrThrowArgs>(args?: SelectSubset<T, order_weekly_summariesFindFirstOrThrowArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Order_weekly_summaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_weekly_summariesFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.findMany()
+     * 
+     * // Get first 10 Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const order_weekly_summariesWithIdOnly = await prisma.order_weekly_summaries.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends order_weekly_summariesFindManyArgs>(args?: SelectSubset<T, order_weekly_summariesFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Order_weekly_summaries.
+     * @param {order_weekly_summariesCreateArgs} args - Arguments to create a Order_weekly_summaries.
+     * @example
+     * // Create one Order_weekly_summaries
+     * const Order_weekly_summaries = await prisma.order_weekly_summaries.create({
+     *   data: {
+     *     // ... data to create a Order_weekly_summaries
+     *   }
+     * })
+     * 
+     */
+    create<T extends order_weekly_summariesCreateArgs>(args: SelectSubset<T, order_weekly_summariesCreateArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Order_weekly_summaries.
+     * @param {order_weekly_summariesCreateManyArgs} args - Arguments to create many Order_weekly_summaries.
+     * @example
+     * // Create many Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends order_weekly_summariesCreateManyArgs>(args?: SelectSubset<T, order_weekly_summariesCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Order_weekly_summaries and returns the data saved in the database.
+     * @param {order_weekly_summariesCreateManyAndReturnArgs} args - Arguments to create many Order_weekly_summaries.
+     * @example
+     * // Create many Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Order_weekly_summaries and only return the `id`
+     * const order_weekly_summariesWithIdOnly = await prisma.order_weekly_summaries.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends order_weekly_summariesCreateManyAndReturnArgs>(args?: SelectSubset<T, order_weekly_summariesCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Order_weekly_summaries.
+     * @param {order_weekly_summariesDeleteArgs} args - Arguments to delete one Order_weekly_summaries.
+     * @example
+     * // Delete one Order_weekly_summaries
+     * const Order_weekly_summaries = await prisma.order_weekly_summaries.delete({
+     *   where: {
+     *     // ... filter to delete one Order_weekly_summaries
+     *   }
+     * })
+     * 
+     */
+    delete<T extends order_weekly_summariesDeleteArgs>(args: SelectSubset<T, order_weekly_summariesDeleteArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Order_weekly_summaries.
+     * @param {order_weekly_summariesUpdateArgs} args - Arguments to update one Order_weekly_summaries.
+     * @example
+     * // Update one Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends order_weekly_summariesUpdateArgs>(args: SelectSubset<T, order_weekly_summariesUpdateArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Order_weekly_summaries.
+     * @param {order_weekly_summariesDeleteManyArgs} args - Arguments to filter Order_weekly_summaries to delete.
+     * @example
+     * // Delete a few Order_weekly_summaries
+     * const { count } = await prisma.order_weekly_summaries.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends order_weekly_summariesDeleteManyArgs>(args?: SelectSubset<T, order_weekly_summariesDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Order_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_weekly_summariesUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends order_weekly_summariesUpdateManyArgs>(args: SelectSubset<T, order_weekly_summariesUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Order_weekly_summaries and returns the data updated in the database.
+     * @param {order_weekly_summariesUpdateManyAndReturnArgs} args - Arguments to update many Order_weekly_summaries.
+     * @example
+     * // Update many Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Order_weekly_summaries and only return the `id`
+     * const order_weekly_summariesWithIdOnly = await prisma.order_weekly_summaries.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends order_weekly_summariesUpdateManyAndReturnArgs>(args: SelectSubset<T, order_weekly_summariesUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Order_weekly_summaries.
+     * @param {order_weekly_summariesUpsertArgs} args - Arguments to update or create a Order_weekly_summaries.
+     * @example
+     * // Update or create a Order_weekly_summaries
+     * const order_weekly_summaries = await prisma.order_weekly_summaries.upsert({
+     *   create: {
+     *     // ... data to create a Order_weekly_summaries
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Order_weekly_summaries we want to update
+     *   }
+     * })
+     */
+    upsert<T extends order_weekly_summariesUpsertArgs>(args: SelectSubset<T, order_weekly_summariesUpsertArgs<ExtArgs>>): Prisma__order_weekly_summariesClient<$Result.GetResult<Prisma.$order_weekly_summariesPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Order_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_weekly_summariesCountArgs} args - Arguments to filter Order_weekly_summaries to count.
+     * @example
+     * // Count the number of Order_weekly_summaries
+     * const count = await prisma.order_weekly_summaries.count({
+     *   where: {
+     *     // ... the filter for the Order_weekly_summaries we want to count
+     *   }
+     * })
+    **/
+    count<T extends order_weekly_summariesCountArgs>(
+      args?: Subset<T, order_weekly_summariesCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], Order_weekly_summariesCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Order_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {Order_weekly_summariesAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends Order_weekly_summariesAggregateArgs>(args: Subset<T, Order_weekly_summariesAggregateArgs>): Prisma.PrismaPromise<GetOrder_weekly_summariesAggregateType<T>>
+
+    /**
+     * Group by Order_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_weekly_summariesGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends order_weekly_summariesGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: order_weekly_summariesGroupByArgs['orderBy'] }
+        : { orderBy?: order_weekly_summariesGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, order_weekly_summariesGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOrder_weekly_summariesGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the order_weekly_summaries model
+   */
+  readonly fields: order_weekly_summariesFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for order_weekly_summaries.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__order_weekly_summariesClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the order_weekly_summaries model
+   */
+  interface order_weekly_summariesFieldRefs {
+    readonly id: FieldRef<"order_weekly_summaries", 'String'>
+    readonly branch_id: FieldRef<"order_weekly_summaries", 'String'>
+    readonly week_start: FieldRef<"order_weekly_summaries", 'DateTime'>
+    readonly order_type: FieldRef<"order_weekly_summaries", 'String'>
+    readonly source: FieldRef<"order_weekly_summaries", 'String'>
+    readonly order_count: FieldRef<"order_weekly_summaries", 'Int'>
+    readonly closed_count: FieldRef<"order_weekly_summaries", 'Int'>
+    readonly cancelled_count: FieldRef<"order_weekly_summaries", 'Int'>
+    readonly rejected_count: FieldRef<"order_weekly_summaries", 'Int'>
+    readonly subtotal: FieldRef<"order_weekly_summaries", 'Decimal'>
+    readonly discount_amount: FieldRef<"order_weekly_summaries", 'Decimal'>
+    readonly tax_amount: FieldRef<"order_weekly_summaries", 'Decimal'>
+    readonly service_charge: FieldRef<"order_weekly_summaries", 'Decimal'>
+    readonly total_amount: FieldRef<"order_weekly_summaries", 'Decimal'>
+    readonly paid_amount: FieldRef<"order_weekly_summaries", 'Decimal'>
+    readonly archived_at: FieldRef<"order_weekly_summaries", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * order_weekly_summaries findUnique
+   */
+  export type order_weekly_summariesFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_weekly_summaries to fetch.
+     */
+    where: order_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_weekly_summaries findUniqueOrThrow
+   */
+  export type order_weekly_summariesFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_weekly_summaries to fetch.
+     */
+    where: order_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_weekly_summaries findFirst
+   */
+  export type order_weekly_summariesFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_weekly_summaries to fetch.
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_weekly_summaries to fetch.
+     */
+    orderBy?: order_weekly_summariesOrderByWithRelationInput | order_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for order_weekly_summaries.
+     */
+    cursor?: order_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_weekly_summaries.
+     */
+    distinct?: Order_weekly_summariesScalarFieldEnum | Order_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * order_weekly_summaries findFirstOrThrow
+   */
+  export type order_weekly_summariesFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_weekly_summaries to fetch.
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_weekly_summaries to fetch.
+     */
+    orderBy?: order_weekly_summariesOrderByWithRelationInput | order_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for order_weekly_summaries.
+     */
+    cursor?: order_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_weekly_summaries.
+     */
+    distinct?: Order_weekly_summariesScalarFieldEnum | Order_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * order_weekly_summaries findMany
+   */
+  export type order_weekly_summariesFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_weekly_summaries to fetch.
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_weekly_summaries to fetch.
+     */
+    orderBy?: order_weekly_summariesOrderByWithRelationInput | order_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing order_weekly_summaries.
+     */
+    cursor?: order_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_weekly_summaries.
+     */
+    distinct?: Order_weekly_summariesScalarFieldEnum | Order_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * order_weekly_summaries create
+   */
+  export type order_weekly_summariesCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data needed to create a order_weekly_summaries.
+     */
+    data: XOR<order_weekly_summariesCreateInput, order_weekly_summariesUncheckedCreateInput>
+  }
+
+  /**
+   * order_weekly_summaries createMany
+   */
+  export type order_weekly_summariesCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many order_weekly_summaries.
+     */
+    data: order_weekly_summariesCreateManyInput | order_weekly_summariesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * order_weekly_summaries createManyAndReturn
+   */
+  export type order_weekly_summariesCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data used to create many order_weekly_summaries.
+     */
+    data: order_weekly_summariesCreateManyInput | order_weekly_summariesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * order_weekly_summaries update
+   */
+  export type order_weekly_summariesUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data needed to update a order_weekly_summaries.
+     */
+    data: XOR<order_weekly_summariesUpdateInput, order_weekly_summariesUncheckedUpdateInput>
+    /**
+     * Choose, which order_weekly_summaries to update.
+     */
+    where: order_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_weekly_summaries updateMany
+   */
+  export type order_weekly_summariesUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update order_weekly_summaries.
+     */
+    data: XOR<order_weekly_summariesUpdateManyMutationInput, order_weekly_summariesUncheckedUpdateManyInput>
+    /**
+     * Filter which order_weekly_summaries to update
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * Limit how many order_weekly_summaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_weekly_summaries updateManyAndReturn
+   */
+  export type order_weekly_summariesUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data used to update order_weekly_summaries.
+     */
+    data: XOR<order_weekly_summariesUpdateManyMutationInput, order_weekly_summariesUncheckedUpdateManyInput>
+    /**
+     * Filter which order_weekly_summaries to update
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * Limit how many order_weekly_summaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_weekly_summaries upsert
+   */
+  export type order_weekly_summariesUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The filter to search for the order_weekly_summaries to update in case it exists.
+     */
+    where: order_weekly_summariesWhereUniqueInput
+    /**
+     * In case the order_weekly_summaries found by the `where` argument doesn't exist, create a new order_weekly_summaries with this data.
+     */
+    create: XOR<order_weekly_summariesCreateInput, order_weekly_summariesUncheckedCreateInput>
+    /**
+     * In case the order_weekly_summaries was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<order_weekly_summariesUpdateInput, order_weekly_summariesUncheckedUpdateInput>
+  }
+
+  /**
+   * order_weekly_summaries delete
+   */
+  export type order_weekly_summariesDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter which order_weekly_summaries to delete.
+     */
+    where: order_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_weekly_summaries deleteMany
+   */
+  export type order_weekly_summariesDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which order_weekly_summaries to delete
+     */
+    where?: order_weekly_summariesWhereInput
+    /**
+     * Limit how many order_weekly_summaries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_weekly_summaries without action
+   */
+  export type order_weekly_summariesDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_weekly_summaries
+     */
+    select?: order_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_weekly_summaries
+     */
+    omit?: order_weekly_summariesOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model order_item_weekly_summaries
+   */
+
+  export type AggregateOrder_item_weekly_summaries = {
+    _count: Order_item_weekly_summariesCountAggregateOutputType | null
+    _avg: Order_item_weekly_summariesAvgAggregateOutputType | null
+    _sum: Order_item_weekly_summariesSumAggregateOutputType | null
+    _min: Order_item_weekly_summariesMinAggregateOutputType | null
+    _max: Order_item_weekly_summariesMaxAggregateOutputType | null
+  }
+
+  export type Order_item_weekly_summariesAvgAggregateOutputType = {
+    quantity_sold: number | null
+    revenue: Decimal | null
+    order_count: number | null
+  }
+
+  export type Order_item_weekly_summariesSumAggregateOutputType = {
+    quantity_sold: number | null
+    revenue: Decimal | null
+    order_count: number | null
+  }
+
+  export type Order_item_weekly_summariesMinAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    menu_item_id: string | null
+    week_start: Date | null
+    item_name: string | null
+    quantity_sold: number | null
+    revenue: Decimal | null
+    order_count: number | null
+    archived_at: Date | null
+  }
+
+  export type Order_item_weekly_summariesMaxAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    menu_item_id: string | null
+    week_start: Date | null
+    item_name: string | null
+    quantity_sold: number | null
+    revenue: Decimal | null
+    order_count: number | null
+    archived_at: Date | null
+  }
+
+  export type Order_item_weekly_summariesCountAggregateOutputType = {
+    id: number
+    branch_id: number
+    menu_item_id: number
+    week_start: number
+    item_name: number
+    quantity_sold: number
+    revenue: number
+    order_count: number
+    archived_at: number
+    _all: number
+  }
+
+
+  export type Order_item_weekly_summariesAvgAggregateInputType = {
+    quantity_sold?: true
+    revenue?: true
+    order_count?: true
+  }
+
+  export type Order_item_weekly_summariesSumAggregateInputType = {
+    quantity_sold?: true
+    revenue?: true
+    order_count?: true
+  }
+
+  export type Order_item_weekly_summariesMinAggregateInputType = {
+    id?: true
+    branch_id?: true
+    menu_item_id?: true
+    week_start?: true
+    item_name?: true
+    quantity_sold?: true
+    revenue?: true
+    order_count?: true
+    archived_at?: true
+  }
+
+  export type Order_item_weekly_summariesMaxAggregateInputType = {
+    id?: true
+    branch_id?: true
+    menu_item_id?: true
+    week_start?: true
+    item_name?: true
+    quantity_sold?: true
+    revenue?: true
+    order_count?: true
+    archived_at?: true
+  }
+
+  export type Order_item_weekly_summariesCountAggregateInputType = {
+    id?: true
+    branch_id?: true
+    menu_item_id?: true
+    week_start?: true
+    item_name?: true
+    quantity_sold?: true
+    revenue?: true
+    order_count?: true
+    archived_at?: true
+    _all?: true
+  }
+
+  export type Order_item_weekly_summariesAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which order_item_weekly_summaries to aggregate.
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_item_weekly_summaries to fetch.
+     */
+    orderBy?: order_item_weekly_summariesOrderByWithRelationInput | order_item_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: order_item_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_item_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_item_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned order_item_weekly_summaries
+    **/
+    _count?: true | Order_item_weekly_summariesCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: Order_item_weekly_summariesAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: Order_item_weekly_summariesSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: Order_item_weekly_summariesMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: Order_item_weekly_summariesMaxAggregateInputType
+  }
+
+  export type GetOrder_item_weekly_summariesAggregateType<T extends Order_item_weekly_summariesAggregateArgs> = {
+        [P in keyof T & keyof AggregateOrder_item_weekly_summaries]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOrder_item_weekly_summaries[P]>
+      : GetScalarType<T[P], AggregateOrder_item_weekly_summaries[P]>
+  }
+
+
+
+
+  export type order_item_weekly_summariesGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: order_item_weekly_summariesWhereInput
+    orderBy?: order_item_weekly_summariesOrderByWithAggregationInput | order_item_weekly_summariesOrderByWithAggregationInput[]
+    by: Order_item_weekly_summariesScalarFieldEnum[] | Order_item_weekly_summariesScalarFieldEnum
+    having?: order_item_weekly_summariesScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: Order_item_weekly_summariesCountAggregateInputType | true
+    _avg?: Order_item_weekly_summariesAvgAggregateInputType
+    _sum?: Order_item_weekly_summariesSumAggregateInputType
+    _min?: Order_item_weekly_summariesMinAggregateInputType
+    _max?: Order_item_weekly_summariesMaxAggregateInputType
+  }
+
+  export type Order_item_weekly_summariesGroupByOutputType = {
+    id: string
+    branch_id: string
+    menu_item_id: string
+    week_start: Date
+    item_name: string
+    quantity_sold: number
+    revenue: Decimal
+    order_count: number
+    archived_at: Date
+    _count: Order_item_weekly_summariesCountAggregateOutputType | null
+    _avg: Order_item_weekly_summariesAvgAggregateOutputType | null
+    _sum: Order_item_weekly_summariesSumAggregateOutputType | null
+    _min: Order_item_weekly_summariesMinAggregateOutputType | null
+    _max: Order_item_weekly_summariesMaxAggregateOutputType | null
+  }
+
+  type GetOrder_item_weekly_summariesGroupByPayload<T extends order_item_weekly_summariesGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<Order_item_weekly_summariesGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof Order_item_weekly_summariesGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], Order_item_weekly_summariesGroupByOutputType[P]>
+            : GetScalarType<T[P], Order_item_weekly_summariesGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type order_item_weekly_summariesSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    menu_item_id?: boolean
+    week_start?: boolean
+    item_name?: boolean
+    quantity_sold?: boolean
+    revenue?: boolean
+    order_count?: boolean
+    archived_at?: boolean
+  }, ExtArgs["result"]["order_item_weekly_summaries"]>
+
+  export type order_item_weekly_summariesSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    menu_item_id?: boolean
+    week_start?: boolean
+    item_name?: boolean
+    quantity_sold?: boolean
+    revenue?: boolean
+    order_count?: boolean
+    archived_at?: boolean
+  }, ExtArgs["result"]["order_item_weekly_summaries"]>
+
+  export type order_item_weekly_summariesSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    menu_item_id?: boolean
+    week_start?: boolean
+    item_name?: boolean
+    quantity_sold?: boolean
+    revenue?: boolean
+    order_count?: boolean
+    archived_at?: boolean
+  }, ExtArgs["result"]["order_item_weekly_summaries"]>
+
+  export type order_item_weekly_summariesSelectScalar = {
+    id?: boolean
+    branch_id?: boolean
+    menu_item_id?: boolean
+    week_start?: boolean
+    item_name?: boolean
+    quantity_sold?: boolean
+    revenue?: boolean
+    order_count?: boolean
+    archived_at?: boolean
+  }
+
+  export type order_item_weekly_summariesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branch_id" | "menu_item_id" | "week_start" | "item_name" | "quantity_sold" | "revenue" | "order_count" | "archived_at", ExtArgs["result"]["order_item_weekly_summaries"]>
+
+  export type $order_item_weekly_summariesPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "order_item_weekly_summaries"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branch_id: string
+      menu_item_id: string
+      week_start: Date
+      item_name: string
+      quantity_sold: number
+      revenue: Prisma.Decimal
+      order_count: number
+      archived_at: Date
+    }, ExtArgs["result"]["order_item_weekly_summaries"]>
+    composites: {}
+  }
+
+  type order_item_weekly_summariesGetPayload<S extends boolean | null | undefined | order_item_weekly_summariesDefaultArgs> = $Result.GetResult<Prisma.$order_item_weekly_summariesPayload, S>
+
+  type order_item_weekly_summariesCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<order_item_weekly_summariesFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: Order_item_weekly_summariesCountAggregateInputType | true
+    }
+
+  export interface order_item_weekly_summariesDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['order_item_weekly_summaries'], meta: { name: 'order_item_weekly_summaries' } }
+    /**
+     * Find zero or one Order_item_weekly_summaries that matches the filter.
+     * @param {order_item_weekly_summariesFindUniqueArgs} args - Arguments to find a Order_item_weekly_summaries
+     * @example
+     * // Get one Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends order_item_weekly_summariesFindUniqueArgs>(args: SelectSubset<T, order_item_weekly_summariesFindUniqueArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Order_item_weekly_summaries that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {order_item_weekly_summariesFindUniqueOrThrowArgs} args - Arguments to find a Order_item_weekly_summaries
+     * @example
+     * // Get one Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends order_item_weekly_summariesFindUniqueOrThrowArgs>(args: SelectSubset<T, order_item_weekly_summariesFindUniqueOrThrowArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Order_item_weekly_summaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_item_weekly_summariesFindFirstArgs} args - Arguments to find a Order_item_weekly_summaries
+     * @example
+     * // Get one Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends order_item_weekly_summariesFindFirstArgs>(args?: SelectSubset<T, order_item_weekly_summariesFindFirstArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Order_item_weekly_summaries that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_item_weekly_summariesFindFirstOrThrowArgs} args - Arguments to find a Order_item_weekly_summaries
+     * @example
+     * // Get one Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends order_item_weekly_summariesFindFirstOrThrowArgs>(args?: SelectSubset<T, order_item_weekly_summariesFindFirstOrThrowArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Order_item_weekly_summaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_item_weekly_summariesFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findMany()
+     * 
+     * // Get first 10 Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const order_item_weekly_summariesWithIdOnly = await prisma.order_item_weekly_summaries.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends order_item_weekly_summariesFindManyArgs>(args?: SelectSubset<T, order_item_weekly_summariesFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Order_item_weekly_summaries.
+     * @param {order_item_weekly_summariesCreateArgs} args - Arguments to create a Order_item_weekly_summaries.
+     * @example
+     * // Create one Order_item_weekly_summaries
+     * const Order_item_weekly_summaries = await prisma.order_item_weekly_summaries.create({
+     *   data: {
+     *     // ... data to create a Order_item_weekly_summaries
+     *   }
+     * })
+     * 
+     */
+    create<T extends order_item_weekly_summariesCreateArgs>(args: SelectSubset<T, order_item_weekly_summariesCreateArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Order_item_weekly_summaries.
+     * @param {order_item_weekly_summariesCreateManyArgs} args - Arguments to create many Order_item_weekly_summaries.
+     * @example
+     * // Create many Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends order_item_weekly_summariesCreateManyArgs>(args?: SelectSubset<T, order_item_weekly_summariesCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Order_item_weekly_summaries and returns the data saved in the database.
+     * @param {order_item_weekly_summariesCreateManyAndReturnArgs} args - Arguments to create many Order_item_weekly_summaries.
+     * @example
+     * // Create many Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Order_item_weekly_summaries and only return the `id`
+     * const order_item_weekly_summariesWithIdOnly = await prisma.order_item_weekly_summaries.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends order_item_weekly_summariesCreateManyAndReturnArgs>(args?: SelectSubset<T, order_item_weekly_summariesCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Order_item_weekly_summaries.
+     * @param {order_item_weekly_summariesDeleteArgs} args - Arguments to delete one Order_item_weekly_summaries.
+     * @example
+     * // Delete one Order_item_weekly_summaries
+     * const Order_item_weekly_summaries = await prisma.order_item_weekly_summaries.delete({
+     *   where: {
+     *     // ... filter to delete one Order_item_weekly_summaries
+     *   }
+     * })
+     * 
+     */
+    delete<T extends order_item_weekly_summariesDeleteArgs>(args: SelectSubset<T, order_item_weekly_summariesDeleteArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Order_item_weekly_summaries.
+     * @param {order_item_weekly_summariesUpdateArgs} args - Arguments to update one Order_item_weekly_summaries.
+     * @example
+     * // Update one Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends order_item_weekly_summariesUpdateArgs>(args: SelectSubset<T, order_item_weekly_summariesUpdateArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Order_item_weekly_summaries.
+     * @param {order_item_weekly_summariesDeleteManyArgs} args - Arguments to filter Order_item_weekly_summaries to delete.
+     * @example
+     * // Delete a few Order_item_weekly_summaries
+     * const { count } = await prisma.order_item_weekly_summaries.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends order_item_weekly_summariesDeleteManyArgs>(args?: SelectSubset<T, order_item_weekly_summariesDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Order_item_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_item_weekly_summariesUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends order_item_weekly_summariesUpdateManyArgs>(args: SelectSubset<T, order_item_weekly_summariesUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Order_item_weekly_summaries and returns the data updated in the database.
+     * @param {order_item_weekly_summariesUpdateManyAndReturnArgs} args - Arguments to update many Order_item_weekly_summaries.
+     * @example
+     * // Update many Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Order_item_weekly_summaries and only return the `id`
+     * const order_item_weekly_summariesWithIdOnly = await prisma.order_item_weekly_summaries.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends order_item_weekly_summariesUpdateManyAndReturnArgs>(args: SelectSubset<T, order_item_weekly_summariesUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Order_item_weekly_summaries.
+     * @param {order_item_weekly_summariesUpsertArgs} args - Arguments to update or create a Order_item_weekly_summaries.
+     * @example
+     * // Update or create a Order_item_weekly_summaries
+     * const order_item_weekly_summaries = await prisma.order_item_weekly_summaries.upsert({
+     *   create: {
+     *     // ... data to create a Order_item_weekly_summaries
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Order_item_weekly_summaries we want to update
+     *   }
+     * })
+     */
+    upsert<T extends order_item_weekly_summariesUpsertArgs>(args: SelectSubset<T, order_item_weekly_summariesUpsertArgs<ExtArgs>>): Prisma__order_item_weekly_summariesClient<$Result.GetResult<Prisma.$order_item_weekly_summariesPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Order_item_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_item_weekly_summariesCountArgs} args - Arguments to filter Order_item_weekly_summaries to count.
+     * @example
+     * // Count the number of Order_item_weekly_summaries
+     * const count = await prisma.order_item_weekly_summaries.count({
+     *   where: {
+     *     // ... the filter for the Order_item_weekly_summaries we want to count
+     *   }
+     * })
+    **/
+    count<T extends order_item_weekly_summariesCountArgs>(
+      args?: Subset<T, order_item_weekly_summariesCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], Order_item_weekly_summariesCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Order_item_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {Order_item_weekly_summariesAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends Order_item_weekly_summariesAggregateArgs>(args: Subset<T, Order_item_weekly_summariesAggregateArgs>): Prisma.PrismaPromise<GetOrder_item_weekly_summariesAggregateType<T>>
+
+    /**
+     * Group by Order_item_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_item_weekly_summariesGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends order_item_weekly_summariesGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: order_item_weekly_summariesGroupByArgs['orderBy'] }
+        : { orderBy?: order_item_weekly_summariesGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, order_item_weekly_summariesGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOrder_item_weekly_summariesGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the order_item_weekly_summaries model
+   */
+  readonly fields: order_item_weekly_summariesFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for order_item_weekly_summaries.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__order_item_weekly_summariesClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the order_item_weekly_summaries model
+   */
+  interface order_item_weekly_summariesFieldRefs {
+    readonly id: FieldRef<"order_item_weekly_summaries", 'String'>
+    readonly branch_id: FieldRef<"order_item_weekly_summaries", 'String'>
+    readonly menu_item_id: FieldRef<"order_item_weekly_summaries", 'String'>
+    readonly week_start: FieldRef<"order_item_weekly_summaries", 'DateTime'>
+    readonly item_name: FieldRef<"order_item_weekly_summaries", 'String'>
+    readonly quantity_sold: FieldRef<"order_item_weekly_summaries", 'Int'>
+    readonly revenue: FieldRef<"order_item_weekly_summaries", 'Decimal'>
+    readonly order_count: FieldRef<"order_item_weekly_summaries", 'Int'>
+    readonly archived_at: FieldRef<"order_item_weekly_summaries", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * order_item_weekly_summaries findUnique
+   */
+  export type order_item_weekly_summariesFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_item_weekly_summaries to fetch.
+     */
+    where: order_item_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_item_weekly_summaries findUniqueOrThrow
+   */
+  export type order_item_weekly_summariesFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_item_weekly_summaries to fetch.
+     */
+    where: order_item_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_item_weekly_summaries findFirst
+   */
+  export type order_item_weekly_summariesFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_item_weekly_summaries to fetch.
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_item_weekly_summaries to fetch.
+     */
+    orderBy?: order_item_weekly_summariesOrderByWithRelationInput | order_item_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for order_item_weekly_summaries.
+     */
+    cursor?: order_item_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_item_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_item_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_item_weekly_summaries.
+     */
+    distinct?: Order_item_weekly_summariesScalarFieldEnum | Order_item_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * order_item_weekly_summaries findFirstOrThrow
+   */
+  export type order_item_weekly_summariesFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_item_weekly_summaries to fetch.
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_item_weekly_summaries to fetch.
+     */
+    orderBy?: order_item_weekly_summariesOrderByWithRelationInput | order_item_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for order_item_weekly_summaries.
+     */
+    cursor?: order_item_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_item_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_item_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_item_weekly_summaries.
+     */
+    distinct?: Order_item_weekly_summariesScalarFieldEnum | Order_item_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * order_item_weekly_summaries findMany
+   */
+  export type order_item_weekly_summariesFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which order_item_weekly_summaries to fetch.
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_item_weekly_summaries to fetch.
+     */
+    orderBy?: order_item_weekly_summariesOrderByWithRelationInput | order_item_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing order_item_weekly_summaries.
+     */
+    cursor?: order_item_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_item_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_item_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_item_weekly_summaries.
+     */
+    distinct?: Order_item_weekly_summariesScalarFieldEnum | Order_item_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * order_item_weekly_summaries create
+   */
+  export type order_item_weekly_summariesCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data needed to create a order_item_weekly_summaries.
+     */
+    data: XOR<order_item_weekly_summariesCreateInput, order_item_weekly_summariesUncheckedCreateInput>
+  }
+
+  /**
+   * order_item_weekly_summaries createMany
+   */
+  export type order_item_weekly_summariesCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many order_item_weekly_summaries.
+     */
+    data: order_item_weekly_summariesCreateManyInput | order_item_weekly_summariesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * order_item_weekly_summaries createManyAndReturn
+   */
+  export type order_item_weekly_summariesCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data used to create many order_item_weekly_summaries.
+     */
+    data: order_item_weekly_summariesCreateManyInput | order_item_weekly_summariesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * order_item_weekly_summaries update
+   */
+  export type order_item_weekly_summariesUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data needed to update a order_item_weekly_summaries.
+     */
+    data: XOR<order_item_weekly_summariesUpdateInput, order_item_weekly_summariesUncheckedUpdateInput>
+    /**
+     * Choose, which order_item_weekly_summaries to update.
+     */
+    where: order_item_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_item_weekly_summaries updateMany
+   */
+  export type order_item_weekly_summariesUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update order_item_weekly_summaries.
+     */
+    data: XOR<order_item_weekly_summariesUpdateManyMutationInput, order_item_weekly_summariesUncheckedUpdateManyInput>
+    /**
+     * Filter which order_item_weekly_summaries to update
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * Limit how many order_item_weekly_summaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_item_weekly_summaries updateManyAndReturn
+   */
+  export type order_item_weekly_summariesUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data used to update order_item_weekly_summaries.
+     */
+    data: XOR<order_item_weekly_summariesUpdateManyMutationInput, order_item_weekly_summariesUncheckedUpdateManyInput>
+    /**
+     * Filter which order_item_weekly_summaries to update
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * Limit how many order_item_weekly_summaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_item_weekly_summaries upsert
+   */
+  export type order_item_weekly_summariesUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The filter to search for the order_item_weekly_summaries to update in case it exists.
+     */
+    where: order_item_weekly_summariesWhereUniqueInput
+    /**
+     * In case the order_item_weekly_summaries found by the `where` argument doesn't exist, create a new order_item_weekly_summaries with this data.
+     */
+    create: XOR<order_item_weekly_summariesCreateInput, order_item_weekly_summariesUncheckedCreateInput>
+    /**
+     * In case the order_item_weekly_summaries was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<order_item_weekly_summariesUpdateInput, order_item_weekly_summariesUncheckedUpdateInput>
+  }
+
+  /**
+   * order_item_weekly_summaries delete
+   */
+  export type order_item_weekly_summariesDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter which order_item_weekly_summaries to delete.
+     */
+    where: order_item_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * order_item_weekly_summaries deleteMany
+   */
+  export type order_item_weekly_summariesDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which order_item_weekly_summaries to delete
+     */
+    where?: order_item_weekly_summariesWhereInput
+    /**
+     * Limit how many order_item_weekly_summaries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_item_weekly_summaries without action
+   */
+  export type order_item_weekly_summariesDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_item_weekly_summaries
+     */
+    select?: order_item_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_item_weekly_summaries
+     */
+    omit?: order_item_weekly_summariesOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model payment_weekly_summaries
+   */
+
+  export type AggregatePayment_weekly_summaries = {
+    _count: Payment_weekly_summariesCountAggregateOutputType | null
+    _avg: Payment_weekly_summariesAvgAggregateOutputType | null
+    _sum: Payment_weekly_summariesSumAggregateOutputType | null
+    _min: Payment_weekly_summariesMinAggregateOutputType | null
+    _max: Payment_weekly_summariesMaxAggregateOutputType | null
+  }
+
+  export type Payment_weekly_summariesAvgAggregateOutputType = {
+    payments_count: number | null
+    amount: Decimal | null
+  }
+
+  export type Payment_weekly_summariesSumAggregateOutputType = {
+    payments_count: number | null
+    amount: Decimal | null
+  }
+
+  export type Payment_weekly_summariesMinAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    week_start: Date | null
+    method_name: string | null
+    payments_count: number | null
+    amount: Decimal | null
+  }
+
+  export type Payment_weekly_summariesMaxAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    week_start: Date | null
+    method_name: string | null
+    payments_count: number | null
+    amount: Decimal | null
+  }
+
+  export type Payment_weekly_summariesCountAggregateOutputType = {
+    id: number
+    branch_id: number
+    week_start: number
+    method_name: number
+    payments_count: number
+    amount: number
+    _all: number
+  }
+
+
+  export type Payment_weekly_summariesAvgAggregateInputType = {
+    payments_count?: true
+    amount?: true
+  }
+
+  export type Payment_weekly_summariesSumAggregateInputType = {
+    payments_count?: true
+    amount?: true
+  }
+
+  export type Payment_weekly_summariesMinAggregateInputType = {
+    id?: true
+    branch_id?: true
+    week_start?: true
+    method_name?: true
+    payments_count?: true
+    amount?: true
+  }
+
+  export type Payment_weekly_summariesMaxAggregateInputType = {
+    id?: true
+    branch_id?: true
+    week_start?: true
+    method_name?: true
+    payments_count?: true
+    amount?: true
+  }
+
+  export type Payment_weekly_summariesCountAggregateInputType = {
+    id?: true
+    branch_id?: true
+    week_start?: true
+    method_name?: true
+    payments_count?: true
+    amount?: true
+    _all?: true
+  }
+
+  export type Payment_weekly_summariesAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which payment_weekly_summaries to aggregate.
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of payment_weekly_summaries to fetch.
+     */
+    orderBy?: payment_weekly_summariesOrderByWithRelationInput | payment_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: payment_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` payment_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` payment_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned payment_weekly_summaries
+    **/
+    _count?: true | Payment_weekly_summariesCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: Payment_weekly_summariesAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: Payment_weekly_summariesSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: Payment_weekly_summariesMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: Payment_weekly_summariesMaxAggregateInputType
+  }
+
+  export type GetPayment_weekly_summariesAggregateType<T extends Payment_weekly_summariesAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayment_weekly_summaries]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayment_weekly_summaries[P]>
+      : GetScalarType<T[P], AggregatePayment_weekly_summaries[P]>
+  }
+
+
+
+
+  export type payment_weekly_summariesGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: payment_weekly_summariesWhereInput
+    orderBy?: payment_weekly_summariesOrderByWithAggregationInput | payment_weekly_summariesOrderByWithAggregationInput[]
+    by: Payment_weekly_summariesScalarFieldEnum[] | Payment_weekly_summariesScalarFieldEnum
+    having?: payment_weekly_summariesScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: Payment_weekly_summariesCountAggregateInputType | true
+    _avg?: Payment_weekly_summariesAvgAggregateInputType
+    _sum?: Payment_weekly_summariesSumAggregateInputType
+    _min?: Payment_weekly_summariesMinAggregateInputType
+    _max?: Payment_weekly_summariesMaxAggregateInputType
+  }
+
+  export type Payment_weekly_summariesGroupByOutputType = {
+    id: string
+    branch_id: string
+    week_start: Date
+    method_name: string
+    payments_count: number
+    amount: Decimal
+    _count: Payment_weekly_summariesCountAggregateOutputType | null
+    _avg: Payment_weekly_summariesAvgAggregateOutputType | null
+    _sum: Payment_weekly_summariesSumAggregateOutputType | null
+    _min: Payment_weekly_summariesMinAggregateOutputType | null
+    _max: Payment_weekly_summariesMaxAggregateOutputType | null
+  }
+
+  type GetPayment_weekly_summariesGroupByPayload<T extends payment_weekly_summariesGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<Payment_weekly_summariesGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof Payment_weekly_summariesGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], Payment_weekly_summariesGroupByOutputType[P]>
+            : GetScalarType<T[P], Payment_weekly_summariesGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type payment_weekly_summariesSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    method_name?: boolean
+    payments_count?: boolean
+    amount?: boolean
+  }, ExtArgs["result"]["payment_weekly_summaries"]>
+
+  export type payment_weekly_summariesSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    method_name?: boolean
+    payments_count?: boolean
+    amount?: boolean
+  }, ExtArgs["result"]["payment_weekly_summaries"]>
+
+  export type payment_weekly_summariesSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    method_name?: boolean
+    payments_count?: boolean
+    amount?: boolean
+  }, ExtArgs["result"]["payment_weekly_summaries"]>
+
+  export type payment_weekly_summariesSelectScalar = {
+    id?: boolean
+    branch_id?: boolean
+    week_start?: boolean
+    method_name?: boolean
+    payments_count?: boolean
+    amount?: boolean
+  }
+
+  export type payment_weekly_summariesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branch_id" | "week_start" | "method_name" | "payments_count" | "amount", ExtArgs["result"]["payment_weekly_summaries"]>
+
+  export type $payment_weekly_summariesPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "payment_weekly_summaries"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branch_id: string
+      week_start: Date
+      method_name: string
+      payments_count: number
+      amount: Prisma.Decimal
+    }, ExtArgs["result"]["payment_weekly_summaries"]>
+    composites: {}
+  }
+
+  type payment_weekly_summariesGetPayload<S extends boolean | null | undefined | payment_weekly_summariesDefaultArgs> = $Result.GetResult<Prisma.$payment_weekly_summariesPayload, S>
+
+  type payment_weekly_summariesCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<payment_weekly_summariesFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: Payment_weekly_summariesCountAggregateInputType | true
+    }
+
+  export interface payment_weekly_summariesDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['payment_weekly_summaries'], meta: { name: 'payment_weekly_summaries' } }
+    /**
+     * Find zero or one Payment_weekly_summaries that matches the filter.
+     * @param {payment_weekly_summariesFindUniqueArgs} args - Arguments to find a Payment_weekly_summaries
+     * @example
+     * // Get one Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends payment_weekly_summariesFindUniqueArgs>(args: SelectSubset<T, payment_weekly_summariesFindUniqueArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Payment_weekly_summaries that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {payment_weekly_summariesFindUniqueOrThrowArgs} args - Arguments to find a Payment_weekly_summaries
+     * @example
+     * // Get one Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends payment_weekly_summariesFindUniqueOrThrowArgs>(args: SelectSubset<T, payment_weekly_summariesFindUniqueOrThrowArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Payment_weekly_summaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {payment_weekly_summariesFindFirstArgs} args - Arguments to find a Payment_weekly_summaries
+     * @example
+     * // Get one Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends payment_weekly_summariesFindFirstArgs>(args?: SelectSubset<T, payment_weekly_summariesFindFirstArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Payment_weekly_summaries that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {payment_weekly_summariesFindFirstOrThrowArgs} args - Arguments to find a Payment_weekly_summaries
+     * @example
+     * // Get one Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends payment_weekly_summariesFindFirstOrThrowArgs>(args?: SelectSubset<T, payment_weekly_summariesFindFirstOrThrowArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Payment_weekly_summaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {payment_weekly_summariesFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findMany()
+     * 
+     * // Get first 10 Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payment_weekly_summariesWithIdOnly = await prisma.payment_weekly_summaries.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends payment_weekly_summariesFindManyArgs>(args?: SelectSubset<T, payment_weekly_summariesFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Payment_weekly_summaries.
+     * @param {payment_weekly_summariesCreateArgs} args - Arguments to create a Payment_weekly_summaries.
+     * @example
+     * // Create one Payment_weekly_summaries
+     * const Payment_weekly_summaries = await prisma.payment_weekly_summaries.create({
+     *   data: {
+     *     // ... data to create a Payment_weekly_summaries
+     *   }
+     * })
+     * 
+     */
+    create<T extends payment_weekly_summariesCreateArgs>(args: SelectSubset<T, payment_weekly_summariesCreateArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Payment_weekly_summaries.
+     * @param {payment_weekly_summariesCreateManyArgs} args - Arguments to create many Payment_weekly_summaries.
+     * @example
+     * // Create many Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends payment_weekly_summariesCreateManyArgs>(args?: SelectSubset<T, payment_weekly_summariesCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Payment_weekly_summaries and returns the data saved in the database.
+     * @param {payment_weekly_summariesCreateManyAndReturnArgs} args - Arguments to create many Payment_weekly_summaries.
+     * @example
+     * // Create many Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Payment_weekly_summaries and only return the `id`
+     * const payment_weekly_summariesWithIdOnly = await prisma.payment_weekly_summaries.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends payment_weekly_summariesCreateManyAndReturnArgs>(args?: SelectSubset<T, payment_weekly_summariesCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Payment_weekly_summaries.
+     * @param {payment_weekly_summariesDeleteArgs} args - Arguments to delete one Payment_weekly_summaries.
+     * @example
+     * // Delete one Payment_weekly_summaries
+     * const Payment_weekly_summaries = await prisma.payment_weekly_summaries.delete({
+     *   where: {
+     *     // ... filter to delete one Payment_weekly_summaries
+     *   }
+     * })
+     * 
+     */
+    delete<T extends payment_weekly_summariesDeleteArgs>(args: SelectSubset<T, payment_weekly_summariesDeleteArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Payment_weekly_summaries.
+     * @param {payment_weekly_summariesUpdateArgs} args - Arguments to update one Payment_weekly_summaries.
+     * @example
+     * // Update one Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends payment_weekly_summariesUpdateArgs>(args: SelectSubset<T, payment_weekly_summariesUpdateArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Payment_weekly_summaries.
+     * @param {payment_weekly_summariesDeleteManyArgs} args - Arguments to filter Payment_weekly_summaries to delete.
+     * @example
+     * // Delete a few Payment_weekly_summaries
+     * const { count } = await prisma.payment_weekly_summaries.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends payment_weekly_summariesDeleteManyArgs>(args?: SelectSubset<T, payment_weekly_summariesDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Payment_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {payment_weekly_summariesUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends payment_weekly_summariesUpdateManyArgs>(args: SelectSubset<T, payment_weekly_summariesUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Payment_weekly_summaries and returns the data updated in the database.
+     * @param {payment_weekly_summariesUpdateManyAndReturnArgs} args - Arguments to update many Payment_weekly_summaries.
+     * @example
+     * // Update many Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Payment_weekly_summaries and only return the `id`
+     * const payment_weekly_summariesWithIdOnly = await prisma.payment_weekly_summaries.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends payment_weekly_summariesUpdateManyAndReturnArgs>(args: SelectSubset<T, payment_weekly_summariesUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Payment_weekly_summaries.
+     * @param {payment_weekly_summariesUpsertArgs} args - Arguments to update or create a Payment_weekly_summaries.
+     * @example
+     * // Update or create a Payment_weekly_summaries
+     * const payment_weekly_summaries = await prisma.payment_weekly_summaries.upsert({
+     *   create: {
+     *     // ... data to create a Payment_weekly_summaries
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Payment_weekly_summaries we want to update
+     *   }
+     * })
+     */
+    upsert<T extends payment_weekly_summariesUpsertArgs>(args: SelectSubset<T, payment_weekly_summariesUpsertArgs<ExtArgs>>): Prisma__payment_weekly_summariesClient<$Result.GetResult<Prisma.$payment_weekly_summariesPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Payment_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {payment_weekly_summariesCountArgs} args - Arguments to filter Payment_weekly_summaries to count.
+     * @example
+     * // Count the number of Payment_weekly_summaries
+     * const count = await prisma.payment_weekly_summaries.count({
+     *   where: {
+     *     // ... the filter for the Payment_weekly_summaries we want to count
+     *   }
+     * })
+    **/
+    count<T extends payment_weekly_summariesCountArgs>(
+      args?: Subset<T, payment_weekly_summariesCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], Payment_weekly_summariesCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Payment_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {Payment_weekly_summariesAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends Payment_weekly_summariesAggregateArgs>(args: Subset<T, Payment_weekly_summariesAggregateArgs>): Prisma.PrismaPromise<GetPayment_weekly_summariesAggregateType<T>>
+
+    /**
+     * Group by Payment_weekly_summaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {payment_weekly_summariesGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends payment_weekly_summariesGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: payment_weekly_summariesGroupByArgs['orderBy'] }
+        : { orderBy?: payment_weekly_summariesGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, payment_weekly_summariesGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayment_weekly_summariesGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the payment_weekly_summaries model
+   */
+  readonly fields: payment_weekly_summariesFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for payment_weekly_summaries.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__payment_weekly_summariesClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the payment_weekly_summaries model
+   */
+  interface payment_weekly_summariesFieldRefs {
+    readonly id: FieldRef<"payment_weekly_summaries", 'String'>
+    readonly branch_id: FieldRef<"payment_weekly_summaries", 'String'>
+    readonly week_start: FieldRef<"payment_weekly_summaries", 'DateTime'>
+    readonly method_name: FieldRef<"payment_weekly_summaries", 'String'>
+    readonly payments_count: FieldRef<"payment_weekly_summaries", 'Int'>
+    readonly amount: FieldRef<"payment_weekly_summaries", 'Decimal'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * payment_weekly_summaries findUnique
+   */
+  export type payment_weekly_summariesFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which payment_weekly_summaries to fetch.
+     */
+    where: payment_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * payment_weekly_summaries findUniqueOrThrow
+   */
+  export type payment_weekly_summariesFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which payment_weekly_summaries to fetch.
+     */
+    where: payment_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * payment_weekly_summaries findFirst
+   */
+  export type payment_weekly_summariesFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which payment_weekly_summaries to fetch.
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of payment_weekly_summaries to fetch.
+     */
+    orderBy?: payment_weekly_summariesOrderByWithRelationInput | payment_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for payment_weekly_summaries.
+     */
+    cursor?: payment_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` payment_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` payment_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of payment_weekly_summaries.
+     */
+    distinct?: Payment_weekly_summariesScalarFieldEnum | Payment_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * payment_weekly_summaries findFirstOrThrow
+   */
+  export type payment_weekly_summariesFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which payment_weekly_summaries to fetch.
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of payment_weekly_summaries to fetch.
+     */
+    orderBy?: payment_weekly_summariesOrderByWithRelationInput | payment_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for payment_weekly_summaries.
+     */
+    cursor?: payment_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` payment_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` payment_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of payment_weekly_summaries.
+     */
+    distinct?: Payment_weekly_summariesScalarFieldEnum | Payment_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * payment_weekly_summaries findMany
+   */
+  export type payment_weekly_summariesFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter, which payment_weekly_summaries to fetch.
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of payment_weekly_summaries to fetch.
+     */
+    orderBy?: payment_weekly_summariesOrderByWithRelationInput | payment_weekly_summariesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing payment_weekly_summaries.
+     */
+    cursor?: payment_weekly_summariesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` payment_weekly_summaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` payment_weekly_summaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of payment_weekly_summaries.
+     */
+    distinct?: Payment_weekly_summariesScalarFieldEnum | Payment_weekly_summariesScalarFieldEnum[]
+  }
+
+  /**
+   * payment_weekly_summaries create
+   */
+  export type payment_weekly_summariesCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data needed to create a payment_weekly_summaries.
+     */
+    data: XOR<payment_weekly_summariesCreateInput, payment_weekly_summariesUncheckedCreateInput>
+  }
+
+  /**
+   * payment_weekly_summaries createMany
+   */
+  export type payment_weekly_summariesCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many payment_weekly_summaries.
+     */
+    data: payment_weekly_summariesCreateManyInput | payment_weekly_summariesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * payment_weekly_summaries createManyAndReturn
+   */
+  export type payment_weekly_summariesCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data used to create many payment_weekly_summaries.
+     */
+    data: payment_weekly_summariesCreateManyInput | payment_weekly_summariesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * payment_weekly_summaries update
+   */
+  export type payment_weekly_summariesUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data needed to update a payment_weekly_summaries.
+     */
+    data: XOR<payment_weekly_summariesUpdateInput, payment_weekly_summariesUncheckedUpdateInput>
+    /**
+     * Choose, which payment_weekly_summaries to update.
+     */
+    where: payment_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * payment_weekly_summaries updateMany
+   */
+  export type payment_weekly_summariesUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update payment_weekly_summaries.
+     */
+    data: XOR<payment_weekly_summariesUpdateManyMutationInput, payment_weekly_summariesUncheckedUpdateManyInput>
+    /**
+     * Filter which payment_weekly_summaries to update
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * Limit how many payment_weekly_summaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * payment_weekly_summaries updateManyAndReturn
+   */
+  export type payment_weekly_summariesUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The data used to update payment_weekly_summaries.
+     */
+    data: XOR<payment_weekly_summariesUpdateManyMutationInput, payment_weekly_summariesUncheckedUpdateManyInput>
+    /**
+     * Filter which payment_weekly_summaries to update
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * Limit how many payment_weekly_summaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * payment_weekly_summaries upsert
+   */
+  export type payment_weekly_summariesUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * The filter to search for the payment_weekly_summaries to update in case it exists.
+     */
+    where: payment_weekly_summariesWhereUniqueInput
+    /**
+     * In case the payment_weekly_summaries found by the `where` argument doesn't exist, create a new payment_weekly_summaries with this data.
+     */
+    create: XOR<payment_weekly_summariesCreateInput, payment_weekly_summariesUncheckedCreateInput>
+    /**
+     * In case the payment_weekly_summaries was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<payment_weekly_summariesUpdateInput, payment_weekly_summariesUncheckedUpdateInput>
+  }
+
+  /**
+   * payment_weekly_summaries delete
+   */
+  export type payment_weekly_summariesDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+    /**
+     * Filter which payment_weekly_summaries to delete.
+     */
+    where: payment_weekly_summariesWhereUniqueInput
+  }
+
+  /**
+   * payment_weekly_summaries deleteMany
+   */
+  export type payment_weekly_summariesDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which payment_weekly_summaries to delete
+     */
+    where?: payment_weekly_summariesWhereInput
+    /**
+     * Limit how many payment_weekly_summaries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * payment_weekly_summaries without action
+   */
+  export type payment_weekly_summariesDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the payment_weekly_summaries
+     */
+    select?: payment_weekly_summariesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the payment_weekly_summaries
+     */
+    omit?: payment_weekly_summariesOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model order_archive_runs
+   */
+
+  export type AggregateOrder_archive_runs = {
+    _count: Order_archive_runsCountAggregateOutputType | null
+    _avg: Order_archive_runsAvgAggregateOutputType | null
+    _sum: Order_archive_runsSumAggregateOutputType | null
+    _min: Order_archive_runsMinAggregateOutputType | null
+    _max: Order_archive_runsMaxAggregateOutputType | null
+  }
+
+  export type Order_archive_runsAvgAggregateOutputType = {
+    orders_archived: number | null
+  }
+
+  export type Order_archive_runsSumAggregateOutputType = {
+    orders_archived: number | null
+  }
+
+  export type Order_archive_runsMinAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    cutoff_week: Date | null
+    orders_archived: number | null
+    ran_at: Date | null
+    completed_at: Date | null
+  }
+
+  export type Order_archive_runsMaxAggregateOutputType = {
+    id: string | null
+    branch_id: string | null
+    cutoff_week: Date | null
+    orders_archived: number | null
+    ran_at: Date | null
+    completed_at: Date | null
+  }
+
+  export type Order_archive_runsCountAggregateOutputType = {
+    id: number
+    branch_id: number
+    cutoff_week: number
+    orders_archived: number
+    ran_at: number
+    completed_at: number
+    _all: number
+  }
+
+
+  export type Order_archive_runsAvgAggregateInputType = {
+    orders_archived?: true
+  }
+
+  export type Order_archive_runsSumAggregateInputType = {
+    orders_archived?: true
+  }
+
+  export type Order_archive_runsMinAggregateInputType = {
+    id?: true
+    branch_id?: true
+    cutoff_week?: true
+    orders_archived?: true
+    ran_at?: true
+    completed_at?: true
+  }
+
+  export type Order_archive_runsMaxAggregateInputType = {
+    id?: true
+    branch_id?: true
+    cutoff_week?: true
+    orders_archived?: true
+    ran_at?: true
+    completed_at?: true
+  }
+
+  export type Order_archive_runsCountAggregateInputType = {
+    id?: true
+    branch_id?: true
+    cutoff_week?: true
+    orders_archived?: true
+    ran_at?: true
+    completed_at?: true
+    _all?: true
+  }
+
+  export type Order_archive_runsAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which order_archive_runs to aggregate.
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_archive_runs to fetch.
+     */
+    orderBy?: order_archive_runsOrderByWithRelationInput | order_archive_runsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: order_archive_runsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_archive_runs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_archive_runs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned order_archive_runs
+    **/
+    _count?: true | Order_archive_runsCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: Order_archive_runsAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: Order_archive_runsSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: Order_archive_runsMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: Order_archive_runsMaxAggregateInputType
+  }
+
+  export type GetOrder_archive_runsAggregateType<T extends Order_archive_runsAggregateArgs> = {
+        [P in keyof T & keyof AggregateOrder_archive_runs]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOrder_archive_runs[P]>
+      : GetScalarType<T[P], AggregateOrder_archive_runs[P]>
+  }
+
+
+
+
+  export type order_archive_runsGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: order_archive_runsWhereInput
+    orderBy?: order_archive_runsOrderByWithAggregationInput | order_archive_runsOrderByWithAggregationInput[]
+    by: Order_archive_runsScalarFieldEnum[] | Order_archive_runsScalarFieldEnum
+    having?: order_archive_runsScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: Order_archive_runsCountAggregateInputType | true
+    _avg?: Order_archive_runsAvgAggregateInputType
+    _sum?: Order_archive_runsSumAggregateInputType
+    _min?: Order_archive_runsMinAggregateInputType
+    _max?: Order_archive_runsMaxAggregateInputType
+  }
+
+  export type Order_archive_runsGroupByOutputType = {
+    id: string
+    branch_id: string
+    cutoff_week: Date
+    orders_archived: number
+    ran_at: Date
+    completed_at: Date | null
+    _count: Order_archive_runsCountAggregateOutputType | null
+    _avg: Order_archive_runsAvgAggregateOutputType | null
+    _sum: Order_archive_runsSumAggregateOutputType | null
+    _min: Order_archive_runsMinAggregateOutputType | null
+    _max: Order_archive_runsMaxAggregateOutputType | null
+  }
+
+  type GetOrder_archive_runsGroupByPayload<T extends order_archive_runsGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<Order_archive_runsGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof Order_archive_runsGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], Order_archive_runsGroupByOutputType[P]>
+            : GetScalarType<T[P], Order_archive_runsGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type order_archive_runsSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    cutoff_week?: boolean
+    orders_archived?: boolean
+    ran_at?: boolean
+    completed_at?: boolean
+  }, ExtArgs["result"]["order_archive_runs"]>
+
+  export type order_archive_runsSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    cutoff_week?: boolean
+    orders_archived?: boolean
+    ran_at?: boolean
+    completed_at?: boolean
+  }, ExtArgs["result"]["order_archive_runs"]>
+
+  export type order_archive_runsSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branch_id?: boolean
+    cutoff_week?: boolean
+    orders_archived?: boolean
+    ran_at?: boolean
+    completed_at?: boolean
+  }, ExtArgs["result"]["order_archive_runs"]>
+
+  export type order_archive_runsSelectScalar = {
+    id?: boolean
+    branch_id?: boolean
+    cutoff_week?: boolean
+    orders_archived?: boolean
+    ran_at?: boolean
+    completed_at?: boolean
+  }
+
+  export type order_archive_runsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branch_id" | "cutoff_week" | "orders_archived" | "ran_at" | "completed_at", ExtArgs["result"]["order_archive_runs"]>
+
+  export type $order_archive_runsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "order_archive_runs"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branch_id: string
+      cutoff_week: Date
+      orders_archived: number
+      ran_at: Date
+      completed_at: Date | null
+    }, ExtArgs["result"]["order_archive_runs"]>
+    composites: {}
+  }
+
+  type order_archive_runsGetPayload<S extends boolean | null | undefined | order_archive_runsDefaultArgs> = $Result.GetResult<Prisma.$order_archive_runsPayload, S>
+
+  type order_archive_runsCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<order_archive_runsFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: Order_archive_runsCountAggregateInputType | true
+    }
+
+  export interface order_archive_runsDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['order_archive_runs'], meta: { name: 'order_archive_runs' } }
+    /**
+     * Find zero or one Order_archive_runs that matches the filter.
+     * @param {order_archive_runsFindUniqueArgs} args - Arguments to find a Order_archive_runs
+     * @example
+     * // Get one Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends order_archive_runsFindUniqueArgs>(args: SelectSubset<T, order_archive_runsFindUniqueArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Order_archive_runs that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {order_archive_runsFindUniqueOrThrowArgs} args - Arguments to find a Order_archive_runs
+     * @example
+     * // Get one Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends order_archive_runsFindUniqueOrThrowArgs>(args: SelectSubset<T, order_archive_runsFindUniqueOrThrowArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Order_archive_runs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_archive_runsFindFirstArgs} args - Arguments to find a Order_archive_runs
+     * @example
+     * // Get one Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends order_archive_runsFindFirstArgs>(args?: SelectSubset<T, order_archive_runsFindFirstArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Order_archive_runs that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_archive_runsFindFirstOrThrowArgs} args - Arguments to find a Order_archive_runs
+     * @example
+     * // Get one Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends order_archive_runsFindFirstOrThrowArgs>(args?: SelectSubset<T, order_archive_runsFindFirstOrThrowArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Order_archive_runs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_archive_runsFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.findMany()
+     * 
+     * // Get first 10 Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const order_archive_runsWithIdOnly = await prisma.order_archive_runs.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends order_archive_runsFindManyArgs>(args?: SelectSubset<T, order_archive_runsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Order_archive_runs.
+     * @param {order_archive_runsCreateArgs} args - Arguments to create a Order_archive_runs.
+     * @example
+     * // Create one Order_archive_runs
+     * const Order_archive_runs = await prisma.order_archive_runs.create({
+     *   data: {
+     *     // ... data to create a Order_archive_runs
+     *   }
+     * })
+     * 
+     */
+    create<T extends order_archive_runsCreateArgs>(args: SelectSubset<T, order_archive_runsCreateArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Order_archive_runs.
+     * @param {order_archive_runsCreateManyArgs} args - Arguments to create many Order_archive_runs.
+     * @example
+     * // Create many Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends order_archive_runsCreateManyArgs>(args?: SelectSubset<T, order_archive_runsCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Order_archive_runs and returns the data saved in the database.
+     * @param {order_archive_runsCreateManyAndReturnArgs} args - Arguments to create many Order_archive_runs.
+     * @example
+     * // Create many Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Order_archive_runs and only return the `id`
+     * const order_archive_runsWithIdOnly = await prisma.order_archive_runs.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends order_archive_runsCreateManyAndReturnArgs>(args?: SelectSubset<T, order_archive_runsCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Order_archive_runs.
+     * @param {order_archive_runsDeleteArgs} args - Arguments to delete one Order_archive_runs.
+     * @example
+     * // Delete one Order_archive_runs
+     * const Order_archive_runs = await prisma.order_archive_runs.delete({
+     *   where: {
+     *     // ... filter to delete one Order_archive_runs
+     *   }
+     * })
+     * 
+     */
+    delete<T extends order_archive_runsDeleteArgs>(args: SelectSubset<T, order_archive_runsDeleteArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Order_archive_runs.
+     * @param {order_archive_runsUpdateArgs} args - Arguments to update one Order_archive_runs.
+     * @example
+     * // Update one Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends order_archive_runsUpdateArgs>(args: SelectSubset<T, order_archive_runsUpdateArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Order_archive_runs.
+     * @param {order_archive_runsDeleteManyArgs} args - Arguments to filter Order_archive_runs to delete.
+     * @example
+     * // Delete a few Order_archive_runs
+     * const { count } = await prisma.order_archive_runs.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends order_archive_runsDeleteManyArgs>(args?: SelectSubset<T, order_archive_runsDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Order_archive_runs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_archive_runsUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends order_archive_runsUpdateManyArgs>(args: SelectSubset<T, order_archive_runsUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Order_archive_runs and returns the data updated in the database.
+     * @param {order_archive_runsUpdateManyAndReturnArgs} args - Arguments to update many Order_archive_runs.
+     * @example
+     * // Update many Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Order_archive_runs and only return the `id`
+     * const order_archive_runsWithIdOnly = await prisma.order_archive_runs.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends order_archive_runsUpdateManyAndReturnArgs>(args: SelectSubset<T, order_archive_runsUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Order_archive_runs.
+     * @param {order_archive_runsUpsertArgs} args - Arguments to update or create a Order_archive_runs.
+     * @example
+     * // Update or create a Order_archive_runs
+     * const order_archive_runs = await prisma.order_archive_runs.upsert({
+     *   create: {
+     *     // ... data to create a Order_archive_runs
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Order_archive_runs we want to update
+     *   }
+     * })
+     */
+    upsert<T extends order_archive_runsUpsertArgs>(args: SelectSubset<T, order_archive_runsUpsertArgs<ExtArgs>>): Prisma__order_archive_runsClient<$Result.GetResult<Prisma.$order_archive_runsPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Order_archive_runs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_archive_runsCountArgs} args - Arguments to filter Order_archive_runs to count.
+     * @example
+     * // Count the number of Order_archive_runs
+     * const count = await prisma.order_archive_runs.count({
+     *   where: {
+     *     // ... the filter for the Order_archive_runs we want to count
+     *   }
+     * })
+    **/
+    count<T extends order_archive_runsCountArgs>(
+      args?: Subset<T, order_archive_runsCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], Order_archive_runsCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Order_archive_runs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {Order_archive_runsAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends Order_archive_runsAggregateArgs>(args: Subset<T, Order_archive_runsAggregateArgs>): Prisma.PrismaPromise<GetOrder_archive_runsAggregateType<T>>
+
+    /**
+     * Group by Order_archive_runs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {order_archive_runsGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends order_archive_runsGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: order_archive_runsGroupByArgs['orderBy'] }
+        : { orderBy?: order_archive_runsGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, order_archive_runsGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOrder_archive_runsGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the order_archive_runs model
+   */
+  readonly fields: order_archive_runsFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for order_archive_runs.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__order_archive_runsClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the order_archive_runs model
+   */
+  interface order_archive_runsFieldRefs {
+    readonly id: FieldRef<"order_archive_runs", 'String'>
+    readonly branch_id: FieldRef<"order_archive_runs", 'String'>
+    readonly cutoff_week: FieldRef<"order_archive_runs", 'DateTime'>
+    readonly orders_archived: FieldRef<"order_archive_runs", 'Int'>
+    readonly ran_at: FieldRef<"order_archive_runs", 'DateTime'>
+    readonly completed_at: FieldRef<"order_archive_runs", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * order_archive_runs findUnique
+   */
+  export type order_archive_runsFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * Filter, which order_archive_runs to fetch.
+     */
+    where: order_archive_runsWhereUniqueInput
+  }
+
+  /**
+   * order_archive_runs findUniqueOrThrow
+   */
+  export type order_archive_runsFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * Filter, which order_archive_runs to fetch.
+     */
+    where: order_archive_runsWhereUniqueInput
+  }
+
+  /**
+   * order_archive_runs findFirst
+   */
+  export type order_archive_runsFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * Filter, which order_archive_runs to fetch.
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_archive_runs to fetch.
+     */
+    orderBy?: order_archive_runsOrderByWithRelationInput | order_archive_runsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for order_archive_runs.
+     */
+    cursor?: order_archive_runsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_archive_runs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_archive_runs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_archive_runs.
+     */
+    distinct?: Order_archive_runsScalarFieldEnum | Order_archive_runsScalarFieldEnum[]
+  }
+
+  /**
+   * order_archive_runs findFirstOrThrow
+   */
+  export type order_archive_runsFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * Filter, which order_archive_runs to fetch.
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_archive_runs to fetch.
+     */
+    orderBy?: order_archive_runsOrderByWithRelationInput | order_archive_runsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for order_archive_runs.
+     */
+    cursor?: order_archive_runsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_archive_runs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_archive_runs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_archive_runs.
+     */
+    distinct?: Order_archive_runsScalarFieldEnum | Order_archive_runsScalarFieldEnum[]
+  }
+
+  /**
+   * order_archive_runs findMany
+   */
+  export type order_archive_runsFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * Filter, which order_archive_runs to fetch.
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of order_archive_runs to fetch.
+     */
+    orderBy?: order_archive_runsOrderByWithRelationInput | order_archive_runsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing order_archive_runs.
+     */
+    cursor?: order_archive_runsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` order_archive_runs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` order_archive_runs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of order_archive_runs.
+     */
+    distinct?: Order_archive_runsScalarFieldEnum | Order_archive_runsScalarFieldEnum[]
+  }
+
+  /**
+   * order_archive_runs create
+   */
+  export type order_archive_runsCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * The data needed to create a order_archive_runs.
+     */
+    data: XOR<order_archive_runsCreateInput, order_archive_runsUncheckedCreateInput>
+  }
+
+  /**
+   * order_archive_runs createMany
+   */
+  export type order_archive_runsCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many order_archive_runs.
+     */
+    data: order_archive_runsCreateManyInput | order_archive_runsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * order_archive_runs createManyAndReturn
+   */
+  export type order_archive_runsCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * The data used to create many order_archive_runs.
+     */
+    data: order_archive_runsCreateManyInput | order_archive_runsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * order_archive_runs update
+   */
+  export type order_archive_runsUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * The data needed to update a order_archive_runs.
+     */
+    data: XOR<order_archive_runsUpdateInput, order_archive_runsUncheckedUpdateInput>
+    /**
+     * Choose, which order_archive_runs to update.
+     */
+    where: order_archive_runsWhereUniqueInput
+  }
+
+  /**
+   * order_archive_runs updateMany
+   */
+  export type order_archive_runsUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update order_archive_runs.
+     */
+    data: XOR<order_archive_runsUpdateManyMutationInput, order_archive_runsUncheckedUpdateManyInput>
+    /**
+     * Filter which order_archive_runs to update
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * Limit how many order_archive_runs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_archive_runs updateManyAndReturn
+   */
+  export type order_archive_runsUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * The data used to update order_archive_runs.
+     */
+    data: XOR<order_archive_runsUpdateManyMutationInput, order_archive_runsUncheckedUpdateManyInput>
+    /**
+     * Filter which order_archive_runs to update
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * Limit how many order_archive_runs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_archive_runs upsert
+   */
+  export type order_archive_runsUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * The filter to search for the order_archive_runs to update in case it exists.
+     */
+    where: order_archive_runsWhereUniqueInput
+    /**
+     * In case the order_archive_runs found by the `where` argument doesn't exist, create a new order_archive_runs with this data.
+     */
+    create: XOR<order_archive_runsCreateInput, order_archive_runsUncheckedCreateInput>
+    /**
+     * In case the order_archive_runs was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<order_archive_runsUpdateInput, order_archive_runsUncheckedUpdateInput>
+  }
+
+  /**
+   * order_archive_runs delete
+   */
+  export type order_archive_runsDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
+    /**
+     * Filter which order_archive_runs to delete.
+     */
+    where: order_archive_runsWhereUniqueInput
+  }
+
+  /**
+   * order_archive_runs deleteMany
+   */
+  export type order_archive_runsDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which order_archive_runs to delete
+     */
+    where?: order_archive_runsWhereInput
+    /**
+     * Limit how many order_archive_runs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * order_archive_runs without action
+   */
+  export type order_archive_runsDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the order_archive_runs
+     */
+    select?: order_archive_runsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the order_archive_runs
+     */
+    omit?: order_archive_runsOmit<ExtArgs> | null
   }
 
 
@@ -17364,6 +22170,7 @@ export namespace Prisma {
     owner_name: string | null
     email: string | null
     phone: string | null
+    business_type_id: string | null
     reveal_password: string | null
     reveal_expires_at: Date | null
     status: string | null
@@ -17381,6 +22188,7 @@ export namespace Prisma {
     owner_name: string | null
     email: string | null
     phone: string | null
+    business_type_id: string | null
     reveal_password: string | null
     reveal_expires_at: Date | null
     status: string | null
@@ -17398,6 +22206,7 @@ export namespace Prisma {
     owner_name: number
     email: number
     phone: number
+    business_type_id: number
     reveal_password: number
     reveal_expires_at: number
     status: number
@@ -17417,6 +22226,7 @@ export namespace Prisma {
     owner_name?: true
     email?: true
     phone?: true
+    business_type_id?: true
     reveal_password?: true
     reveal_expires_at?: true
     status?: true
@@ -17434,6 +22244,7 @@ export namespace Prisma {
     owner_name?: true
     email?: true
     phone?: true
+    business_type_id?: true
     reveal_password?: true
     reveal_expires_at?: true
     status?: true
@@ -17451,6 +22262,7 @@ export namespace Prisma {
     owner_name?: true
     email?: true
     phone?: true
+    business_type_id?: true
     reveal_password?: true
     reveal_expires_at?: true
     status?: true
@@ -17541,6 +22353,7 @@ export namespace Prisma {
     owner_name: string
     email: string
     phone: string | null
+    business_type_id: string | null
     reveal_password: string | null
     reveal_expires_at: Date | null
     status: string
@@ -17575,6 +22388,7 @@ export namespace Prisma {
     owner_name?: boolean
     email?: boolean
     phone?: boolean
+    business_type_id?: boolean
     reveal_password?: boolean
     reveal_expires_at?: boolean
     status?: boolean
@@ -17584,6 +22398,7 @@ export namespace Prisma {
     paid_at?: boolean
     expires_at?: boolean
     subscription_plans?: boolean | subscription_plansDefaultArgs<ExtArgs>
+    business_types?: boolean | pending_signups$business_typesArgs<ExtArgs>
   }, ExtArgs["result"]["pending_signups"]>
 
   export type pending_signupsSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -17593,6 +22408,7 @@ export namespace Prisma {
     owner_name?: boolean
     email?: boolean
     phone?: boolean
+    business_type_id?: boolean
     reveal_password?: boolean
     reveal_expires_at?: boolean
     status?: boolean
@@ -17602,6 +22418,7 @@ export namespace Prisma {
     paid_at?: boolean
     expires_at?: boolean
     subscription_plans?: boolean | subscription_plansDefaultArgs<ExtArgs>
+    business_types?: boolean | pending_signups$business_typesArgs<ExtArgs>
   }, ExtArgs["result"]["pending_signups"]>
 
   export type pending_signupsSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -17611,6 +22428,7 @@ export namespace Prisma {
     owner_name?: boolean
     email?: boolean
     phone?: boolean
+    business_type_id?: boolean
     reveal_password?: boolean
     reveal_expires_at?: boolean
     status?: boolean
@@ -17620,6 +22438,7 @@ export namespace Prisma {
     paid_at?: boolean
     expires_at?: boolean
     subscription_plans?: boolean | subscription_plansDefaultArgs<ExtArgs>
+    business_types?: boolean | pending_signups$business_typesArgs<ExtArgs>
   }, ExtArgs["result"]["pending_signups"]>
 
   export type pending_signupsSelectScalar = {
@@ -17629,6 +22448,7 @@ export namespace Prisma {
     owner_name?: boolean
     email?: boolean
     phone?: boolean
+    business_type_id?: boolean
     reveal_password?: boolean
     reveal_expires_at?: boolean
     status?: boolean
@@ -17639,21 +22459,25 @@ export namespace Prisma {
     expires_at?: boolean
   }
 
-  export type pending_signupsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "subscription_plan_id" | "hotel_name" | "owner_name" | "email" | "phone" | "reveal_password" | "reveal_expires_at" | "status" | "hesabpay_session_id" | "created_hotel_id" | "created_at" | "paid_at" | "expires_at", ExtArgs["result"]["pending_signups"]>
+  export type pending_signupsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "subscription_plan_id" | "hotel_name" | "owner_name" | "email" | "phone" | "business_type_id" | "reveal_password" | "reveal_expires_at" | "status" | "hesabpay_session_id" | "created_hotel_id" | "created_at" | "paid_at" | "expires_at", ExtArgs["result"]["pending_signups"]>
   export type pending_signupsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     subscription_plans?: boolean | subscription_plansDefaultArgs<ExtArgs>
+    business_types?: boolean | pending_signups$business_typesArgs<ExtArgs>
   }
   export type pending_signupsIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     subscription_plans?: boolean | subscription_plansDefaultArgs<ExtArgs>
+    business_types?: boolean | pending_signups$business_typesArgs<ExtArgs>
   }
   export type pending_signupsIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     subscription_plans?: boolean | subscription_plansDefaultArgs<ExtArgs>
+    business_types?: boolean | pending_signups$business_typesArgs<ExtArgs>
   }
 
   export type $pending_signupsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "pending_signups"
     objects: {
       subscription_plans: Prisma.$subscription_plansPayload<ExtArgs>
+      business_types: Prisma.$business_typesPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -17662,6 +22486,7 @@ export namespace Prisma {
       owner_name: string
       email: string
       phone: string | null
+      business_type_id: string | null
       reveal_password: string | null
       reveal_expires_at: Date | null
       status: string
@@ -18065,6 +22890,7 @@ export namespace Prisma {
   export interface Prisma__pending_signupsClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     subscription_plans<T extends subscription_plansDefaultArgs<ExtArgs> = {}>(args?: Subset<T, subscription_plansDefaultArgs<ExtArgs>>): Prisma__subscription_plansClient<$Result.GetResult<Prisma.$subscription_plansPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    business_types<T extends pending_signups$business_typesArgs<ExtArgs> = {}>(args?: Subset<T, pending_signups$business_typesArgs<ExtArgs>>): Prisma__business_typesClient<$Result.GetResult<Prisma.$business_typesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -18100,6 +22926,7 @@ export namespace Prisma {
     readonly owner_name: FieldRef<"pending_signups", 'String'>
     readonly email: FieldRef<"pending_signups", 'String'>
     readonly phone: FieldRef<"pending_signups", 'String'>
+    readonly business_type_id: FieldRef<"pending_signups", 'String'>
     readonly reveal_password: FieldRef<"pending_signups", 'String'>
     readonly reveal_expires_at: FieldRef<"pending_signups", 'DateTime'>
     readonly status: FieldRef<"pending_signups", 'String'>
@@ -18506,6 +23333,25 @@ export namespace Prisma {
      * Limit how many pending_signups to delete.
      */
     limit?: number
+  }
+
+  /**
+   * pending_signups.business_types
+   */
+  export type pending_signups$business_typesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the business_types
+     */
+    select?: business_typesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the business_types
+     */
+    omit?: business_typesOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: business_typesInclude<ExtArgs> | null
+    where?: business_typesWhereInput
   }
 
   /**
@@ -77192,6 +82038,67 @@ export namespace Prisma {
   export type Business_typesScalarFieldEnum = (typeof Business_typesScalarFieldEnum)[keyof typeof Business_typesScalarFieldEnum]
 
 
+  export const Order_weekly_summariesScalarFieldEnum: {
+    id: 'id',
+    branch_id: 'branch_id',
+    week_start: 'week_start',
+    order_type: 'order_type',
+    source: 'source',
+    order_count: 'order_count',
+    closed_count: 'closed_count',
+    cancelled_count: 'cancelled_count',
+    rejected_count: 'rejected_count',
+    subtotal: 'subtotal',
+    discount_amount: 'discount_amount',
+    tax_amount: 'tax_amount',
+    service_charge: 'service_charge',
+    total_amount: 'total_amount',
+    paid_amount: 'paid_amount',
+    archived_at: 'archived_at'
+  };
+
+  export type Order_weekly_summariesScalarFieldEnum = (typeof Order_weekly_summariesScalarFieldEnum)[keyof typeof Order_weekly_summariesScalarFieldEnum]
+
+
+  export const Order_item_weekly_summariesScalarFieldEnum: {
+    id: 'id',
+    branch_id: 'branch_id',
+    menu_item_id: 'menu_item_id',
+    week_start: 'week_start',
+    item_name: 'item_name',
+    quantity_sold: 'quantity_sold',
+    revenue: 'revenue',
+    order_count: 'order_count',
+    archived_at: 'archived_at'
+  };
+
+  export type Order_item_weekly_summariesScalarFieldEnum = (typeof Order_item_weekly_summariesScalarFieldEnum)[keyof typeof Order_item_weekly_summariesScalarFieldEnum]
+
+
+  export const Payment_weekly_summariesScalarFieldEnum: {
+    id: 'id',
+    branch_id: 'branch_id',
+    week_start: 'week_start',
+    method_name: 'method_name',
+    payments_count: 'payments_count',
+    amount: 'amount'
+  };
+
+  export type Payment_weekly_summariesScalarFieldEnum = (typeof Payment_weekly_summariesScalarFieldEnum)[keyof typeof Payment_weekly_summariesScalarFieldEnum]
+
+
+  export const Order_archive_runsScalarFieldEnum: {
+    id: 'id',
+    branch_id: 'branch_id',
+    cutoff_week: 'cutoff_week',
+    orders_archived: 'orders_archived',
+    ran_at: 'ran_at',
+    completed_at: 'completed_at'
+  };
+
+  export type Order_archive_runsScalarFieldEnum = (typeof Order_archive_runsScalarFieldEnum)[keyof typeof Order_archive_runsScalarFieldEnum]
+
+
   export const HotelsScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -77230,6 +82137,7 @@ export namespace Prisma {
     owner_name: 'owner_name',
     email: 'email',
     phone: 'phone',
+    business_type_id: 'business_type_id',
     reveal_password: 'reveal_password',
     reveal_expires_at: 'reveal_expires_at',
     status: 'status',
@@ -78518,6 +83426,7 @@ export namespace Prisma {
     name?: StringFilter<"business_types"> | string
     is_active?: BoolFilter<"business_types"> | boolean
     hotels?: HotelsListRelationFilter
+    pending_signups?: Pending_signupsListRelationFilter
   }
 
   export type business_typesOrderByWithRelationInput = {
@@ -78526,6 +83435,7 @@ export namespace Prisma {
     name?: SortOrder
     is_active?: SortOrder
     hotels?: hotelsOrderByRelationAggregateInput
+    pending_signups?: pending_signupsOrderByRelationAggregateInput
   }
 
   export type business_typesWhereUniqueInput = Prisma.AtLeast<{
@@ -78537,6 +83447,7 @@ export namespace Prisma {
     name?: StringFilter<"business_types"> | string
     is_active?: BoolFilter<"business_types"> | boolean
     hotels?: HotelsListRelationFilter
+    pending_signups?: Pending_signupsListRelationFilter
   }, "id" | "key">
 
   export type business_typesOrderByWithAggregationInput = {
@@ -78557,6 +83468,311 @@ export namespace Prisma {
     key?: StringWithAggregatesFilter<"business_types"> | string
     name?: StringWithAggregatesFilter<"business_types"> | string
     is_active?: BoolWithAggregatesFilter<"business_types"> | boolean
+  }
+
+  export type order_weekly_summariesWhereInput = {
+    AND?: order_weekly_summariesWhereInput | order_weekly_summariesWhereInput[]
+    OR?: order_weekly_summariesWhereInput[]
+    NOT?: order_weekly_summariesWhereInput | order_weekly_summariesWhereInput[]
+    id?: UuidFilter<"order_weekly_summaries"> | string
+    branch_id?: UuidFilter<"order_weekly_summaries"> | string
+    week_start?: DateTimeFilter<"order_weekly_summaries"> | Date | string
+    order_type?: StringFilter<"order_weekly_summaries"> | string
+    source?: StringFilter<"order_weekly_summaries"> | string
+    order_count?: IntFilter<"order_weekly_summaries"> | number
+    closed_count?: IntFilter<"order_weekly_summaries"> | number
+    cancelled_count?: IntFilter<"order_weekly_summaries"> | number
+    rejected_count?: IntFilter<"order_weekly_summaries"> | number
+    subtotal?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeFilter<"order_weekly_summaries"> | Date | string
+  }
+
+  export type order_weekly_summariesOrderByWithRelationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    order_type?: SortOrder
+    source?: SortOrder
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_weekly_summariesWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    branch_id_week_start_order_type_source?: order_weekly_summariesBranch_idWeek_startOrder_typeSourceCompoundUniqueInput
+    AND?: order_weekly_summariesWhereInput | order_weekly_summariesWhereInput[]
+    OR?: order_weekly_summariesWhereInput[]
+    NOT?: order_weekly_summariesWhereInput | order_weekly_summariesWhereInput[]
+    branch_id?: UuidFilter<"order_weekly_summaries"> | string
+    week_start?: DateTimeFilter<"order_weekly_summaries"> | Date | string
+    order_type?: StringFilter<"order_weekly_summaries"> | string
+    source?: StringFilter<"order_weekly_summaries"> | string
+    order_count?: IntFilter<"order_weekly_summaries"> | number
+    closed_count?: IntFilter<"order_weekly_summaries"> | number
+    cancelled_count?: IntFilter<"order_weekly_summaries"> | number
+    rejected_count?: IntFilter<"order_weekly_summaries"> | number
+    subtotal?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeFilter<"order_weekly_summaries"> | Date | string
+  }, "id" | "branch_id_week_start_order_type_source">
+
+  export type order_weekly_summariesOrderByWithAggregationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    order_type?: SortOrder
+    source?: SortOrder
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+    archived_at?: SortOrder
+    _count?: order_weekly_summariesCountOrderByAggregateInput
+    _avg?: order_weekly_summariesAvgOrderByAggregateInput
+    _max?: order_weekly_summariesMaxOrderByAggregateInput
+    _min?: order_weekly_summariesMinOrderByAggregateInput
+    _sum?: order_weekly_summariesSumOrderByAggregateInput
+  }
+
+  export type order_weekly_summariesScalarWhereWithAggregatesInput = {
+    AND?: order_weekly_summariesScalarWhereWithAggregatesInput | order_weekly_summariesScalarWhereWithAggregatesInput[]
+    OR?: order_weekly_summariesScalarWhereWithAggregatesInput[]
+    NOT?: order_weekly_summariesScalarWhereWithAggregatesInput | order_weekly_summariesScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"order_weekly_summaries"> | string
+    branch_id?: UuidWithAggregatesFilter<"order_weekly_summaries"> | string
+    week_start?: DateTimeWithAggregatesFilter<"order_weekly_summaries"> | Date | string
+    order_type?: StringWithAggregatesFilter<"order_weekly_summaries"> | string
+    source?: StringWithAggregatesFilter<"order_weekly_summaries"> | string
+    order_count?: IntWithAggregatesFilter<"order_weekly_summaries"> | number
+    closed_count?: IntWithAggregatesFilter<"order_weekly_summaries"> | number
+    cancelled_count?: IntWithAggregatesFilter<"order_weekly_summaries"> | number
+    rejected_count?: IntWithAggregatesFilter<"order_weekly_summaries"> | number
+    subtotal?: DecimalWithAggregatesFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalWithAggregatesFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalWithAggregatesFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalWithAggregatesFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalWithAggregatesFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalWithAggregatesFilter<"order_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeWithAggregatesFilter<"order_weekly_summaries"> | Date | string
+  }
+
+  export type order_item_weekly_summariesWhereInput = {
+    AND?: order_item_weekly_summariesWhereInput | order_item_weekly_summariesWhereInput[]
+    OR?: order_item_weekly_summariesWhereInput[]
+    NOT?: order_item_weekly_summariesWhereInput | order_item_weekly_summariesWhereInput[]
+    id?: UuidFilter<"order_item_weekly_summaries"> | string
+    branch_id?: UuidFilter<"order_item_weekly_summaries"> | string
+    menu_item_id?: UuidFilter<"order_item_weekly_summaries"> | string
+    week_start?: DateTimeFilter<"order_item_weekly_summaries"> | Date | string
+    item_name?: StringFilter<"order_item_weekly_summaries"> | string
+    quantity_sold?: IntFilter<"order_item_weekly_summaries"> | number
+    revenue?: DecimalFilter<"order_item_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    order_count?: IntFilter<"order_item_weekly_summaries"> | number
+    archived_at?: DateTimeFilter<"order_item_weekly_summaries"> | Date | string
+  }
+
+  export type order_item_weekly_summariesOrderByWithRelationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    menu_item_id?: SortOrder
+    week_start?: SortOrder
+    item_name?: SortOrder
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_item_weekly_summariesWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    branch_id_menu_item_id_week_start?: order_item_weekly_summariesBranch_idMenu_item_idWeek_startCompoundUniqueInput
+    AND?: order_item_weekly_summariesWhereInput | order_item_weekly_summariesWhereInput[]
+    OR?: order_item_weekly_summariesWhereInput[]
+    NOT?: order_item_weekly_summariesWhereInput | order_item_weekly_summariesWhereInput[]
+    branch_id?: UuidFilter<"order_item_weekly_summaries"> | string
+    menu_item_id?: UuidFilter<"order_item_weekly_summaries"> | string
+    week_start?: DateTimeFilter<"order_item_weekly_summaries"> | Date | string
+    item_name?: StringFilter<"order_item_weekly_summaries"> | string
+    quantity_sold?: IntFilter<"order_item_weekly_summaries"> | number
+    revenue?: DecimalFilter<"order_item_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    order_count?: IntFilter<"order_item_weekly_summaries"> | number
+    archived_at?: DateTimeFilter<"order_item_weekly_summaries"> | Date | string
+  }, "id" | "branch_id_menu_item_id_week_start">
+
+  export type order_item_weekly_summariesOrderByWithAggregationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    menu_item_id?: SortOrder
+    week_start?: SortOrder
+    item_name?: SortOrder
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+    archived_at?: SortOrder
+    _count?: order_item_weekly_summariesCountOrderByAggregateInput
+    _avg?: order_item_weekly_summariesAvgOrderByAggregateInput
+    _max?: order_item_weekly_summariesMaxOrderByAggregateInput
+    _min?: order_item_weekly_summariesMinOrderByAggregateInput
+    _sum?: order_item_weekly_summariesSumOrderByAggregateInput
+  }
+
+  export type order_item_weekly_summariesScalarWhereWithAggregatesInput = {
+    AND?: order_item_weekly_summariesScalarWhereWithAggregatesInput | order_item_weekly_summariesScalarWhereWithAggregatesInput[]
+    OR?: order_item_weekly_summariesScalarWhereWithAggregatesInput[]
+    NOT?: order_item_weekly_summariesScalarWhereWithAggregatesInput | order_item_weekly_summariesScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"order_item_weekly_summaries"> | string
+    branch_id?: UuidWithAggregatesFilter<"order_item_weekly_summaries"> | string
+    menu_item_id?: UuidWithAggregatesFilter<"order_item_weekly_summaries"> | string
+    week_start?: DateTimeWithAggregatesFilter<"order_item_weekly_summaries"> | Date | string
+    item_name?: StringWithAggregatesFilter<"order_item_weekly_summaries"> | string
+    quantity_sold?: IntWithAggregatesFilter<"order_item_weekly_summaries"> | number
+    revenue?: DecimalWithAggregatesFilter<"order_item_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+    order_count?: IntWithAggregatesFilter<"order_item_weekly_summaries"> | number
+    archived_at?: DateTimeWithAggregatesFilter<"order_item_weekly_summaries"> | Date | string
+  }
+
+  export type payment_weekly_summariesWhereInput = {
+    AND?: payment_weekly_summariesWhereInput | payment_weekly_summariesWhereInput[]
+    OR?: payment_weekly_summariesWhereInput[]
+    NOT?: payment_weekly_summariesWhereInput | payment_weekly_summariesWhereInput[]
+    id?: UuidFilter<"payment_weekly_summaries"> | string
+    branch_id?: UuidFilter<"payment_weekly_summaries"> | string
+    week_start?: DateTimeFilter<"payment_weekly_summaries"> | Date | string
+    method_name?: StringFilter<"payment_weekly_summaries"> | string
+    payments_count?: IntFilter<"payment_weekly_summaries"> | number
+    amount?: DecimalFilter<"payment_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesOrderByWithRelationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    method_name?: SortOrder
+    payments_count?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type payment_weekly_summariesWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    branch_id_week_start_method_name?: payment_weekly_summariesBranch_idWeek_startMethod_nameCompoundUniqueInput
+    AND?: payment_weekly_summariesWhereInput | payment_weekly_summariesWhereInput[]
+    OR?: payment_weekly_summariesWhereInput[]
+    NOT?: payment_weekly_summariesWhereInput | payment_weekly_summariesWhereInput[]
+    branch_id?: UuidFilter<"payment_weekly_summaries"> | string
+    week_start?: DateTimeFilter<"payment_weekly_summaries"> | Date | string
+    method_name?: StringFilter<"payment_weekly_summaries"> | string
+    payments_count?: IntFilter<"payment_weekly_summaries"> | number
+    amount?: DecimalFilter<"payment_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+  }, "id" | "branch_id_week_start_method_name">
+
+  export type payment_weekly_summariesOrderByWithAggregationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    method_name?: SortOrder
+    payments_count?: SortOrder
+    amount?: SortOrder
+    _count?: payment_weekly_summariesCountOrderByAggregateInput
+    _avg?: payment_weekly_summariesAvgOrderByAggregateInput
+    _max?: payment_weekly_summariesMaxOrderByAggregateInput
+    _min?: payment_weekly_summariesMinOrderByAggregateInput
+    _sum?: payment_weekly_summariesSumOrderByAggregateInput
+  }
+
+  export type payment_weekly_summariesScalarWhereWithAggregatesInput = {
+    AND?: payment_weekly_summariesScalarWhereWithAggregatesInput | payment_weekly_summariesScalarWhereWithAggregatesInput[]
+    OR?: payment_weekly_summariesScalarWhereWithAggregatesInput[]
+    NOT?: payment_weekly_summariesScalarWhereWithAggregatesInput | payment_weekly_summariesScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"payment_weekly_summaries"> | string
+    branch_id?: UuidWithAggregatesFilter<"payment_weekly_summaries"> | string
+    week_start?: DateTimeWithAggregatesFilter<"payment_weekly_summaries"> | Date | string
+    method_name?: StringWithAggregatesFilter<"payment_weekly_summaries"> | string
+    payments_count?: IntWithAggregatesFilter<"payment_weekly_summaries"> | number
+    amount?: DecimalWithAggregatesFilter<"payment_weekly_summaries"> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type order_archive_runsWhereInput = {
+    AND?: order_archive_runsWhereInput | order_archive_runsWhereInput[]
+    OR?: order_archive_runsWhereInput[]
+    NOT?: order_archive_runsWhereInput | order_archive_runsWhereInput[]
+    id?: UuidFilter<"order_archive_runs"> | string
+    branch_id?: UuidFilter<"order_archive_runs"> | string
+    cutoff_week?: DateTimeFilter<"order_archive_runs"> | Date | string
+    orders_archived?: IntFilter<"order_archive_runs"> | number
+    ran_at?: DateTimeFilter<"order_archive_runs"> | Date | string
+    completed_at?: DateTimeNullableFilter<"order_archive_runs"> | Date | string | null
+  }
+
+  export type order_archive_runsOrderByWithRelationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    cutoff_week?: SortOrder
+    orders_archived?: SortOrder
+    ran_at?: SortOrder
+    completed_at?: SortOrderInput | SortOrder
+  }
+
+  export type order_archive_runsWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    branch_id_cutoff_week?: order_archive_runsBranch_idCutoff_weekCompoundUniqueInput
+    AND?: order_archive_runsWhereInput | order_archive_runsWhereInput[]
+    OR?: order_archive_runsWhereInput[]
+    NOT?: order_archive_runsWhereInput | order_archive_runsWhereInput[]
+    branch_id?: UuidFilter<"order_archive_runs"> | string
+    cutoff_week?: DateTimeFilter<"order_archive_runs"> | Date | string
+    orders_archived?: IntFilter<"order_archive_runs"> | number
+    ran_at?: DateTimeFilter<"order_archive_runs"> | Date | string
+    completed_at?: DateTimeNullableFilter<"order_archive_runs"> | Date | string | null
+  }, "id" | "branch_id_cutoff_week">
+
+  export type order_archive_runsOrderByWithAggregationInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    cutoff_week?: SortOrder
+    orders_archived?: SortOrder
+    ran_at?: SortOrder
+    completed_at?: SortOrderInput | SortOrder
+    _count?: order_archive_runsCountOrderByAggregateInput
+    _avg?: order_archive_runsAvgOrderByAggregateInput
+    _max?: order_archive_runsMaxOrderByAggregateInput
+    _min?: order_archive_runsMinOrderByAggregateInput
+    _sum?: order_archive_runsSumOrderByAggregateInput
+  }
+
+  export type order_archive_runsScalarWhereWithAggregatesInput = {
+    AND?: order_archive_runsScalarWhereWithAggregatesInput | order_archive_runsScalarWhereWithAggregatesInput[]
+    OR?: order_archive_runsScalarWhereWithAggregatesInput[]
+    NOT?: order_archive_runsScalarWhereWithAggregatesInput | order_archive_runsScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"order_archive_runs"> | string
+    branch_id?: UuidWithAggregatesFilter<"order_archive_runs"> | string
+    cutoff_week?: DateTimeWithAggregatesFilter<"order_archive_runs"> | Date | string
+    orders_archived?: IntWithAggregatesFilter<"order_archive_runs"> | number
+    ran_at?: DateTimeWithAggregatesFilter<"order_archive_runs"> | Date | string
+    completed_at?: DateTimeNullableWithAggregatesFilter<"order_archive_runs"> | Date | string | null
   }
 
   export type hotelsWhereInput = {
@@ -78751,6 +83967,7 @@ export namespace Prisma {
     owner_name?: StringFilter<"pending_signups"> | string
     email?: StringFilter<"pending_signups"> | string
     phone?: StringNullableFilter<"pending_signups"> | string | null
+    business_type_id?: UuidNullableFilter<"pending_signups"> | string | null
     reveal_password?: StringNullableFilter<"pending_signups"> | string | null
     reveal_expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
     status?: StringFilter<"pending_signups"> | string
@@ -78760,6 +83977,7 @@ export namespace Prisma {
     paid_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
     expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
     subscription_plans?: XOR<Subscription_plansScalarRelationFilter, subscription_plansWhereInput>
+    business_types?: XOR<Business_typesNullableScalarRelationFilter, business_typesWhereInput> | null
   }
 
   export type pending_signupsOrderByWithRelationInput = {
@@ -78769,6 +83987,7 @@ export namespace Prisma {
     owner_name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    business_type_id?: SortOrderInput | SortOrder
     reveal_password?: SortOrderInput | SortOrder
     reveal_expires_at?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -78778,6 +83997,7 @@ export namespace Prisma {
     paid_at?: SortOrderInput | SortOrder
     expires_at?: SortOrderInput | SortOrder
     subscription_plans?: subscription_plansOrderByWithRelationInput
+    business_types?: business_typesOrderByWithRelationInput
   }
 
   export type pending_signupsWhereUniqueInput = Prisma.AtLeast<{
@@ -78790,6 +84010,7 @@ export namespace Prisma {
     owner_name?: StringFilter<"pending_signups"> | string
     email?: StringFilter<"pending_signups"> | string
     phone?: StringNullableFilter<"pending_signups"> | string | null
+    business_type_id?: UuidNullableFilter<"pending_signups"> | string | null
     reveal_password?: StringNullableFilter<"pending_signups"> | string | null
     reveal_expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
     status?: StringFilter<"pending_signups"> | string
@@ -78799,6 +84020,7 @@ export namespace Prisma {
     paid_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
     expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
     subscription_plans?: XOR<Subscription_plansScalarRelationFilter, subscription_plansWhereInput>
+    business_types?: XOR<Business_typesNullableScalarRelationFilter, business_typesWhereInput> | null
   }, "id">
 
   export type pending_signupsOrderByWithAggregationInput = {
@@ -78808,6 +84030,7 @@ export namespace Prisma {
     owner_name?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    business_type_id?: SortOrderInput | SortOrder
     reveal_password?: SortOrderInput | SortOrder
     reveal_expires_at?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -78831,6 +84054,7 @@ export namespace Prisma {
     owner_name?: StringWithAggregatesFilter<"pending_signups"> | string
     email?: StringWithAggregatesFilter<"pending_signups"> | string
     phone?: StringNullableWithAggregatesFilter<"pending_signups"> | string | null
+    business_type_id?: UuidNullableWithAggregatesFilter<"pending_signups"> | string | null
     reveal_password?: StringNullableWithAggregatesFilter<"pending_signups"> | string | null
     reveal_expires_at?: DateTimeNullableWithAggregatesFilter<"pending_signups"> | Date | string | null
     status?: StringWithAggregatesFilter<"pending_signups"> | string
@@ -83342,6 +88566,7 @@ export namespace Prisma {
     name: string
     is_active?: boolean
     hotels?: hotelsCreateNestedManyWithoutBusiness_typeInput
+    pending_signups?: pending_signupsCreateNestedManyWithoutBusiness_typesInput
   }
 
   export type business_typesUncheckedCreateInput = {
@@ -83350,6 +88575,7 @@ export namespace Prisma {
     name: string
     is_active?: boolean
     hotels?: hotelsUncheckedCreateNestedManyWithoutBusiness_typeInput
+    pending_signups?: pending_signupsUncheckedCreateNestedManyWithoutBusiness_typesInput
   }
 
   export type business_typesUpdateInput = {
@@ -83358,6 +88584,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     is_active?: BoolFieldUpdateOperationsInput | boolean
     hotels?: hotelsUpdateManyWithoutBusiness_typeNestedInput
+    pending_signups?: pending_signupsUpdateManyWithoutBusiness_typesNestedInput
   }
 
   export type business_typesUncheckedUpdateInput = {
@@ -83366,6 +88593,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     is_active?: BoolFieldUpdateOperationsInput | boolean
     hotels?: hotelsUncheckedUpdateManyWithoutBusiness_typeNestedInput
+    pending_signups?: pending_signupsUncheckedUpdateManyWithoutBusiness_typesNestedInput
   }
 
   export type business_typesCreateManyInput = {
@@ -83387,6 +88615,349 @@ export namespace Prisma {
     key?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     is_active?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type order_weekly_summariesCreateInput = {
+    id?: string
+    branch_id: string
+    week_start: Date | string
+    order_type: string
+    source: string
+    order_count?: number
+    closed_count?: number
+    cancelled_count?: number
+    rejected_count?: number
+    subtotal?: Decimal | DecimalJsLike | number | string
+    discount_amount?: Decimal | DecimalJsLike | number | string
+    tax_amount?: Decimal | DecimalJsLike | number | string
+    service_charge?: Decimal | DecimalJsLike | number | string
+    total_amount?: Decimal | DecimalJsLike | number | string
+    paid_amount?: Decimal | DecimalJsLike | number | string
+    archived_at?: Date | string
+  }
+
+  export type order_weekly_summariesUncheckedCreateInput = {
+    id?: string
+    branch_id: string
+    week_start: Date | string
+    order_type: string
+    source: string
+    order_count?: number
+    closed_count?: number
+    cancelled_count?: number
+    rejected_count?: number
+    subtotal?: Decimal | DecimalJsLike | number | string
+    discount_amount?: Decimal | DecimalJsLike | number | string
+    tax_amount?: Decimal | DecimalJsLike | number | string
+    service_charge?: Decimal | DecimalJsLike | number | string
+    total_amount?: Decimal | DecimalJsLike | number | string
+    paid_amount?: Decimal | DecimalJsLike | number | string
+    archived_at?: Date | string
+  }
+
+  export type order_weekly_summariesUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    order_type?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    closed_count?: IntFieldUpdateOperationsInput | number
+    cancelled_count?: IntFieldUpdateOperationsInput | number
+    rejected_count?: IntFieldUpdateOperationsInput | number
+    subtotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_weekly_summariesUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    order_type?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    closed_count?: IntFieldUpdateOperationsInput | number
+    cancelled_count?: IntFieldUpdateOperationsInput | number
+    rejected_count?: IntFieldUpdateOperationsInput | number
+    subtotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_weekly_summariesCreateManyInput = {
+    id?: string
+    branch_id: string
+    week_start: Date | string
+    order_type: string
+    source: string
+    order_count?: number
+    closed_count?: number
+    cancelled_count?: number
+    rejected_count?: number
+    subtotal?: Decimal | DecimalJsLike | number | string
+    discount_amount?: Decimal | DecimalJsLike | number | string
+    tax_amount?: Decimal | DecimalJsLike | number | string
+    service_charge?: Decimal | DecimalJsLike | number | string
+    total_amount?: Decimal | DecimalJsLike | number | string
+    paid_amount?: Decimal | DecimalJsLike | number | string
+    archived_at?: Date | string
+  }
+
+  export type order_weekly_summariesUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    order_type?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    closed_count?: IntFieldUpdateOperationsInput | number
+    cancelled_count?: IntFieldUpdateOperationsInput | number
+    rejected_count?: IntFieldUpdateOperationsInput | number
+    subtotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_weekly_summariesUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    order_type?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    closed_count?: IntFieldUpdateOperationsInput | number
+    cancelled_count?: IntFieldUpdateOperationsInput | number
+    rejected_count?: IntFieldUpdateOperationsInput | number
+    subtotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discount_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    tax_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    service_charge?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    paid_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_item_weekly_summariesCreateInput = {
+    id?: string
+    branch_id: string
+    menu_item_id: string
+    week_start: Date | string
+    item_name: string
+    quantity_sold?: number
+    revenue?: Decimal | DecimalJsLike | number | string
+    order_count?: number
+    archived_at?: Date | string
+  }
+
+  export type order_item_weekly_summariesUncheckedCreateInput = {
+    id?: string
+    branch_id: string
+    menu_item_id: string
+    week_start: Date | string
+    item_name: string
+    quantity_sold?: number
+    revenue?: Decimal | DecimalJsLike | number | string
+    order_count?: number
+    archived_at?: Date | string
+  }
+
+  export type order_item_weekly_summariesUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    menu_item_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    item_name?: StringFieldUpdateOperationsInput | string
+    quantity_sold?: IntFieldUpdateOperationsInput | number
+    revenue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_item_weekly_summariesUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    menu_item_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    item_name?: StringFieldUpdateOperationsInput | string
+    quantity_sold?: IntFieldUpdateOperationsInput | number
+    revenue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_item_weekly_summariesCreateManyInput = {
+    id?: string
+    branch_id: string
+    menu_item_id: string
+    week_start: Date | string
+    item_name: string
+    quantity_sold?: number
+    revenue?: Decimal | DecimalJsLike | number | string
+    order_count?: number
+    archived_at?: Date | string
+  }
+
+  export type order_item_weekly_summariesUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    menu_item_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    item_name?: StringFieldUpdateOperationsInput | string
+    quantity_sold?: IntFieldUpdateOperationsInput | number
+    revenue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type order_item_weekly_summariesUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    menu_item_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    item_name?: StringFieldUpdateOperationsInput | string
+    quantity_sold?: IntFieldUpdateOperationsInput | number
+    revenue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    order_count?: IntFieldUpdateOperationsInput | number
+    archived_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type payment_weekly_summariesCreateInput = {
+    id?: string
+    branch_id: string
+    week_start: Date | string
+    method_name: string
+    payments_count?: number
+    amount?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesUncheckedCreateInput = {
+    id?: string
+    branch_id: string
+    week_start: Date | string
+    method_name: string
+    payments_count?: number
+    amount?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    method_name?: StringFieldUpdateOperationsInput | string
+    payments_count?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    method_name?: StringFieldUpdateOperationsInput | string
+    payments_count?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesCreateManyInput = {
+    id?: string
+    branch_id: string
+    week_start: Date | string
+    method_name: string
+    payments_count?: number
+    amount?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    method_name?: StringFieldUpdateOperationsInput | string
+    payments_count?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type payment_weekly_summariesUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    week_start?: DateTimeFieldUpdateOperationsInput | Date | string
+    method_name?: StringFieldUpdateOperationsInput | string
+    payments_count?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+  }
+
+  export type order_archive_runsCreateInput = {
+    id?: string
+    branch_id: string
+    cutoff_week: Date | string
+    orders_archived?: number
+    ran_at?: Date | string
+    completed_at?: Date | string | null
+  }
+
+  export type order_archive_runsUncheckedCreateInput = {
+    id?: string
+    branch_id: string
+    cutoff_week: Date | string
+    orders_archived?: number
+    ran_at?: Date | string
+    completed_at?: Date | string | null
+  }
+
+  export type order_archive_runsUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    cutoff_week?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders_archived?: IntFieldUpdateOperationsInput | number
+    ran_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type order_archive_runsUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    cutoff_week?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders_archived?: IntFieldUpdateOperationsInput | number
+    ran_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type order_archive_runsCreateManyInput = {
+    id?: string
+    branch_id: string
+    cutoff_week: Date | string
+    orders_archived?: number
+    ran_at?: Date | string
+    completed_at?: Date | string | null
+  }
+
+  export type order_archive_runsUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    cutoff_week?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders_archived?: IntFieldUpdateOperationsInput | number
+    ran_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type order_archive_runsUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branch_id?: StringFieldUpdateOperationsInput | string
+    cutoff_week?: DateTimeFieldUpdateOperationsInput | Date | string
+    orders_archived?: IntFieldUpdateOperationsInput | number
+    ran_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    completed_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type hotelsCreateInput = {
@@ -83603,6 +89174,7 @@ export namespace Prisma {
     paid_at?: Date | string | null
     expires_at?: Date | string | null
     subscription_plans: subscription_plansCreateNestedOneWithoutPending_signupsInput
+    business_types?: business_typesCreateNestedOneWithoutPending_signupsInput
   }
 
   export type pending_signupsUncheckedCreateInput = {
@@ -83612,6 +89184,7 @@ export namespace Prisma {
     owner_name: string
     email: string
     phone?: string | null
+    business_type_id?: string | null
     reveal_password?: string | null
     reveal_expires_at?: Date | string | null
     status?: string
@@ -83637,6 +89210,7 @@ export namespace Prisma {
     paid_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscription_plans?: subscription_plansUpdateOneRequiredWithoutPending_signupsNestedInput
+    business_types?: business_typesUpdateOneWithoutPending_signupsNestedInput
   }
 
   export type pending_signupsUncheckedUpdateInput = {
@@ -83646,6 +89220,7 @@ export namespace Prisma {
     owner_name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -83663,6 +89238,7 @@ export namespace Prisma {
     owner_name: string
     email: string
     phone?: string | null
+    business_type_id?: string | null
     reveal_password?: string | null
     reveal_expires_at?: Date | string | null
     status?: string
@@ -83696,6 +89272,7 @@ export namespace Prisma {
     owner_name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -88470,7 +94047,17 @@ export namespace Prisma {
     none?: hotelsWhereInput
   }
 
+  export type Pending_signupsListRelationFilter = {
+    every?: pending_signupsWhereInput
+    some?: pending_signupsWhereInput
+    none?: pending_signupsWhereInput
+  }
+
   export type hotelsOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type pending_signupsOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -88501,6 +94088,312 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type DateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type DecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type order_weekly_summariesBranch_idWeek_startOrder_typeSourceCompoundUniqueInput = {
+    branch_id: string
+    week_start: Date | string
+    order_type: string
+    source: string
+  }
+
+  export type order_weekly_summariesCountOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    order_type?: SortOrder
+    source?: SortOrder
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_weekly_summariesAvgOrderByAggregateInput = {
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+  }
+
+  export type order_weekly_summariesMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    order_type?: SortOrder
+    source?: SortOrder
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_weekly_summariesMinOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    order_type?: SortOrder
+    source?: SortOrder
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_weekly_summariesSumOrderByAggregateInput = {
+    order_count?: SortOrder
+    closed_count?: SortOrder
+    cancelled_count?: SortOrder
+    rejected_count?: SortOrder
+    subtotal?: SortOrder
+    discount_amount?: SortOrder
+    tax_amount?: SortOrder
+    service_charge?: SortOrder
+    total_amount?: SortOrder
+    paid_amount?: SortOrder
+  }
+
+  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
+  }
+
+  export type order_item_weekly_summariesBranch_idMenu_item_idWeek_startCompoundUniqueInput = {
+    branch_id: string
+    menu_item_id: string
+    week_start: Date | string
+  }
+
+  export type order_item_weekly_summariesCountOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    menu_item_id?: SortOrder
+    week_start?: SortOrder
+    item_name?: SortOrder
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_item_weekly_summariesAvgOrderByAggregateInput = {
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+  }
+
+  export type order_item_weekly_summariesMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    menu_item_id?: SortOrder
+    week_start?: SortOrder
+    item_name?: SortOrder
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_item_weekly_summariesMinOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    menu_item_id?: SortOrder
+    week_start?: SortOrder
+    item_name?: SortOrder
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+    archived_at?: SortOrder
+  }
+
+  export type order_item_weekly_summariesSumOrderByAggregateInput = {
+    quantity_sold?: SortOrder
+    revenue?: SortOrder
+    order_count?: SortOrder
+  }
+
+  export type payment_weekly_summariesBranch_idWeek_startMethod_nameCompoundUniqueInput = {
+    branch_id: string
+    week_start: Date | string
+    method_name: string
+  }
+
+  export type payment_weekly_summariesCountOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    method_name?: SortOrder
+    payments_count?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type payment_weekly_summariesAvgOrderByAggregateInput = {
+    payments_count?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type payment_weekly_summariesMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    method_name?: SortOrder
+    payments_count?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type payment_weekly_summariesMinOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    week_start?: SortOrder
+    method_name?: SortOrder
+    payments_count?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type payment_weekly_summariesSumOrderByAggregateInput = {
+    payments_count?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type order_archive_runsBranch_idCutoff_weekCompoundUniqueInput = {
+    branch_id: string
+    cutoff_week: Date | string
+  }
+
+  export type order_archive_runsCountOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    cutoff_week?: SortOrder
+    orders_archived?: SortOrder
+    ran_at?: SortOrder
+    completed_at?: SortOrder
+  }
+
+  export type order_archive_runsAvgOrderByAggregateInput = {
+    orders_archived?: SortOrder
+  }
+
+  export type order_archive_runsMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    cutoff_week?: SortOrder
+    orders_archived?: SortOrder
+    ran_at?: SortOrder
+    completed_at?: SortOrder
+  }
+
+  export type order_archive_runsMinOrderByAggregateInput = {
+    id?: SortOrder
+    branch_id?: SortOrder
+    cutoff_week?: SortOrder
+    orders_archived?: SortOrder
+    ran_at?: SortOrder
+    completed_at?: SortOrder
+  }
+
+  export type order_archive_runsSumOrderByAggregateInput = {
+    orders_archived?: SortOrder
   }
 
   export type Business_typesNullableScalarRelationFilter = {
@@ -88675,6 +94568,7 @@ export namespace Prisma {
     owner_name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    business_type_id?: SortOrder
     reveal_password?: SortOrder
     reveal_expires_at?: SortOrder
     status?: SortOrder
@@ -88692,6 +94586,7 @@ export namespace Prisma {
     owner_name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    business_type_id?: SortOrder
     reveal_password?: SortOrder
     reveal_expires_at?: SortOrder
     status?: SortOrder
@@ -88709,6 +94604,7 @@ export namespace Prisma {
     owner_name?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    business_type_id?: SortOrder
     reveal_password?: SortOrder
     reveal_expires_at?: SortOrder
     status?: SortOrder
@@ -88717,28 +94613,6 @@ export namespace Prisma {
     created_at?: SortOrder
     paid_at?: SortOrder
     expires_at?: SortOrder
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
-  }
-
-  export type DateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
   export type email_verificationsCountOrderByAggregateInput = {
@@ -88779,64 +94653,13 @@ export namespace Prisma {
     attempts?: SortOrder
   }
 
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type DecimalFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
-  }
-
   export type Plan_sectionsListRelationFilter = {
     every?: plan_sectionsWhereInput
     some?: plan_sectionsWhereInput
     none?: plan_sectionsWhereInput
   }
 
-  export type Pending_signupsListRelationFilter = {
-    every?: pending_signupsWhereInput
-    some?: pending_signupsWhereInput
-    none?: pending_signupsWhereInput
-  }
-
   export type plan_sectionsOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type pending_signupsOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -88880,22 +94703,6 @@ export namespace Prisma {
     max_branches?: SortOrder
     max_pos_devices?: SortOrder
     price_monthly?: SortOrder
-  }
-
-  export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedDecimalFilter<$PrismaModel>
-    _sum?: NestedDecimalFilter<$PrismaModel>
-    _min?: NestedDecimalFilter<$PrismaModel>
-    _max?: NestedDecimalFilter<$PrismaModel>
   }
 
   export type IntNullableFilter<$PrismaModel = never> = {
@@ -92629,11 +98436,25 @@ export namespace Prisma {
     connect?: hotelsWhereUniqueInput | hotelsWhereUniqueInput[]
   }
 
+  export type pending_signupsCreateNestedManyWithoutBusiness_typesInput = {
+    create?: XOR<pending_signupsCreateWithoutBusiness_typesInput, pending_signupsUncheckedCreateWithoutBusiness_typesInput> | pending_signupsCreateWithoutBusiness_typesInput[] | pending_signupsUncheckedCreateWithoutBusiness_typesInput[]
+    connectOrCreate?: pending_signupsCreateOrConnectWithoutBusiness_typesInput | pending_signupsCreateOrConnectWithoutBusiness_typesInput[]
+    createMany?: pending_signupsCreateManyBusiness_typesInputEnvelope
+    connect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+  }
+
   export type hotelsUncheckedCreateNestedManyWithoutBusiness_typeInput = {
     create?: XOR<hotelsCreateWithoutBusiness_typeInput, hotelsUncheckedCreateWithoutBusiness_typeInput> | hotelsCreateWithoutBusiness_typeInput[] | hotelsUncheckedCreateWithoutBusiness_typeInput[]
     connectOrCreate?: hotelsCreateOrConnectWithoutBusiness_typeInput | hotelsCreateOrConnectWithoutBusiness_typeInput[]
     createMany?: hotelsCreateManyBusiness_typeInputEnvelope
     connect?: hotelsWhereUniqueInput | hotelsWhereUniqueInput[]
+  }
+
+  export type pending_signupsUncheckedCreateNestedManyWithoutBusiness_typesInput = {
+    create?: XOR<pending_signupsCreateWithoutBusiness_typesInput, pending_signupsUncheckedCreateWithoutBusiness_typesInput> | pending_signupsCreateWithoutBusiness_typesInput[] | pending_signupsUncheckedCreateWithoutBusiness_typesInput[]
+    connectOrCreate?: pending_signupsCreateOrConnectWithoutBusiness_typesInput | pending_signupsCreateOrConnectWithoutBusiness_typesInput[]
+    createMany?: pending_signupsCreateManyBusiness_typesInputEnvelope
+    connect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -92654,6 +98475,20 @@ export namespace Prisma {
     deleteMany?: hotelsScalarWhereInput | hotelsScalarWhereInput[]
   }
 
+  export type pending_signupsUpdateManyWithoutBusiness_typesNestedInput = {
+    create?: XOR<pending_signupsCreateWithoutBusiness_typesInput, pending_signupsUncheckedCreateWithoutBusiness_typesInput> | pending_signupsCreateWithoutBusiness_typesInput[] | pending_signupsUncheckedCreateWithoutBusiness_typesInput[]
+    connectOrCreate?: pending_signupsCreateOrConnectWithoutBusiness_typesInput | pending_signupsCreateOrConnectWithoutBusiness_typesInput[]
+    upsert?: pending_signupsUpsertWithWhereUniqueWithoutBusiness_typesInput | pending_signupsUpsertWithWhereUniqueWithoutBusiness_typesInput[]
+    createMany?: pending_signupsCreateManyBusiness_typesInputEnvelope
+    set?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    disconnect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    delete?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    connect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    update?: pending_signupsUpdateWithWhereUniqueWithoutBusiness_typesInput | pending_signupsUpdateWithWhereUniqueWithoutBusiness_typesInput[]
+    updateMany?: pending_signupsUpdateManyWithWhereWithoutBusiness_typesInput | pending_signupsUpdateManyWithWhereWithoutBusiness_typesInput[]
+    deleteMany?: pending_signupsScalarWhereInput | pending_signupsScalarWhereInput[]
+  }
+
   export type hotelsUncheckedUpdateManyWithoutBusiness_typeNestedInput = {
     create?: XOR<hotelsCreateWithoutBusiness_typeInput, hotelsUncheckedCreateWithoutBusiness_typeInput> | hotelsCreateWithoutBusiness_typeInput[] | hotelsUncheckedCreateWithoutBusiness_typeInput[]
     connectOrCreate?: hotelsCreateOrConnectWithoutBusiness_typeInput | hotelsCreateOrConnectWithoutBusiness_typeInput[]
@@ -92666,6 +98501,40 @@ export namespace Prisma {
     update?: hotelsUpdateWithWhereUniqueWithoutBusiness_typeInput | hotelsUpdateWithWhereUniqueWithoutBusiness_typeInput[]
     updateMany?: hotelsUpdateManyWithWhereWithoutBusiness_typeInput | hotelsUpdateManyWithWhereWithoutBusiness_typeInput[]
     deleteMany?: hotelsScalarWhereInput | hotelsScalarWhereInput[]
+  }
+
+  export type pending_signupsUncheckedUpdateManyWithoutBusiness_typesNestedInput = {
+    create?: XOR<pending_signupsCreateWithoutBusiness_typesInput, pending_signupsUncheckedCreateWithoutBusiness_typesInput> | pending_signupsCreateWithoutBusiness_typesInput[] | pending_signupsUncheckedCreateWithoutBusiness_typesInput[]
+    connectOrCreate?: pending_signupsCreateOrConnectWithoutBusiness_typesInput | pending_signupsCreateOrConnectWithoutBusiness_typesInput[]
+    upsert?: pending_signupsUpsertWithWhereUniqueWithoutBusiness_typesInput | pending_signupsUpsertWithWhereUniqueWithoutBusiness_typesInput[]
+    createMany?: pending_signupsCreateManyBusiness_typesInputEnvelope
+    set?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    disconnect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    delete?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    connect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
+    update?: pending_signupsUpdateWithWhereUniqueWithoutBusiness_typesInput | pending_signupsUpdateWithWhereUniqueWithoutBusiness_typesInput[]
+    updateMany?: pending_signupsUpdateManyWithWhereWithoutBusiness_typesInput | pending_signupsUpdateManyWithWhereWithoutBusiness_typesInput[]
+    deleteMany?: pending_signupsScalarWhereInput | pending_signupsScalarWhereInput[]
+  }
+
+  export type DateTimeFieldUpdateOperationsInput = {
+    set?: Date | string
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type DecimalFieldUpdateOperationsInput = {
+    set?: Decimal | DecimalJsLike | number | string
+    increment?: Decimal | DecimalJsLike | number | string
+    decrement?: Decimal | DecimalJsLike | number | string
+    multiply?: Decimal | DecimalJsLike | number | string
+    divide?: Decimal | DecimalJsLike | number | string
   }
 
   export type business_typesCreateNestedOneWithoutHotelsInput = {
@@ -93018,6 +98887,12 @@ export namespace Prisma {
     connect?: subscription_plansWhereUniqueInput
   }
 
+  export type business_typesCreateNestedOneWithoutPending_signupsInput = {
+    create?: XOR<business_typesCreateWithoutPending_signupsInput, business_typesUncheckedCreateWithoutPending_signupsInput>
+    connectOrCreate?: business_typesCreateOrConnectWithoutPending_signupsInput
+    connect?: business_typesWhereUniqueInput
+  }
+
   export type subscription_plansUpdateOneRequiredWithoutPending_signupsNestedInput = {
     create?: XOR<subscription_plansCreateWithoutPending_signupsInput, subscription_plansUncheckedCreateWithoutPending_signupsInput>
     connectOrCreate?: subscription_plansCreateOrConnectWithoutPending_signupsInput
@@ -93026,16 +98901,14 @@ export namespace Prisma {
     update?: XOR<XOR<subscription_plansUpdateToOneWithWhereWithoutPending_signupsInput, subscription_plansUpdateWithoutPending_signupsInput>, subscription_plansUncheckedUpdateWithoutPending_signupsInput>
   }
 
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
-  export type DateTimeFieldUpdateOperationsInput = {
-    set?: Date | string
+  export type business_typesUpdateOneWithoutPending_signupsNestedInput = {
+    create?: XOR<business_typesCreateWithoutPending_signupsInput, business_typesUncheckedCreateWithoutPending_signupsInput>
+    connectOrCreate?: business_typesCreateOrConnectWithoutPending_signupsInput
+    upsert?: business_typesUpsertWithoutPending_signupsInput
+    disconnect?: business_typesWhereInput | boolean
+    delete?: business_typesWhereInput | boolean
+    connect?: business_typesWhereUniqueInput
+    update?: XOR<XOR<business_typesUpdateToOneWithWhereWithoutPending_signupsInput, business_typesUpdateWithoutPending_signupsInput>, business_typesUncheckedUpdateWithoutPending_signupsInput>
   }
 
   export type plan_sectionsCreateNestedManyWithoutSubscription_plansInput = {
@@ -93078,14 +98951,6 @@ export namespace Prisma {
     connectOrCreate?: pending_signupsCreateOrConnectWithoutSubscription_plansInput | pending_signupsCreateOrConnectWithoutSubscription_plansInput[]
     createMany?: pending_signupsCreateManySubscription_plansInputEnvelope
     connect?: pending_signupsWhereUniqueInput | pending_signupsWhereUniqueInput[]
-  }
-
-  export type DecimalFieldUpdateOperationsInput = {
-    set?: Decimal | DecimalJsLike | number | string
-    increment?: Decimal | DecimalJsLike | number | string
-    decrement?: Decimal | DecimalJsLike | number | string
-    multiply?: Decimal | DecimalJsLike | number | string
-    divide?: Decimal | DecimalJsLike | number | string
   }
 
   export type plan_sectionsUpdateManyWithoutSubscription_plansNestedInput = {
@@ -97370,6 +103235,31 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type NestedDecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -97395,31 +103285,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type NestedDecimalFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
   }
 
   export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
@@ -99761,6 +105626,50 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type pending_signupsCreateWithoutBusiness_typesInput = {
+    id?: string
+    hotel_name: string
+    owner_name: string
+    email: string
+    phone?: string | null
+    reveal_password?: string | null
+    reveal_expires_at?: Date | string | null
+    status?: string
+    hesabpay_session_id?: string | null
+    created_hotel_id?: string | null
+    created_at?: Date | string | null
+    paid_at?: Date | string | null
+    expires_at?: Date | string | null
+    subscription_plans: subscription_plansCreateNestedOneWithoutPending_signupsInput
+  }
+
+  export type pending_signupsUncheckedCreateWithoutBusiness_typesInput = {
+    id?: string
+    subscription_plan_id: string
+    hotel_name: string
+    owner_name: string
+    email: string
+    phone?: string | null
+    reveal_password?: string | null
+    reveal_expires_at?: Date | string | null
+    status?: string
+    hesabpay_session_id?: string | null
+    created_hotel_id?: string | null
+    created_at?: Date | string | null
+    paid_at?: Date | string | null
+    expires_at?: Date | string | null
+  }
+
+  export type pending_signupsCreateOrConnectWithoutBusiness_typesInput = {
+    where: pending_signupsWhereUniqueInput
+    create: XOR<pending_signupsCreateWithoutBusiness_typesInput, pending_signupsUncheckedCreateWithoutBusiness_typesInput>
+  }
+
+  export type pending_signupsCreateManyBusiness_typesInputEnvelope = {
+    data: pending_signupsCreateManyBusiness_typesInput | pending_signupsCreateManyBusiness_typesInput[]
+    skipDuplicates?: boolean
+  }
+
   export type hotelsUpsertWithWhereUniqueWithoutBusiness_typeInput = {
     where: hotelsWhereUniqueInput
     update: XOR<hotelsUpdateWithoutBusiness_typeInput, hotelsUncheckedUpdateWithoutBusiness_typeInput>
@@ -99796,11 +105705,49 @@ export namespace Prisma {
     verification_status?: StringFilter<"hotels"> | string
   }
 
+  export type pending_signupsUpsertWithWhereUniqueWithoutBusiness_typesInput = {
+    where: pending_signupsWhereUniqueInput
+    update: XOR<pending_signupsUpdateWithoutBusiness_typesInput, pending_signupsUncheckedUpdateWithoutBusiness_typesInput>
+    create: XOR<pending_signupsCreateWithoutBusiness_typesInput, pending_signupsUncheckedCreateWithoutBusiness_typesInput>
+  }
+
+  export type pending_signupsUpdateWithWhereUniqueWithoutBusiness_typesInput = {
+    where: pending_signupsWhereUniqueInput
+    data: XOR<pending_signupsUpdateWithoutBusiness_typesInput, pending_signupsUncheckedUpdateWithoutBusiness_typesInput>
+  }
+
+  export type pending_signupsUpdateManyWithWhereWithoutBusiness_typesInput = {
+    where: pending_signupsScalarWhereInput
+    data: XOR<pending_signupsUpdateManyMutationInput, pending_signupsUncheckedUpdateManyWithoutBusiness_typesInput>
+  }
+
+  export type pending_signupsScalarWhereInput = {
+    AND?: pending_signupsScalarWhereInput | pending_signupsScalarWhereInput[]
+    OR?: pending_signupsScalarWhereInput[]
+    NOT?: pending_signupsScalarWhereInput | pending_signupsScalarWhereInput[]
+    id?: UuidFilter<"pending_signups"> | string
+    subscription_plan_id?: UuidFilter<"pending_signups"> | string
+    hotel_name?: StringFilter<"pending_signups"> | string
+    owner_name?: StringFilter<"pending_signups"> | string
+    email?: StringFilter<"pending_signups"> | string
+    phone?: StringNullableFilter<"pending_signups"> | string | null
+    business_type_id?: UuidNullableFilter<"pending_signups"> | string | null
+    reveal_password?: StringNullableFilter<"pending_signups"> | string | null
+    reveal_expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
+    status?: StringFilter<"pending_signups"> | string
+    hesabpay_session_id?: StringNullableFilter<"pending_signups"> | string | null
+    created_hotel_id?: UuidNullableFilter<"pending_signups"> | string | null
+    created_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
+    paid_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
+    expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
+  }
+
   export type business_typesCreateWithoutHotelsInput = {
     id?: string
     key: string
     name: string
     is_active?: boolean
+    pending_signups?: pending_signupsCreateNestedManyWithoutBusiness_typesInput
   }
 
   export type business_typesUncheckedCreateWithoutHotelsInput = {
@@ -99808,6 +105755,7 @@ export namespace Prisma {
     key: string
     name: string
     is_active?: boolean
+    pending_signups?: pending_signupsUncheckedCreateNestedManyWithoutBusiness_typesInput
   }
 
   export type business_typesCreateOrConnectWithoutHotelsInput = {
@@ -100163,6 +106111,7 @@ export namespace Prisma {
     key?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     is_active?: BoolFieldUpdateOperationsInput | boolean
+    pending_signups?: pending_signupsUpdateManyWithoutBusiness_typesNestedInput
   }
 
   export type business_typesUncheckedUpdateWithoutHotelsInput = {
@@ -100170,6 +106119,7 @@ export namespace Prisma {
     key?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     is_active?: BoolFieldUpdateOperationsInput | boolean
+    pending_signups?: pending_signupsUncheckedUpdateManyWithoutBusiness_typesNestedInput
   }
 
   export type subscription_plansUpsertWithoutHotelsInput = {
@@ -100734,6 +106684,27 @@ export namespace Prisma {
     create: XOR<subscription_plansCreateWithoutPending_signupsInput, subscription_plansUncheckedCreateWithoutPending_signupsInput>
   }
 
+  export type business_typesCreateWithoutPending_signupsInput = {
+    id?: string
+    key: string
+    name: string
+    is_active?: boolean
+    hotels?: hotelsCreateNestedManyWithoutBusiness_typeInput
+  }
+
+  export type business_typesUncheckedCreateWithoutPending_signupsInput = {
+    id?: string
+    key: string
+    name: string
+    is_active?: boolean
+    hotels?: hotelsUncheckedCreateNestedManyWithoutBusiness_typeInput
+  }
+
+  export type business_typesCreateOrConnectWithoutPending_signupsInput = {
+    where: business_typesWhereUniqueInput
+    create: XOR<business_typesCreateWithoutPending_signupsInput, business_typesUncheckedCreateWithoutPending_signupsInput>
+  }
+
   export type subscription_plansUpsertWithoutPending_signupsInput = {
     update: XOR<subscription_plansUpdateWithoutPending_signupsInput, subscription_plansUncheckedUpdateWithoutPending_signupsInput>
     create: XOR<subscription_plansCreateWithoutPending_signupsInput, subscription_plansUncheckedCreateWithoutPending_signupsInput>
@@ -100767,6 +106738,33 @@ export namespace Prisma {
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sections?: plan_sectionsUncheckedUpdateManyWithoutSubscription_plansNestedInput
     hotels?: hotelsUncheckedUpdateManyWithoutSubscription_plansNestedInput
+  }
+
+  export type business_typesUpsertWithoutPending_signupsInput = {
+    update: XOR<business_typesUpdateWithoutPending_signupsInput, business_typesUncheckedUpdateWithoutPending_signupsInput>
+    create: XOR<business_typesCreateWithoutPending_signupsInput, business_typesUncheckedCreateWithoutPending_signupsInput>
+    where?: business_typesWhereInput
+  }
+
+  export type business_typesUpdateToOneWithWhereWithoutPending_signupsInput = {
+    where?: business_typesWhereInput
+    data: XOR<business_typesUpdateWithoutPending_signupsInput, business_typesUncheckedUpdateWithoutPending_signupsInput>
+  }
+
+  export type business_typesUpdateWithoutPending_signupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    hotels?: hotelsUpdateManyWithoutBusiness_typeNestedInput
+  }
+
+  export type business_typesUncheckedUpdateWithoutPending_signupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    hotels?: hotelsUncheckedUpdateManyWithoutBusiness_typeNestedInput
   }
 
   export type plan_sectionsCreateWithoutSubscription_plansInput = {
@@ -100859,6 +106857,7 @@ export namespace Prisma {
     created_at?: Date | string | null
     paid_at?: Date | string | null
     expires_at?: Date | string | null
+    business_types?: business_typesCreateNestedOneWithoutPending_signupsInput
   }
 
   export type pending_signupsUncheckedCreateWithoutSubscription_plansInput = {
@@ -100867,6 +106866,7 @@ export namespace Prisma {
     owner_name: string
     email: string
     phone?: string | null
+    business_type_id?: string | null
     reveal_password?: string | null
     reveal_expires_at?: Date | string | null
     status?: string
@@ -100943,26 +106943,6 @@ export namespace Prisma {
   export type pending_signupsUpdateManyWithWhereWithoutSubscription_plansInput = {
     where: pending_signupsScalarWhereInput
     data: XOR<pending_signupsUpdateManyMutationInput, pending_signupsUncheckedUpdateManyWithoutSubscription_plansInput>
-  }
-
-  export type pending_signupsScalarWhereInput = {
-    AND?: pending_signupsScalarWhereInput | pending_signupsScalarWhereInput[]
-    OR?: pending_signupsScalarWhereInput[]
-    NOT?: pending_signupsScalarWhereInput | pending_signupsScalarWhereInput[]
-    id?: UuidFilter<"pending_signups"> | string
-    subscription_plan_id?: UuidFilter<"pending_signups"> | string
-    hotel_name?: StringFilter<"pending_signups"> | string
-    owner_name?: StringFilter<"pending_signups"> | string
-    email?: StringFilter<"pending_signups"> | string
-    phone?: StringNullableFilter<"pending_signups"> | string | null
-    reveal_password?: StringNullableFilter<"pending_signups"> | string | null
-    reveal_expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
-    status?: StringFilter<"pending_signups"> | string
-    hesabpay_session_id?: StringNullableFilter<"pending_signups"> | string | null
-    created_hotel_id?: UuidNullableFilter<"pending_signups"> | string | null
-    created_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
-    paid_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
-    expires_at?: DateTimeNullableFilter<"pending_signups"> | Date | string | null
   }
 
   export type plan_sectionsCreateWithoutSectionsInput = {
@@ -118217,6 +124197,23 @@ export namespace Prisma {
     verification_status?: string
   }
 
+  export type pending_signupsCreateManyBusiness_typesInput = {
+    id?: string
+    subscription_plan_id: string
+    hotel_name: string
+    owner_name: string
+    email: string
+    phone?: string | null
+    reveal_password?: string | null
+    reveal_expires_at?: Date | string | null
+    status?: string
+    hesabpay_session_id?: string | null
+    created_hotel_id?: string | null
+    created_at?: Date | string | null
+    paid_at?: Date | string | null
+    expires_at?: Date | string | null
+  }
+
   export type hotelsUpdateWithoutBusiness_typeInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -118274,6 +124271,57 @@ export namespace Prisma {
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     verification_status?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type pending_signupsUpdateWithoutBusiness_typesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hotel_name?: StringFieldUpdateOperationsInput | string
+    owner_name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
+    reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    hesabpay_session_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_hotel_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paid_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    subscription_plans?: subscription_plansUpdateOneRequiredWithoutPending_signupsNestedInput
+  }
+
+  export type pending_signupsUncheckedUpdateWithoutBusiness_typesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subscription_plan_id?: StringFieldUpdateOperationsInput | string
+    hotel_name?: StringFieldUpdateOperationsInput | string
+    owner_name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
+    reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    hesabpay_session_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_hotel_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paid_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type pending_signupsUncheckedUpdateManyWithoutBusiness_typesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subscription_plan_id?: StringFieldUpdateOperationsInput | string
+    hotel_name?: StringFieldUpdateOperationsInput | string
+    owner_name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
+    reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    hesabpay_session_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_hotel_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paid_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type expense_categoriesCreateManyHotelsInput = {
@@ -118683,6 +124731,7 @@ export namespace Prisma {
     owner_name: string
     email: string
     phone?: string | null
+    business_type_id?: string | null
     reveal_password?: string | null
     reveal_expires_at?: Date | string | null
     status?: string
@@ -118784,6 +124833,7 @@ export namespace Prisma {
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paid_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    business_types?: business_typesUpdateOneWithoutPending_signupsNestedInput
   }
 
   export type pending_signupsUncheckedUpdateWithoutSubscription_plansInput = {
@@ -118792,6 +124842,7 @@ export namespace Prisma {
     owner_name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -118808,6 +124859,7 @@ export namespace Prisma {
     owner_name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_password?: NullableStringFieldUpdateOperationsInput | string | null
     reveal_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
