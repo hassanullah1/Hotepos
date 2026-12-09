@@ -9,7 +9,7 @@ export async function GET() {
     headers: {
       "Content-Type": "application/vnd.android.package-archive",
       "Content-Disposition": 'attachment; filename="HotelApp.apk"',
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "no-store", // ⭐ was max-age=3600
     },
   });
 }

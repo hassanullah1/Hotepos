@@ -31,6 +31,7 @@ export default function AdminTopbar() {
       <div className="flex shrink-0 items-center gap-2">
         <a
           href={APP_DOWNLOAD_URL}
+          download="HotelApp.apk" // ⭐ add this
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-8 items-center gap-1.5 rounded-full bg-orange-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-orange-700 active:scale-95"
