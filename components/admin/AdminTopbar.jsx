@@ -9,9 +9,7 @@ export default function AdminTopbar() {
   const { t, theme, toggleTheme, lang, setLang, availableLanguages } =
     useAdminPreferences();
 
-  const APP_DOWNLOAD_URL =
-    "https://drive.usercontent.google.com/download?id=121pNZtFV7r0xhtSYOaho_BaZkohG7zZn&export=download&authuser=0";
-
+  const APP_DOWNLOAD_URL = "/download";
   const pageTitle =
     pathname === "/admin"
       ? (t.nav?.dashboard ?? "Dashboard")
