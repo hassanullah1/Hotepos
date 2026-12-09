@@ -208,7 +208,7 @@ function ScrollProgress({ isRTL }) {
     <div
       ref={barRef}
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-[#E0B93A] to-[#A9821E]"
+      className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-[var(--c-btn1)] to-[var(--c-btn2)]"
       style={{
         transform: "scaleX(0)",
         transformOrigin: isRTL ? "right" : "left",
@@ -218,8 +218,8 @@ function ScrollProgress({ isRTL }) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-[#332C3E] bg-[#161320] px-3 py-2.5 text-sm text-[#F0EAE2] placeholder:text-[#5E5670] outline-none transition-colors focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/20";
-const labelClass = "mb-1.5 block text-sm font-medium text-[#F0EAE2]";
+  "w-full rounded-lg border border-[var(--c-line2)] bg-[var(--c-input)] px-3 py-2.5 text-sm text-[var(--c-head)] placeholder:text-[var(--c-ph)] outline-none transition-colors focus:border-[var(--c-acc)] focus:ring-2 focus:ring-[var(--c-accline)]";
+const labelClass = "mb-1.5 block text-sm font-medium text-[var(--c-head)]";
 
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
@@ -320,51 +320,34 @@ export default function ContactPage() {
 
   return (
     <div
-      className={`${displayFont.variable} relative min-h-screen overflow-x-hidden bg-[#15121C] text-[#F0EAE2]`}
+      className={`${displayFont.variable} contact-root relative min-h-screen overflow-x-hidden bg-[var(--c-bg)] text-[var(--c-head)]`}
     >
       <ScrollProgress isRTL={isRTL} />
 
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]"
-        viewBox="0 0 300 300"
-        preserveAspectRatio="xMidYMid slice"
+      {/* Soft gradient mesh background (adapts to light / dark) */}
+      <div
         aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[40rem] overflow-hidden"
       >
-        {Array.from({ length: 12 }).map((_, row) =>
-          Array.from({ length: 12 }).map((_, col) => (
-            <rect
-              key={`${row}-${col}`}
-              x={10 + col * 36}
-              y={10 + row * 36}
-              width="18"
-              height="18"
-              rx="4"
-              fill="none"
-              stroke="#F0EAE2"
-              strokeWidth="1"
-            />
-          )),
-        )}
-      </svg>
-
-      <div
-        className="blob-a pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#C9A227]/10 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="blob-b pointer-events-none absolute top-40 -right-32 h-96 w-96 rounded-full bg-[#C9A227]/10 blur-3xl"
-        aria-hidden="true"
-      />
+        <div
+          className="blob-a absolute -top-24 -left-24 h-96 w-96 rounded-full blur-3xl"
+          style={{ background: "var(--c-blob1)" }}
+        />
+        <div
+          className="blob-b absolute top-10 -right-24 h-[28rem] w-[28rem] rounded-full blur-3xl"
+          style={{ background: "var(--c-blob2)" }}
+        />
+        <div
+          className="blob-c absolute top-52 left-1/3 h-72 w-72 rounded-full blur-3xl"
+          style={{ background: "var(--c-blob3)" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--c-bg)]" />
+      </div>
 
       <div className="relative mx-auto max-w-5xl px-6 py-20 sm:py-24">
         {/* Hero */}
         <section className="text-center">
-          <Reveal>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A227]/40 bg-[#C9A227]/10 px-3 py-1 text-xs font-semibold text-[#C9A227]">
-              <Sparkles size={12} />
-              {t.badge}
-            </span>
-          </Reveal>
+         
 
           <Reveal delay={100}>
             <h1
@@ -374,7 +357,7 @@ export default function ContactPage() {
               {t.titleA}{" "}
               <span
                 className={
-                  "text-[#C9A227] " + (isRTL ? "not-italic" : "italic")
+                  "text-[var(--c-acc)] " + (isRTL ? "not-italic" : "italic")
                 }
               >
                 {t.titleHighlight}
@@ -383,7 +366,7 @@ export default function ContactPage() {
           </Reveal>
 
           <Reveal delay={200}>
-            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#B7B2C4] sm:text-base">
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[var(--c-text)] sm:text-base">
               {t.subtitle}
             </p>
           </Reveal>
@@ -394,7 +377,7 @@ export default function ContactPage() {
           {/* Contact methods */}
           <section>
             <Reveal>
-              <h2 className="text-sm font-semibold text-[#C9A227]">
+              <h2 className="text-sm font-semibold text-[var(--c-acc)]">
                 {t.methodsLabel}
               </h2>
             </Reveal>
@@ -410,27 +393,29 @@ export default function ContactPage() {
                     <Tag
                       {...(m.href ? { href: m.href } : {})}
                       {...extra}
-                      className={`group flex items-center gap-3 rounded-xl border border-[#2E2938] bg-[#1E1B26]/90 p-4 transition-colors duration-200 ${
-                        m.href ? "hover:border-[#C9A227]/40" : ""
+                      className={`group flex items-center gap-3 rounded-xl border border-[var(--c-line)] bg-[var(--c-card)] p-4 transition-all duration-200 ${
+                        m.href
+                          ? "hover:-translate-y-0.5 hover:border-[var(--c-accline)] hover:shadow-md"
+                          : ""
                       }`}
                     >
                       <span
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
                           m.accent
-                            ? "bg-gradient-to-br from-[#E0B93A] to-[#A9821E] text-[#1D1707]"
-                            : "border border-[#2E2938] bg-[#15121C] text-[#C9A227]"
+                            ? "bg-gradient-to-br from-[var(--c-btn1)] to-[var(--c-btn2)] text-[#1D1707]"
+                            : "border border-[var(--c-line)] bg-[var(--c-inset)] text-[var(--c-acc)]"
                         }`}
                       >
                         <m.Icon size={16} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-xs text-[#9691A6]">
+                        <span className="block text-xs text-[var(--c-faint)]">
                           {m.label}
                         </span>
                         <span
                           dir={m.ltr ? "ltr" : undefined}
-                          className={`mt-0.5 block truncate text-sm font-medium text-[#F0EAE2] ${
-                            m.href ? "group-hover:text-[#E0B93A]" : ""
+                          className={`mt-0.5 block truncate text-sm font-medium text-[var(--c-head)] ${
+                            m.href ? "group-hover:text-[var(--c-acc)]" : ""
                           } ${m.ltr && isRTL ? "text-right" : ""}`}
                         >
                           {m.value}
@@ -445,7 +430,7 @@ export default function ContactPage() {
 
           {/* Form */}
           <Reveal delay={150}>
-            <section className="rounded-2xl border border-[#2E2938] bg-[#1E1B26]/90 p-7 backdrop-blur-sm sm:p-8">
+            <section className="rounded-2xl border border-[var(--c-line)] bg-[var(--c-card)] p-7 shadow-sm backdrop-blur-sm sm:p-8">
               <h2
                 className="text-lg font-medium"
                 style={{ fontFamily: "var(--font-display)" }}
@@ -455,11 +440,11 @@ export default function ContactPage() {
 
               {sent ? (
                 <div
-                  className="mt-6 rounded-xl border border-[#C9A227]/40 bg-[#C9A227]/5 p-5"
+                  className="mt-6 rounded-xl border border-[var(--c-accline)] bg-[var(--c-accsoft)] p-5"
                   role="status"
                 >
-                  <div className="flex items-center gap-2 text-[#E0B93A]">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#E0B93A] to-[#A9821E] text-[#1D1707]">
+                  <div className="flex items-center gap-2 text-[var(--c-acc)]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[var(--c-btn1)] to-[var(--c-btn2)] text-[#1D1707]">
                       <Check size={16} />
                     </span>
                     <span
@@ -469,7 +454,7 @@ export default function ContactPage() {
                       {t.sentTitle}
                     </span>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[#B7B2C4]">
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--c-text)]">
                     {t.sentBody}
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -477,7 +462,7 @@ export default function ContactPage() {
                       href={lastUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A227] to-[#A9821E] px-4 py-2 text-sm font-semibold text-[#1D1707] shadow-md shadow-[#C9A227]/20 transition-all duration-200 hover:-translate-y-0.5"
+                      className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--c-btn1)] to-[var(--c-btn2)] px-4 py-2 text-sm font-semibold text-[#1D1707] shadow-md transition-all duration-200 hover:-translate-y-0.5"
                     >
                       <MessageCircle size={14} />
                       {t.openAgain}
@@ -485,7 +470,7 @@ export default function ContactPage() {
                     <button
                       type="button"
                       onClick={() => setSent(false)}
-                      className="text-xs text-[#9691A6] underline-offset-2 hover:text-[#C9A227] hover:underline"
+                      className="text-xs text-[var(--c-faint)] underline-offset-2 hover:text-[var(--c-acc)] hover:underline"
                     >
                       {t.sendAnother}
                     </button>
@@ -556,7 +541,7 @@ export default function ContactPage() {
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-lg border-s-4 border-[#E5484D] bg-[#E5484D]/10 px-3 py-2 text-sm text-[#FF9B9E]"
+                      className="rounded-lg border-s-4 border-[#E5484D] bg-[#E5484D]/10 px-3 py-2 text-sm text-[var(--c-err)]"
                     >
                       {error}
                     </div>
@@ -564,7 +549,7 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="group flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A227] to-[#A9821E] py-3 text-sm font-semibold text-[#1D1707] shadow-md shadow-[#C9A227]/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#C9A227]/30 active:translate-y-0 active:scale-[0.98]"
+                    className="group flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--c-btn1)] to-[var(--c-btn2)] py-3 text-sm font-semibold text-[#1D1707] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.98]"
                   >
                     <Send
                       size={15}
@@ -573,7 +558,7 @@ export default function ContactPage() {
                     {t.sendButton}
                   </button>
 
-                  <p className="text-center text-xs text-[#9691A6]">
+                  <p className="text-center text-xs text-[var(--c-faint)]">
                     {t.sendHint}
                   </p>
                 </form>
@@ -584,14 +569,14 @@ export default function ContactPage() {
 
         {/* Built by Rahbarsoft */}
         <Reveal className="mt-16">
-          <div className="flex items-center justify-center gap-3 text-sm text-[#B7B2C4]">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#E0B93A] to-[#A9821E] text-[#1D1707]">
+          <div className="flex items-center justify-center gap-3 text-sm text-[var(--c-text)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--c-btn1)] to-[var(--c-btn2)] text-[#1D1707]">
               <Code2 size={16} />
             </span>
             <span>
               {t.builtBy}{" "}
               <span
-                className="font-medium text-[#F0EAE2]"
+                className="font-medium text-[var(--c-head)]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 Rahbarsoft
@@ -604,14 +589,60 @@ export default function ContactPage() {
         <Reveal className="mt-8 text-center">
           <Link
             href="/"
-            className="text-sm text-[#9691A6] underline-offset-2 hover:text-[#C9A227] hover:underline"
+            className="text-sm text-[var(--c-faint)] underline-offset-2 hover:text-[var(--c-acc)] hover:underline"
           >
             {t.backHome}
           </Link>
         </Reveal>
       </div>
 
-      <style jsx>{`
+      <style jsx global>{`
+        /* ---------- Light theme (default) ---------- */
+        .contact-root {
+          --c-bg: #f8fafc;
+          --c-card: #ffffff;
+          --c-inset: #f1f5f9;
+          --c-input: #ffffff;
+          --c-line: #e2e8f0;
+          --c-line2: #cbd5e1;
+          --c-head: #0f172a;
+          --c-text: #475569;
+          --c-faint: #64748b;
+          --c-ph: #94a3b8;
+          --c-acc: #b45309;
+          --c-btn1: #fbbf24;
+          --c-btn2: #f59e0b;
+          --c-accsoft: rgba(217, 119, 6, 0.08);
+          --c-accline: rgba(217, 119, 6, 0.4);
+          --c-err: #b91c1c;
+          --c-blob1: rgba(245, 158, 11, 0.2);
+          --c-blob2: rgba(124, 77, 219, 0.12);
+          --c-blob3: rgba(251, 191, 36, 0.14);
+        }
+
+        /* ---------- Dark theme ---------- */
+        .dark .contact-root {
+          --c-bg: #15121c;
+          --c-card: #1e1b26;
+          --c-inset: #15121c;
+          --c-input: #161320;
+          --c-line: #2e2938;
+          --c-line2: #332c3e;
+          --c-head: #f0eae2;
+          --c-text: #b7b2c4;
+          --c-faint: #9691a6;
+          --c-ph: #5e5670;
+          --c-acc: #c9a227;
+          --c-btn1: #e0b93a;
+          --c-btn2: #a9821e;
+          --c-accsoft: rgba(201, 162, 39, 0.08);
+          --c-accline: rgba(201, 162, 39, 0.4);
+          --c-err: #ff9b9e;
+          --c-blob1: rgba(201, 162, 39, 0.1);
+          --c-blob2: rgba(139, 92, 246, 0.1);
+          --c-blob3: rgba(224, 185, 58, 0.08);
+        }
+
         @keyframes drift-a {
           0%,
           100% {
@@ -630,15 +661,28 @@ export default function ContactPage() {
             transform: translate(-40px, 30px);
           }
         }
-        .blob-a {
+        @keyframes drift-c {
+          0%,
+          100% {
+            transform: translate(0, 0);
+          }
+          50% {
+            transform: translate(40px, -30px);
+          }
+        }
+        .contact-root .blob-a {
           animation: drift-a 11s ease-in-out infinite;
         }
-        .blob-b {
+        .contact-root .blob-b {
           animation: drift-b 13s ease-in-out infinite;
         }
+        .contact-root .blob-c {
+          animation: drift-c 15s ease-in-out infinite;
+        }
         @media (prefers-reduced-motion: reduce) {
-          .blob-a,
-          .blob-b {
+          .contact-root .blob-a,
+          .contact-root .blob-b,
+          .contact-root .blob-c {
             animation: none !important;
           }
         }

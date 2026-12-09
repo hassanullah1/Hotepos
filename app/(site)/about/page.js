@@ -1,7 +1,7 @@
 // app/about/page.js
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import LoadingScreen from "@/components/LoadingScreen";
@@ -310,8 +310,135 @@ const initials = (name) =>
     .map((p) => p[0])
     .join("");
 
+const itemIds = (key) => Array.from({ length: 4 }, (_, i) => `${key}-${i}`);
+const SECTION_IDS = [
+  "hero",
+  "strip",
+  "values",
+  ...itemIds("values"),
+  "story",
+  "flow",
+  ...itemIds("flow"),
+  "team",
+  "powered",
+  "cta",
+];
+
+const prefersReduced = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /* ------------------------------------------------------------------ */
-/* Scroll helpers                                                      */
+/* Focus + typing                                                      */
+/* ------------------------------------------------------------------ */
+// on     = this section is the one in the middle of the screen
+// passed = this section is above the focused one (already scrolled past)
+const SecCtx = createContext({ on: true, passed: false });
+
+// The section in focus grows a little and is fully visible;
+// the other sections fade back (but stay readable).
+function Sec({ id, focus, grow = true, className = "", children }) {
+  const on = focus === id;
+  const passed = SECTION_IDS.indexOf(id) < SECTION_IDS.indexOf(focus);
+  return (
+    <SecCtx.Provider value={{ on, passed }}>
+      <section
+        id={`sec-${id}`}
+        className={`sec ${className}`}
+        style={{
+          opacity: on ? 1 : 0.35,
+          transform: grow ? (on ? "scale(1.04)" : "scale(.96)") : "none",
+          transition:
+            "opacity 500ms ease-out, transform 600ms cubic-bezier(.22,1,.36,1)",
+        }}
+      >
+        {children}
+      </section>
+    </SecCtx.Provider>
+  );
+}
+
+// Types its text letter by letter when its section comes into focus.
+// Text that was already typed stays on screen, and text in sections the
+// reader has scrolled past is shown in full, so nothing stays blank.
+// The full text is always laid out (just hidden), so nothing jumps.
+function Typer({ text, delay = 0, when = true, keep = true }) {
+  const { on, passed } = useContext(SecCtx);
+  const play = on && when;
+  const chars = Array.from(text);
+  const total = chars.length;
+  const [pos, setPos] = useState(0);
+  const [caret, setCaret] = useState(false);
+  const done = useRef(false);
+
+  // new text (e.g. language change) -> allow typing again
+  useEffect(() => {
+    done.current = false;
+  }, [text]);
+
+  useEffect(() => {
+    if (prefersReduced()) {
+      setPos(total);
+      return;
+    }
+    let timer;
+    if (!play) {
+      // scrolled past, or already typed once -> show it in full
+      if (passed || (keep && done.current)) {
+        done.current = true;
+        setPos(total);
+        setCaret(false);
+        return;
+      }
+      timer = setTimeout(() => {
+        setPos(0);
+        setCaret(false);
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+    // focus came back to text that is already typed -> don't retype
+    if (keep && done.current) {
+      setPos(total);
+      setCaret(false);
+      return;
+    }
+    let k = 0;
+    setPos(0);
+    setCaret(true);
+    const tick = () => {
+      if (k >= total) {
+        done.current = true;
+        timer = setTimeout(() => setCaret(false), 900);
+        return;
+      }
+      const next = Math.min(total, k + 2 + Math.floor(Math.random() * 3));
+      const chunk = chars.slice(k, next);
+      k = next;
+      setPos(k);
+      let d = 8 + Math.random() * 8;
+      if (chunk.some((c) => ".!?:؟۔".includes(c))) d += 45;
+      else if (chunk.some((c) => ",;،؛".includes(c))) d += 22;
+      timer = setTimeout(tick, d);
+    };
+    timer = setTimeout(tick, 200 + delay);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [play, passed, text, delay]);
+
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{chars.slice(0, pos).join("")}</span>
+      {caret && pos > 0 && <span className="caret" aria-hidden="true" />}
+      <span aria-hidden="true" style={{ opacity: 0 }}>
+        {chars.slice(pos).join("")}
+      </span>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
 function useInView(threshold = 0.18) {
   const ref = useRef(null);
@@ -320,10 +447,7 @@ function useInView(threshold = 0.18) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (typeof IntersectionObserver === "undefined" || prefersReduced()) {
       setSeen(true);
       return;
     }
@@ -343,25 +467,6 @@ function useInView(threshold = 0.18) {
   return [ref, seen];
 }
 
-// Standard scroll reveal: fade in and rise a little, once, with an optional stagger.
-function Reveal({ children, delay = 0, className = "" }) {
-  const [ref, seen] = useInView();
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: seen ? 1 : 0,
-        transform: seen ? "none" : "translateY(24px)",
-        filter: seen ? "none" : "blur(6px)",
-        transition: `opacity 700ms ease-out ${delay}ms, transform 700ms cubic-bezier(.22,1,.36,1) ${delay}ms, filter 700ms ease-out ${delay}ms`,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 // Card with a soft gold spotlight that follows the cursor.
 function GlowCard({ children, className = "" }) {
   const ref = useRef(null);
@@ -376,14 +481,14 @@ function GlowCard({ children, className = "" }) {
     <div
       ref={ref}
       onMouseMove={onMove}
-      className={`group relative overflow-hidden rounded-2xl border border-[#2E2938] bg-[#1E1B26] transition-colors duration-300 hover:border-[#C9A227]/40 ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-[var(--a-line)] bg-[var(--a-card)] transition-colors duration-300 hover:border-[var(--a-acc)] ${className}`}
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
           background:
-            "radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(201,162,39,.16), transparent 60%)",
+            "radial-gradient(320px circle at var(--mx,50%) var(--my,50%), var(--a-glow), transparent 60%)",
         }}
       />
       <div className="relative">{children}</div>
@@ -398,7 +503,7 @@ function Marquee({ items }) {
       {items.map((it, i) => (
         <li
           key={i}
-          className="whitespace-nowrap rounded-full border border-[#2E2938] bg-[#1E1B26] px-4 py-2 text-sm text-[#B7B2C4]"
+          className="whitespace-nowrap rounded-full border border-[var(--a-line)] bg-[var(--a-card)] px-4 py-2 text-sm text-[var(--a-text)]"
         >
           {it}
         </li>
@@ -434,10 +539,9 @@ function OrdersMock({ m, locale }) {
 
   useEffect(() => {
     const t0 = setTimeout(() => setGrown(true), 400);
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const id = reduced ? null : setInterval(() => setTick((v) => v + 1), 2200);
+    const id = prefersReduced()
+      ? null
+      : setInterval(() => setTick((v) => v + 1), 2200);
     const onScroll = () => setScrollY(Math.min(window.scrollY, 700));
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -455,9 +559,9 @@ function OrdersMock({ m, locale }) {
   };
 
   const statuses = [
-    { label: m.preparing, color: "#E0B93A" },
-    { label: m.ready, color: "#4ADE80" },
-    { label: m.served, color: "#9691A6" },
+    { label: m.preparing, color: "var(--a-warn)" },
+    { label: m.ready, color: "var(--a-ok)" },
+    { label: m.served, color: "var(--a-faint)" },
   ];
   const rows = [
     { n: 4, items: 3 },
@@ -477,7 +581,7 @@ function OrdersMock({ m, locale }) {
       style={{ perspective: "1200px" }}
     >
       <div
-        className="rounded-2xl border border-[#3A3347] bg-[#1E1B26] p-5 shadow-2xl shadow-black/40"
+        className="rounded-2xl border border-[var(--a-line2)] bg-[var(--a-card)] p-5 shadow-[0_30px_60px_-30px_var(--a-shadow)]"
         style={{
           transform: `translateY(${-scrollY * 0.05}px) rotateX(${tilt.x + 3}deg) rotateY(${tilt.y - 6}deg)`,
           transition: "transform 200ms ease-out",
@@ -488,7 +592,9 @@ function OrdersMock({ m, locale }) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ADE80] opacity-60" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#4ADE80]" />
           </span>
-          <span className="text-sm font-medium">{m.title}</span>
+          <span className="text-sm font-medium text-[var(--a-head)]">
+            {m.title}
+          </span>
         </div>
 
         <ul className="mt-4 space-y-2">
@@ -497,17 +603,20 @@ function OrdersMock({ m, locale }) {
             return (
               <li
                 key={i}
-                className="flex items-center justify-between rounded-lg bg-[#15121C] px-3 py-2.5"
+                className="flex items-center justify-between rounded-lg bg-[var(--a-inset)] px-3 py-2.5"
               >
-                <span className="flex items-center gap-2 text-sm">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#2A2535] text-xs text-[#B7B2C4]">
+                <span className="flex items-center gap-2 text-sm text-[var(--a-head)]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--a-chip)] text-xs text-[var(--a-text)]">
                     {fmt(r.items)}
                   </span>
                   {m.table} {fmt(r.n)}
                 </span>
                 <span
                   className="rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-500"
-                  style={{ color: st.color, background: `${st.color}22` }}
+                  style={{
+                    color: st.color,
+                    background: `color-mix(in srgb, ${st.color} 16%, transparent)`,
+                  }}
                 >
                   {st.label}
                 </span>
@@ -518,9 +627,9 @@ function OrdersMock({ m, locale }) {
 
         <div className="mt-5 flex items-end justify-between">
           <div>
-            <p className="text-xs text-[#9691A6]">{m.sales}</p>
+            <p className="text-xs text-[var(--a-faint)]">{m.sales}</p>
             <p
-              className="text-xl font-medium text-[#F0EAE2]"
+              className="text-xl font-medium text-[var(--a-head)]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {fmt(48200)} ؋
@@ -530,7 +639,7 @@ function OrdersMock({ m, locale }) {
             {bars.map((h, i) => (
               <span
                 key={i}
-                className="flex-1 rounded-sm bg-gradient-to-t from-[#A9821E] to-[#E0B93A]"
+                className="flex-1 rounded-sm bg-gradient-to-t from-[var(--a-acc3)] to-[var(--a-acc2)]"
                 style={{
                   height: grown ? `${h}%` : "4%",
                   transition: `height 900ms cubic-bezier(.22,1,.36,1) ${i * 80}ms`,
@@ -542,7 +651,7 @@ function OrdersMock({ m, locale }) {
       </div>
 
       <div
-        className="float-chip absolute -bottom-5 -start-3 flex items-center gap-2 rounded-xl border border-[#3A3347] bg-[#241F2E] px-3 py-2 text-xs shadow-xl shadow-black/40 sm:-start-8"
+        className="float-chip absolute -bottom-5 -start-3 flex items-center gap-2 rounded-xl border border-[var(--a-line2)] bg-[var(--a-card)] px-3 py-2 text-xs text-[var(--a-head)] shadow-[0_16px_32px_-16px_var(--a-shadow)] sm:-start-8"
         style={{ animation: "float 5s ease-in-out infinite" }}
       >
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4ADE80] text-[#0E2A18]">
@@ -554,275 +663,23 @@ function OrdersMock({ m, locale }) {
   );
 }
 
-// Draws its strokes (like a pen) once it scrolls into view.
-function DrawSvg({
-  paths,
-  viewBox = "0 0 64 64",
-  className = "",
-  delay = 0,
-  duration = 1100,
-  stroke = 2,
-  play,
-}) {
-  const [ref, inView] = useInView(0.3);
-  const seen = play === undefined ? inView : play;
+// A plain numbered item: number, title, text. No card.
+function ItemBlock({ n, item, numLocale }) {
   return (
-    <svg
-      ref={ref}
-      viewBox={viewBox}
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={stroke}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths.map((d, i) => (
-        <path
-          key={i}
-          d={d}
-          pathLength="1"
-          style={{
-            strokeDasharray: 1,
-            strokeDashoffset: seen ? 0 : 1,
-            opacity: seen ? 1 : 0,
-            transition: `stroke-dashoffset ${duration}ms ease-in-out ${delay + i * 220}ms, opacity 60ms ${delay + i * 220}ms`,
-          }}
-        />
-      ))}
-    </svg>
-  );
-}
-
-// One small line drawing per step: order pad, pot, cloche, receipt.
-const stepDrawings = [
-  [
-    "M16 8 H48 A4 4 0 0 1 52 12 V52 A4 4 0 0 1 48 56 H16 A4 4 0 0 1 12 52 V12 A4 4 0 0 1 16 8 Z",
-    "M22 20 H42",
-    "M22 30 H42",
-    "M22 40 H32",
-    "M36 44 l4 4 l8 -10",
-  ],
-  [
-    "M14 30 H50 V46 A6 6 0 0 1 44 52 H20 A6 6 0 0 1 14 46 Z",
-    "M10 30 H54",
-    "M14 38 H7 M50 38 H57",
-    "M24 22 q-4 -5 0 -10",
-    "M32 22 q-4 -5 0 -10",
-    "M40 22 q-4 -5 0 -10",
-  ],
-  [
-    "M6 52 H58",
-    "M8 44 H56",
-    "M12 44 A20 20 0 0 1 52 44",
-    "M29 20 a3 3 0 1 1 6 0 a3 3 0 1 1 -6 0",
-    "M18 38 A15 15 0 0 1 24 31",
-  ],
-  [
-    "M16 8 H48 V56 L43 52 L37.5 56 L32 52 L26.5 56 L21 52 L16 56 Z",
-    "M24 20 H40",
-    "M24 28 H40",
-    "M24 36 H33",
-    "M35 44 H40",
-  ],
-];
-
-// Drawings for "what we believe": one-tap check, map pin, bolt, chat bubble.
-const valueDrawings = [
-  ["M8 32 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0", "M20 33 l8 8 l16 -18"],
-  [
-    "M32 56 C32 56 14 38 14 26 A18 18 0 0 1 50 26 C50 38 32 56 32 56 Z",
-    "M26 26 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-  ],
-  ["M36 6 L14 36 H30 L26 58 L50 26 H34 Z"],
-  ["M10 14 H54 V42 H30 L18 54 V42 H10 Z", "M23 26 Q32 35 41 26"],
-];
-
-// Scroll-driven stepper: one card stays pinned and shows ONE item at a time.
-// As you scroll, the current item slides up and fades out, the next one rises
-// in, and the counter rolls like an odometer.
-const STICKY_TOP = 96; // px, space kept above the pinned card
-const STEP_VH = 0.5; // scroll distance per item, in viewport heights
-
-function Odometer({ value, total, fmt }) {
-  return (
-    <div
-      className="flex items-baseline gap-2 text-4xl font-medium text-[#C9A227] sm:text-5xl"
-      style={{ fontFamily: "var(--font-display)" }}
-      aria-hidden="true"
-    >
-      <div className="overflow-hidden" style={{ height: "1.4em" }}>
-        <div
-          style={{
-            transform: `translateY(${-value * 1.4}em)`,
-            transition: "transform 700ms cubic-bezier(.22,1,.36,1)",
-          }}
-        >
-          {Array.from({ length: total }).map((_, i) => (
-            <div key={i} style={{ height: "1.4em", lineHeight: "1.4em" }}>
-              {fmt(i + 1)}
-            </div>
-          ))}
-        </div>
-      </div>
-      <span className="text-lg text-[#9691A6] sm:text-xl">/ {fmt(total)}</span>
-    </div>
-  );
-}
-
-function Stepper({ items, drawings, numLocale }) {
-  const wrapRef = useRef(null);
-  const [active, setActive] = useState(0);
-  const n = items.length;
-  const fmt = (v) => v.toLocaleString(numLocale);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const el = wrapRef.current;
-      if (!el) return;
-      const passed = STICKY_TOP - el.getBoundingClientRect().top;
-      const i = Math.floor(passed / (window.innerHeight * STEP_VH));
-      setActive(Math.max(0, Math.min(n - 1, i)));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [n]);
-
-  const jumpTo = (i) => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const top =
-      window.scrollY +
-      el.getBoundingClientRect().top -
-      STICKY_TOP +
-      i * window.innerHeight * STEP_VH +
-      2;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
-
-  return (
-    <div
-      ref={wrapRef}
-      className="relative mt-8"
-      style={{ height: `calc(${n * STEP_VH * 100}vh + 24rem)` }}
-    >
-      <div className="sticky" style={{ top: STICKY_TOP }}>
-        <div className="rounded-3xl border border-[#2E2938] bg-[#1E1B26] p-6 shadow-xl shadow-black/30 sm:p-10">
-          <div className="flex items-center justify-between">
-            <Odometer value={active} total={n} fmt={fmt} />
-            <div className="flex items-center gap-1.5">
-              {items.map((it, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={it.title}
-                  onClick={() => jumpTo(i)}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${
-                    i === active
-                      ? "w-8 bg-[#C9A227]"
-                      : i < active
-                        ? "w-3 bg-[#C9A227]/60"
-                        : "w-3 bg-[#332C3E]"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-8 grid" aria-live="polite">
-            {items.map((it, i) => {
-              const st = i < active ? -1 : i > active ? 1 : 0;
-              return (
-                <div
-                  key={i}
-                  aria-hidden={st !== 0}
-                  className="pointer-events-none"
-                  style={{
-                    gridArea: "1 / 1",
-                    opacity: st === 0 ? 1 : 0,
-                    transform: st === 0 ? "none" : `translateY(${st * 40}px)`,
-                    transition:
-                      "opacity 500ms ease, transform 700ms cubic-bezier(.22,1,.36,1)",
-                  }}
-                >
-                  <DrawSvg
-                    paths={drawings[i]}
-                    className="h-20 w-20 text-[#C9A227] sm:h-24 sm:w-24"
-                    play={st === 0}
-                    delay={200}
-                  />
-                  <h3
-                    className="mt-6 text-2xl font-medium sm:text-3xl"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    {it.title}
-                  </h3>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-[#B7B2C4] sm:text-base">
-                    {it.body}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Text that lights up word by word as you scroll past it.
-function ScrollWords({ text, className = "", style }) {
-  const ref = useRef(null);
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setP(1);
-      return;
-    }
-    const onScroll = () => {
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const v = (vh * 0.8 - r.top) / (r.height + vh * 0.3);
-      setP(Math.max(0, Math.min(1, v)));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-  const words = text.split(" ");
-  const lit = p * words.length;
-  return (
-    <div ref={ref} className="relative ps-6 sm:ps-8">
-      <span
-        aria-hidden="true"
-        className="absolute start-0 top-0 h-full w-0.5 bg-[#2E2938]"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute start-0 top-0 w-0.5 bg-gradient-to-b from-[#E0B93A] to-[#A9821E]"
-        style={{ height: `${p * 100}%` }}
-      />
-      <p className={className} style={style}>
-        {words.map((w, i) => (
-          <span
-            key={i}
-            style={{ opacity: 0.18 + 0.82 * Math.max(0, Math.min(1, lit - i)) }}
-          >
-            {w}{" "}
-          </span>
-        ))}
+    <div className="w-full">
+      <h3
+        className="flex items-center gap-4 text-3xl font-medium leading-tight text-[var(--a-head)]"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--a-accline)] bg-[var(--a-accsoft)] text-base font-semibold text-[var(--a-acc)]">
+          {n.toLocaleString(numLocale)}
+        </span>
+        <span>
+          <Typer text={item.title} />
+        </span>
+      </h3>
+      <p className="mt-3 max-w-xl text-lg leading-9 text-[var(--a-text)]">
+        <Typer text={item.body} delay={200} />
       </p>
     </div>
   );
@@ -834,7 +691,7 @@ function CountUp({ to, suffix = "", staticText, locale }) {
 
   useEffect(() => {
     if (!seen || staticText) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReduced()) {
       setN(to);
       return;
     }
@@ -858,38 +715,13 @@ function CountUp({ to, suffix = "", staticText, locale }) {
   );
 }
 
-function ScrollProgress({ isRTL }) {
-  const barRef = useRef(null);
-  useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      const p = max > 0 ? h.scrollTop / max : 0;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <div
-      ref={barRef}
-      aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-[#E0B93A] to-[#A9821E]"
-      style={{
-        transform: "scaleX(0)",
-        transformOrigin: isRTL ? "right" : "left",
-      }}
-    />
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 export default function AboutPage() {
   const { language } = useLanguage();
   const [mounted, setMounted] = useState(false);
+  const [focus, setFocus] = useState("hero");
 
   useEffect(() => setMounted(true), []);
 
@@ -905,16 +737,74 @@ export default function AboutPage() {
     document.documentElement.setAttribute("dir", isRTL ? "rtl" : "ltr");
   }, [lang, mounted, isRTL]);
 
+  // The section closest to the middle of the screen is the one in focus.
+  useEffect(() => {
+    if (!mounted) return;
+    const onScroll = () => {
+      const mid = window.innerHeight / 2;
+      let best = "hero";
+      let bestDist = Infinity;
+      SECTION_IDS.forEach((id) => {
+        const el = document.getElementById(`sec-${id}`);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const contains = r.top <= mid && r.bottom >= mid;
+        const center = (r.top + r.bottom) / 2;
+        const dist = contains
+          ? Math.abs(center - mid) / 10000 // tie-break: closest center wins
+          : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = id;
+        }
+      });
+      setFocus(best);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [mounted]);
+
   if (!mounted) {
     return <LoadingScreen text={aboutText.en.loading} fullScreen />;
   }
 
+  const btnPrimary =
+    "group inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--a-btn1)] to-[var(--a-btn2)] px-6 py-3 text-sm font-semibold text-[#1D1707] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg";
+  const btnGhost =
+    "inline-flex items-center rounded-lg border border-[var(--a-line2)] px-6 py-3 text-sm font-semibold text-[var(--a-head)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--a-acc)] hover:text-[var(--a-acc)]";
+
   return (
     <div
-      className={`${displayFont.variable} relative min-h-screen overflow-x-clip bg-[#15121C] text-[#F0EAE2]`}
+      className={`${displayFont.variable} about-root relative min-h-screen overflow-x-clip bg-[var(--a-bg)] text-[var(--a-text)]`}
     >
-      <ScrollProgress isRTL={isRTL} />
       <style>{`
+        .about-root{
+          --a-bg:#ffffff; --a-head:#0f172a; --a-text:#475569; --a-faint:#64748b;
+          --a-card:#ffffff; --a-card2:#fffbeb; --a-inset:#f1f5f9; --a-chip:#e2e8f0;
+          --a-line:#e2e8f0; --a-line2:#cbd5e1;
+          --a-acc:#b45309; --a-acc2:#d97706; --a-acc3:#b45309;
+          --a-btn1:#fbbf24; --a-btn2:#f59e0b;
+          --a-accsoft:rgba(217,119,6,.08); --a-accline:rgba(217,119,6,.35);
+          --a-warn:#b45309; --a-ok:#15803d; --a-glow:rgba(217,119,6,.14);
+          --a-shadow:rgba(15,23,42,.28);
+          --a-shine1:#b45309; --a-shine2:#f59e0b;
+        }
+        .dark .about-root{
+          --a-bg:#15121C; --a-head:#F0EAE2; --a-text:#B7B2C4; --a-faint:#9691A6;
+          --a-card:#1E1B26; --a-card2:#17141F; --a-inset:#15121C; --a-chip:#2A2535;
+          --a-line:#2E2938; --a-line2:#3A3347;
+          --a-acc:#C9A227; --a-acc2:#E0B93A; --a-acc3:#A9821E;
+          --a-btn1:#C9A227; --a-btn2:#A9821E;
+          --a-accsoft:rgba(201,162,39,.10); --a-accline:rgba(201,162,39,.40);
+          --a-warn:#E0B93A; --a-ok:#4ADE80; --a-glow:rgba(201,162,39,.16);
+          --a-shadow:rgba(0,0,0,.6);
+          --a-shine1:#C9A227; --a-shine2:#F6E3A1;
+        }
         @keyframes mesh-a{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,50px)}}
         @keyframes mesh-b{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,60px)}}
         @keyframes mesh-c{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,-40px)}}
@@ -922,116 +812,88 @@ export default function AboutPage() {
         @keyframes shine{to{background-position:-200% 0}}
         @keyframes spin-border{to{transform:rotate(360deg)}}
         @keyframes marquee{to{transform:translateX(-50%)}}
+        @keyframes p-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
         .mesh-a{animation:mesh-a 14s ease-in-out infinite}
         .mesh-b{animation:mesh-b 17s ease-in-out infinite}
         .mesh-c{animation:mesh-c 19s ease-in-out infinite}
-        .shine-text{background:linear-gradient(100deg,#C9A227 20%,#F6E3A1 45%,#C9A227 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+        .shine-text{background:linear-gradient(100deg,var(--a-shine1) 20%,var(--a-shine2) 45%,var(--a-shine1) 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
         .marquee:hover .marquee-track{animation-play-state:paused}
-        @media (prefers-reduced-motion: reduce){.mesh-a,.mesh-b,.mesh-c,.shine-text,.float-chip,.spin-border,.marquee-track{animation:none!important}}
+        .caret{position:relative;display:inline-block;width:0;height:1em}
+        .caret::after{content:"";position:absolute;inset-inline-start:1px;top:-.1em;width:2px;height:1.2em;border-radius:1px;background:var(--a-acc);animation:p-blink 1s steps(1) infinite}
+        @media (prefers-reduced-motion: reduce){
+          .mesh-a,.mesh-b,.mesh-c,.shine-text,.float-chip,.spin-border,.marquee-track,.caret::after{animation:none!important}
+          .sec{opacity:1!important;transform:none!important;transition:none!important}
+        }
       `}</style>
 
-      {/* Table-grid texture */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]"
-        viewBox="0 0 300 300"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        {Array.from({ length: 12 }).map((_, row) =>
-          Array.from({ length: 12 }).map((_, col) => (
-            <rect
-              key={`${row}-${col}`}
-              x={10 + col * 36}
-              y={10 + row * 36}
-              width="18"
-              height="18"
-              rx="4"
-              fill="none"
-              stroke="#F0EAE2"
-              strokeWidth="1"
-            />
-          )),
-        )}
-      </svg>
-
-      {/* Gradient mesh + skewed colour band behind the hero */}
+      {/* Soft gradient mesh behind the hero */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[42rem] overflow-hidden"
       >
-        <div className="absolute -top-40 -inset-x-[10%] h-[28rem] -skew-y-6 bg-gradient-to-r from-[#C9A227]/10 via-[#7C4DDB]/10 to-transparent" />
         <div className="mesh-a absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#C9A227]/20 blur-3xl" />
-        <div className="mesh-b absolute top-10 -right-24 h-[28rem] w-[28rem] rounded-full bg-[#7C4DDB]/20 blur-3xl" />
+        <div className="mesh-b absolute top-10 -right-24 h-[28rem] w-[28rem] rounded-full bg-[#7C4DDB]/15 blur-3xl" />
         <div className="mesh-c absolute top-48 left-1/3 h-72 w-72 rounded-full bg-[#E0B93A]/10 blur-3xl" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#15121C]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--a-bg)]" />
       </div>
 
-      <div className="relative mx-auto max-w-5xl px-6 py-20 sm:py-28">
+      <div className="relative mx-auto max-w-5xl space-y-16 px-6 py-20 sm:py-28">
         {/* ---------------- Hero ---------------- */}
-        <section className="grid items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
-          <div>
-            <Reveal>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A227]/40 bg-[#C9A227]/10 px-3 py-1 text-xs font-semibold text-[#C9A227]">
+        <Sec id="hero" focus={focus}>
+          <div className="grid items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--a-accline)] bg-[var(--a-accsoft)] px-3 py-1 text-xs font-semibold text-[var(--a-acc)]">
                 <Sparkles size={12} />
                 {t.badge}
               </span>
-            </Reveal>
 
-            <Reveal delay={120}>
               <h1
-                className="mt-5 text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl md:text-6xl"
+                className="mt-5 text-4xl font-medium leading-[1.1] tracking-tight text-[var(--a-head)] sm:text-5xl md:text-6xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                {t.titleA}{" "}
+                <Typer text={t.titleA} />{" "}
                 <span className={"shine-text " + (isRTL ? "" : "italic")}>
-                  {t.titleHighlight}
+                  <Typer
+                    text={t.titleHighlight}
+                    delay={Math.ceil(t.titleA.length / 3) * 12}
+                  />
                 </span>
               </h1>
-            </Reveal>
 
-            <Reveal delay={240}>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-[#B7B2C4]">
-                {t.subtitle}
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--a-text)]">
+                <Typer
+                  text={t.subtitle}
+                  delay={
+                    Math.ceil((t.titleA.length + t.titleHighlight.length) / 3) *
+                    12
+                  }
+                />
               </p>
-            </Reveal>
 
-            <Reveal delay={360}>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/pricing"
-                  className="group inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A227] to-[#A9821E] px-6 py-3 text-sm font-semibold text-[#1D1707] shadow-md shadow-[#C9A227]/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#C9A227]/30"
-                >
+                <Link href="/pricing" className={btnPrimary}>
                   {t.ctaButton}
                   <ArrowIcon
                     size={15}
                     className="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
                   />
                 </Link>
-                <Link
-                  href="/hotel/login"
-                  className="inline-flex items-center rounded-lg border border-[#332C3E] px-6 py-3 text-sm font-semibold text-[#F0EAE2] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A227] hover:text-[#C9A227]"
-                >
+                <Link href="/hotel/login" className={btnGhost}>
                   {t.ctaSecondary}
                 </Link>
               </div>
-            </Reveal>
-          </div>
+            </div>
 
-          <Reveal delay={200}>
             <OrdersMock m={t.mock} locale={numLocale} />
-          </Reveal>
-        </section>
+          </div>
+        </Sec>
 
-        {/* ---------------- Marquee ---------------- */}
-        <Reveal className="mt-24">
+        {/* ---------------- Marquee + stats ---------------- */}
+        <Sec id="strip" focus={focus}>
           <Marquee items={t.chips} />
-        </Reveal>
-
-        {/* ---------------- Stats ---------------- */}
-        <section className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {t.stats.map((label, i) => (
-            <Reveal key={i} delay={i * 100}>
-              <GlowCard className="px-4 py-7 text-center">
+          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {t.stats.map((label, i) => (
+              <GlowCard key={i} className="px-4 py-7 text-center">
                 <div
                   className="shine-text text-3xl font-medium sm:text-4xl"
                   style={{ fontFamily: "var(--font-display)" }}
@@ -1043,176 +905,174 @@ export default function AboutPage() {
                     locale={numLocale}
                   />
                 </div>
-                <div className="mt-1 text-xs text-[#B7B2C4]">{label}</div>
+                <div className="mt-1 text-xs text-[var(--a-text)]">{label}</div>
               </GlowCard>
-            </Reveal>
-          ))}
-        </section>
+            ))}
+          </div>
+        </Sec>
 
-        {/* ---------------- Values ---------------- */}
-        <section className="mt-24">
-          <Reveal>
+        {/* ---------------- What we believe ---------------- */}
+        <div>
+          <Sec id="values" focus={focus} className="pb-8">
             <h2
-              className="text-2xl font-medium sm:text-3xl"
+              className="w-full text-2xl font-medium text-[var(--a-head)] sm:text-3xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              {t.valuesLabel}
+              <Typer text={t.valuesLabel} />
             </h2>
-          </Reveal>
-          <Stepper
-            items={t.values}
-            drawings={valueDrawings}
-            numLocale={numLocale}
-          />
-        </section>
+          </Sec>
+          {t.values.map((it, i) => (
+            <Sec
+              key={i}
+              id={`values-${i}`}
+              focus={focus}
+              className="flex min-h-[24vh] items-center py-3"
+            >
+              <ItemBlock n={i + 1} item={it} numLocale={numLocale} />
+            </Sec>
+          ))}
+        </div>
 
         {/* ---------------- Story ---------------- */}
-        <section className="mt-24">
-          <Reveal>
-            <p className="text-sm font-semibold text-[#C9A227]">
-              {t.storyLabel}
-            </p>
-          </Reveal>
-          <div className="mt-5">
-            <ScrollWords
-              text={t.storyText}
-              className="max-w-2xl text-2xl leading-relaxed text-[#F0EAE2] sm:text-3xl"
-              style={{ fontFamily: "var(--font-display)" }}
+        <Sec id="story" focus={focus}>
+          <p className="text-sm font-semibold text-[var(--a-acc)]">
+            {t.storyLabel}
+          </p>
+          <div className="relative mt-5 ps-6 sm:ps-8">
+            <span
+              aria-hidden="true"
+              className="absolute start-0 top-0 h-full w-0.5 bg-[var(--a-acc)]"
             />
-          </div>
-        </section>
-
-        {/* ---------------- Table flow ---------------- */}
-        <section className="mt-24">
-          <Reveal>
-            <h2
-              className="text-2xl font-medium sm:text-3xl"
+            <p
+              className="max-w-2xl text-2xl leading-relaxed text-[var(--a-head)] sm:text-3xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              {t.flowLabel}
+              <Typer text={t.storyText} />
+            </p>
+          </div>
+        </Sec>
+
+        {/* ---------------- How a table flows ---------------- */}
+        <div>
+          <Sec id="flow" focus={focus} className="pb-8">
+            <h2
+              className="w-full text-2xl font-medium text-[var(--a-head)] sm:text-3xl"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              <Typer text={t.flowLabel} />
             </h2>
-          </Reveal>
-          <Stepper
-            items={t.flow}
-            drawings={stepDrawings}
-            numLocale={numLocale}
-          />
-        </section>
+          </Sec>
+          {t.flow.map((it, i) => (
+            <Sec
+              key={i}
+              id={`flow-${i}`}
+              focus={focus}
+              className="flex min-h-[24vh] items-center py-3"
+            >
+              <ItemBlock n={i + 1} item={it} numLocale={numLocale} />
+            </Sec>
+          ))}
+        </div>
 
         {/* ---------------- Team ---------------- */}
-        <section className="mt-24">
-          <Reveal>
-            <p className="text-sm font-semibold text-[#C9A227]">
-              {t.teamLabel}
-            </p>
-            <h2
-              className="mt-2 max-w-xl text-2xl font-medium sm:text-3xl"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {t.teamTitle}
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#B7B2C4]">
-              {t.teamSub}
-            </p>
-          </Reveal>
+        <Sec id="team" focus={focus}>
+          <p className="text-sm font-semibold text-[var(--a-acc)]">
+            {t.teamLabel}
+          </p>
+          <h2
+            className="mt-2 max-w-xl text-2xl font-medium text-[var(--a-head)] sm:text-3xl"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            <Typer text={t.teamTitle} />
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--a-text)]">
+            <Typer text={t.teamSub} delay={300} />
+          </p>
 
           <div className="mt-10 flex flex-wrap justify-center gap-4 sm:gap-5">
-            {team.map((m, i) => (
-              <Reveal
+            {team.map((m) => (
+              <div
                 key={m.name}
-                delay={i * 80}
                 className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.85rem)] md:w-[calc(20%-1rem)]"
               >
                 <GlowCard className="h-full p-5 text-center transition-transform duration-300 hover:-translate-y-1.5">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#E0B93A] to-[#A9821E] text-lg font-semibold text-[#1D1707] ring-4 ring-[#C9A227]/10 transition-transform duration-300 group-hover:scale-110">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[var(--a-btn1)] to-[var(--a-btn2)] text-lg font-semibold text-[#1D1707] ring-4 ring-[var(--a-accsoft)] transition-transform duration-300 group-hover:scale-110">
                     {initials(m.name)}
                   </div>
                   <h3
-                    className="mt-4 text-sm font-medium sm:text-base"
+                    className="mt-4 text-sm font-medium text-[var(--a-head)] sm:text-base"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
-                    {m.name}
+                    <Typer text={m.name} />
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B7B2C4]">
-                    {t.roles[m.role]}
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--a-text)]">
+                    <Typer text={t.roles[m.role]} delay={200} />
                   </p>
                 </GlowCard>
-              </Reveal>
+              </div>
             ))}
           </div>
-        </section>
+        </Sec>
 
         {/* ---------------- Rahbarsoft ---------------- */}
-        <Reveal className="mt-24">
-          <section className="flex flex-col items-center gap-4 rounded-2xl border border-[#C9A227]/30 bg-gradient-to-br from-[#C9A227]/10 to-transparent p-8 text-center sm:flex-row sm:text-start">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#E0B93A] to-[#A9821E] text-[#1D1707]">
+        <Sec id="powered" focus={focus}>
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-[var(--a-accline)] bg-[var(--a-accsoft)] p-8 text-center sm:flex-row sm:text-start">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--a-btn1)] to-[var(--a-btn2)] text-[#1D1707]">
               <Code2 size={26} />
             </div>
             <div>
-              <p className="text-sm text-[#C9A227]">{t.poweredLabel}</p>
+              <p className="text-sm text-[var(--a-acc)]">{t.poweredLabel}</p>
               <p
-                className="text-xl font-medium"
+                className="text-xl font-medium text-[var(--a-head)]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 Rahbarsoft
               </p>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#B7B2C4]">
-                {t.poweredText}
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--a-text)]">
+                <Typer text={t.poweredText} />
               </p>
             </div>
-          </section>
-        </Reveal>
+          </div>
+        </Sec>
 
         {/* ---------------- CTA ---------------- */}
-        <section className="mt-24">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-3xl p-px">
+        <Sec id="cta" focus={focus}>
+          <div className="relative overflow-hidden rounded-3xl p-px">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center"
+            >
               <div
-                aria-hidden="true"
-                className="absolute inset-0 flex items-center justify-center"
+                className="spin-border h-[250%] w-[250%] shrink-0"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, transparent 0 55%, #C9A227 78%, #7C4DDB 90%, transparent 100%)",
+                  animation: "spin-border 6s linear infinite",
+                }}
+              />
+            </div>
+            <div className="relative overflow-hidden rounded-[calc(1.5rem-1px)] bg-[var(--a-card2)] px-6 py-14 text-center sm:px-12">
+              <h2
+                className="relative text-2xl font-medium text-[var(--a-head)] sm:text-4xl"
+                style={{ fontFamily: "var(--font-display)" }}
               >
-                <div
-                  className="spin-border h-[250%] w-[250%] shrink-0"
-                  style={{
-                    background:
-                      "conic-gradient(from 0deg, transparent 0 55%, #C9A227 78%, #7C4DDB 90%, transparent 100%)",
-                    animation: "spin-border 6s linear infinite",
-                  }}
-                />
-              </div>
-              <div className="relative overflow-hidden rounded-[calc(1.5rem-1px)] bg-[#17141F] px-6 py-14 text-center sm:px-12">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-2/3 rounded-full bg-[#C9A227]/15 blur-3xl"
-                />
-                <h2
-                  className="relative text-2xl font-medium sm:text-4xl"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {t.ctaTitle}
-                </h2>
-                <div className="relative mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <Link
-                    href="/pricing"
-                    className="group inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#C9A227] to-[#A9821E] px-6 py-3 text-sm font-semibold text-[#1D1707] shadow-md shadow-[#C9A227]/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#C9A227]/30"
-                  >
-                    {t.ctaButton}
-                    <ArrowIcon
-                      size={15}
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-                    />
-                  </Link>
-                  <Link
-                    href="/hotel/login"
-                    className="inline-flex items-center rounded-lg border border-[#332C3E] px-6 py-3 text-sm font-semibold text-[#F0EAE2] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9A227] hover:text-[#C9A227]"
-                  >
-                    {t.ctaSecondary}
-                  </Link>
-                </div>
+                <Typer text={t.ctaTitle} />
+              </h2>
+              <div className="relative mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link href="/pricing" className={btnPrimary}>
+                  {t.ctaButton}
+                  <ArrowIcon
+                    size={15}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                  />
+                </Link>
+                <Link href="/hotel/login" className={btnGhost}>
+                  {t.ctaSecondary}
+                </Link>
               </div>
             </div>
-          </Reveal>
-        </section>
+          </div>
+        </Sec>
       </div>
     </div>
   );

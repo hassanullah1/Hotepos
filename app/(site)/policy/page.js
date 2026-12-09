@@ -1,31 +1,22 @@
 // app/policy/page.js
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Fragment, useEffect, useState } from "react";
+import { ShieldCheck, Check } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import LoadingScreen from "@/components/LoadingScreen";
 import { fraunces as displayFont } from "@/app/fonts/fraunces";
-import { ShieldCheck } from "lucide-react";
 
-/* ------------------------------------------------------------------ */
-/* Config (TODO: replace with real values, and have a lawyer review)   */
-/* ------------------------------------------------------------------ */
-const CONTACT_EMAIL = "support@example.com";
-// One week before today (2026-11-30) → 2026-11-23
+/* TODO: replace with real values, and have a lawyer review */
+const CONTACT_EMAIL = "info@melmah.app";
 const UPDATED = { y: 2026, m: 11, d: 23 };
 
-/* ------------------------------------------------------------------ */
-/* Copy                                                                */
-/* Each section: { id, title, body: [paragraphs], list?: [bullets] }   */
-/* ------------------------------------------------------------------ */
 const policyText = {
   en: {
     loading: "Loading…",
-    badge: "Privacy & data policy",
-    title: "How Melmah handles your data",
+    title: "Privacy & data policy",
     subtitle:
-      "Plain answers about what we collect, why we collect it, and what you can do about it.",
+      "Plain answers about what Melmah collects, why we collect it, and what you can do about it.",
     updatedLabel: "Last updated",
     summaryTitle: "In short",
     summary: [
@@ -34,6 +25,7 @@ const policyText = {
       "You can ask us to delete your data whenever you want.",
     ],
     tocLabel: "On this page",
+    contactLabel: "Questions? Contact us at",
     sections: [
       {
         id: "who",
@@ -114,12 +106,10 @@ const policyText = {
         ],
       },
     ],
-    hint: "Scroll down to turn the page",
   },
   ps: {
     loading: "بارول…",
-    badge: "د محرمیت او معلوماتو پالیسي",
-    title: "میلمه ستاسو معلومات څنګه سمبالوي",
+    title: "د محرمیت او معلوماتو پالیسي",
     subtitle:
       "ساده ځوابونه چې موږ څه راټولوو، ولې یې راټولوو، او تاسو څه کولی شئ.",
     updatedLabel: "وروستی تازه کول",
@@ -130,6 +120,7 @@ const policyText = {
       "تاسو کولی شئ هر وخت خپل معلومات ړنګ کړئ.",
     ],
     tocLabel: "پدې پاڼه کې",
+    contactLabel: "پوښتنې لرئ؟ موږ سره اړیکه ونیسئ:",
     sections: [
       {
         id: "who",
@@ -212,12 +203,10 @@ const policyText = {
         ],
       },
     ],
-    hint: "د پاڼې بدلولو لپاره ښکته سکرول کړئ",
   },
   prs: {
     loading: "در حال بارگذاری…",
-    badge: "پالیسی حریم خصوصی و داده‌ها",
-    title: "میلمه با داده‌های شما چگونه برخورد می‌کند",
+    title: "پالیسی حریم خصوصی و داده‌ها",
     subtitle:
       "پاسخ‌های ساده درباره اینکه چه چیزی جمع می‌کنیم، چرا جمع می‌کنیم و شما چه کاری می‌توانید بکنید.",
     updatedLabel: "آخرین به‌روزرسانی",
@@ -228,6 +217,7 @@ const policyText = {
       "هر زمان بخواهید می‌توانید داده‌های خود را حذف کنید.",
     ],
     tocLabel: "در این صفحه",
+    contactLabel: "سوالی دارید؟ با ما تماس بگیرید:",
     sections: [
       {
         id: "who",
@@ -300,54 +290,152 @@ const policyText = {
           "حساب شما و داده‌های رستورانت را حذف کنیم.",
         ],
       },
+      {
+        id: "changes",
+        title: "تغییرات این پالیسی",
+        body: [
+          "اگر این پالیسی را به شکل مهمی تغییر دهیم، پیش از آغاز تغییر در میلمه یا از طریق پیام به شما اطلاع می‌دهیم. تاریخ بالای صفحه همیشه آخرین نسخه را نشان می‌دهد.",
+        ],
+      },
     ],
-    hint: "برای ورق زدن، صفحه را پایین بکشید",
   },
 };
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-const STICKY_TOP = 32; // px kept above the pinned notebook
-const STEP_VH = 0.5; // scroll distance per page, in viewport heights
+// Writes text on screen one word at a time.
+function Typed({ text, delay = 0, step = 60, hold = false }) {
+  return text.split(" ").map((w, i) => (
+    <Fragment key={i}>
+      <span
+        className={hold ? "tw-hold" : "tw"}
+        style={
+          hold ? { opacity: 0 } : { animationDelay: `${delay + i * step}ms` }
+        }
+      >
+        {w}
+      </span>{" "}
+    </Fragment>
+  ));
+}
 
-const prefersReducedMotion = () =>
+const REDUCED = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const RULED =
-  "repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgba(201,162,39,.12) calc(2rem - 1px), rgba(201,162,39,.12) 2rem)";
+// Types a section's text letter by letter, like a person writing:
+// uneven speed, longer pauses at punctuation and between paragraphs,
+// and a blinking cursor. The full text is always laid out (just hidden),
+// so nothing jumps while it is being written.
+function SectionText({ body, list, play }) {
+  const items = [
+    ...body.map((text) => ({ text, kind: "p" })),
+    ...(list || []).map((text) => ({ text, kind: "li" })),
+  ];
+  const chars = items.map((it) => Array.from(it.text));
+  const ends = [];
+  chars.reduce((sum, c) => {
+    ends.push(sum + c.length);
+    return sum + c.length;
+  }, 0);
+  const total = ends[ends.length - 1] || 0;
 
-// Binding holes down the start edge of the notebook.
-function Holes() {
+  const [pos, setPos] = useState(0);
+  const [caret, setCaret] = useState(false);
+
+  useEffect(() => {
+    if (REDUCED()) {
+      setPos(total);
+      return;
+    }
+    let timer;
+    if (!play) {
+      // Let the section fade out first, then clear it so it can be written again.
+      timer = setTimeout(() => {
+        setPos(0);
+        setCaret(false);
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+    const flat = chars.flat();
+    let k = 0;
+    setPos(0);
+    setCaret(true);
+    const tick = () => {
+      if (k >= total) {
+        timer = setTimeout(() => setCaret(false), 1200);
+        return;
+      }
+      // Write a few letters at a time; stop exactly at the end of a paragraph.
+      let next = Math.min(total, k + 2 + Math.floor(Math.random() * 3));
+      const stop = ends.find((e) => e > k && e < next);
+      if (stop) next = stop;
+      const chunk = flat.slice(k, next);
+      k = next;
+      setPos(k);
+      let d = 8 + Math.random() * 8;
+      if (chunk.some((c) => ".!?:؟۔".includes(c))) d += 45;
+      else if (chunk.some((c) => ",;،؛".includes(c))) d += 22;
+      if (ends.includes(k)) d += 90;
+      timer = setTimeout(tick, d);
+    };
+    timer = setTimeout(tick, 200);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [play, total]);
+
+  const current = Math.max(
+    0,
+    ends.findIndex((e) => pos < e),
+  );
+  const lastIdx = pos >= total ? items.length - 1 : current;
+
+  const renderItem = (it, idx) => {
+    const start = idx === 0 ? 0 : ends[idx - 1];
+    const vc = Math.min(chars[idx].length, Math.max(0, pos - start));
+    const showCaret = caret && pos > 0 && idx === lastIdx;
+    return (
+      <>
+        <span className="sr-only">{it.text}</span>
+        <span aria-hidden="true">{chars[idx].slice(0, vc).join("")}</span>
+        {showCaret && <span className="caret" aria-hidden="true" />}
+        <span aria-hidden="true" style={{ opacity: 0 }}>
+          {chars[idx].slice(vc).join("")}
+        </span>
+      </>
+    );
+  };
+
+  const bodyCount = body.length;
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-8 start-3 flex flex-col justify-between sm:start-6"
-    >
-      {Array.from({ length: 9 }).map((_, i) => (
-        <span
-          key={i}
-          className="h-3 w-3 rounded-full border border-[#3A3347] bg-[#15121C] shadow-inner"
-        />
+    <div className="mt-5 space-y-5 text-lg leading-9">
+      {items.slice(0, bodyCount).map((it, idx) => (
+        <p key={idx}>{renderItem(it, idx)}</p>
       ))}
+      {list && (
+        <ul className="space-y-3">
+          {items.slice(bodyCount).map((it, k) => {
+            const idx = bodyCount + k;
+            const started = pos > (idx === 0 ? 0 : ends[idx - 1]);
+            return (
+              <li key={idx} className="flex items-start gap-3">
+                <span
+                  className="mt-3.5 h-2 w-2 shrink-0 rounded-full bg-[var(--p-acc)] transition-opacity duration-300"
+                  style={{ opacity: started || REDUCED() ? 1 : 0 }}
+                />
+                <span>{renderItem(it, idx)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
 export default function PolicyPage() {
   const { language } = useLanguage();
   const [mounted, setMounted] = useState(false);
-  const [page, setPage] = useState(0);
-  const [dir, setDir] = useState(1); // 1 = forward, -1 = back
-  const [stickyH, setStickyH] = useState(0);
-  const wrapRef = useRef(null);
-  const stickyRef = useRef(null);
-  const pageRef = useRef(0);
-  const hashDone = useRef(false);
+  const [active, setActive] = useState("");
+  const [focus, setFocus] = useState("");
 
   useEffect(() => setMounted(true), []);
 
@@ -357,49 +445,35 @@ export default function PolicyPage() {
   const numLocale = lang === "en" ? "en-US" : "fa-AF";
   const fmt = (n) => n.toLocaleString(numLocale);
 
-  // Every section is one page of the notebook.
-  const pages = t.sections.map((s) => ({ ...s, tab: s.title }));
-  const total = pages.length;
-  const current = pages[page];
-
   useEffect(() => {
     if (!mounted) return;
     document.documentElement.setAttribute("lang", lang);
     document.documentElement.setAttribute("dir", isRTL ? "rtl" : "ltr");
   }, [lang, mounted, isRTL]);
 
-  // Measure the pinned notebook so the scroll track fits it exactly.
-  useEffect(() => {
-    if (!mounted || !stickyRef.current) return;
-    const el = stickyRef.current;
-    const measure = () => setStickyH(el.offsetHeight);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [mounted]);
-
-  // Scrolling decides which page is showing.
+  // The section nearest the middle of the screen is the one being read.
   useEffect(() => {
     if (!mounted) return;
+    const els = t.sections
+      .map((x) => document.getElementById(x.id))
+      .filter(Boolean);
     const onScroll = () => {
-      const el = wrapRef.current;
-      if (!el) return;
-      const passed = STICKY_TOP - el.getBoundingClientRect().top;
-      const i = Math.max(
-        0,
-        Math.min(
-          total - 1,
-          Math.floor(passed / (window.innerHeight * STEP_VH)),
-        ),
-      );
-      if (i !== pageRef.current) {
-        setDir(i > pageRef.current ? 1 : -1);
-        pageRef.current = i;
-        setPage(i);
-        history.replaceState(null, "", `#${pages[i].id}`);
-      }
+      const mid = window.innerHeight / 2;
+      let best = "";
+      let bestDist = Infinity;
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dist =
+          r.top <= mid && r.bottom >= mid
+            ? 0
+            : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = el.id;
+        }
+      });
+      setActive(best);
+      setFocus(best && bestDist < window.innerHeight * 0.4 ? best : "");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -408,33 +482,26 @@ export default function PolicyPage() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, total, lang]);
+  }, [mounted, t]);
 
-  const scrollToPage = (i, smooth = true) => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const top =
-      window.scrollY +
-      el.getBoundingClientRect().top -
-      STICKY_TOP +
-      i * window.innerHeight * STEP_VH +
-      2;
-    window.scrollTo({
-      top,
-      behavior: smooth && !prefersReducedMotion() ? "smooth" : "auto",
-    });
-  };
-
-  // Open straight to a page when the URL has a #hash.
+  // Fade sections in the first time they scroll into view.
   useEffect(() => {
-    if (!mounted || !stickyH || hashDone.current) return;
-    hashDone.current = true;
-    const id = window.location.hash.slice(1);
-    const i = pages.findIndex((p) => p.id === id);
-    if (i > 0) requestAnimationFrame(() => scrollToPage(i, false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, stickyH]);
+    if (!mounted) return;
+    const els = document.querySelectorAll(".policy-root .reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [mounted]);
 
   if (!mounted) {
     return <LoadingScreen text={policyText.en.loading} fullScreen />;
@@ -445,213 +512,176 @@ export default function PolicyPage() {
     { year: "numeric", month: "long", day: "numeric" },
   );
 
-  // s flips with reading direction so pages always turn from the binding side.
-  const s = dir * (isRTL ? -1 : 1);
+  // Timeline for the "writing" animation on load (milliseconds).
+  const wc = (x) => x.split(" ").length;
+  const T_STEP = 110;
+  const S_STEP = 45;
+  const titleAt = 250;
+  const subAt = titleAt + wc(t.title) * T_STEP + 150;
+  const dateAt = subAt + wc(t.subtitle) * S_STEP + 100;
+  const sumAt = dateAt + 250;
+  const itemAt = (i) =>
+    sumAt + t.summary.slice(0, i).reduce((n, x) => n + wc(x) * S_STEP + 200, 0);
 
   return (
     <div
-      className={`${displayFont.variable} relative min-h-screen overflow-x-clip bg-[#15121C] text-[#F0EAE2]`}
+      className={`${displayFont.variable} min-h-screen policy-root bg-[var(--p-bg)] text-[var(--p-text)]`}
     >
       <style>{`
-        @keyframes page-in{
-          from{opacity:0;transform:perspective(1400px) rotateY(calc(var(--s) * 12deg)) translateX(calc(var(--s) * 32px))}
-          to{opacity:1;transform:none}
+        .policy-root{
+          --p-bg:#ffffff; --p-text:#334155; --p-head:#0f172a; --p-faint:#64748b;
+          --p-line:#e2e8f0; --p-acc:#d97706; --p-link:#b45309;
+          --p-box:#fffbeb; --p-box-line:#fde68a;
+          --p-card:#ffffff; --p-shadow:rgba(15,23,42,.18);
         }
-        .page-turn{animation:page-in 520ms cubic-bezier(.22,1,.36,1) both}
-        @media (prefers-reduced-motion: reduce){.page-turn{animation:none!important}}
+        .dark .policy-root{
+          --p-bg:#15121C; --p-text:#B7B2C4; --p-head:#F0EAE2; --p-faint:#9691A6;
+          --p-line:#2E2938; --p-acc:#C9A227; --p-link:#E0B93A;
+          --p-box:rgba(201,162,39,.10); --p-box-line:rgba(201,162,39,.30);
+          --p-card:#1E1B26; --p-shadow:rgba(0,0,0,.6);
+        }
+        .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+        .reveal.in{opacity:1;transform:none}
+        .reveal .line{opacity:0;transform:translateY(12px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--d,0) * 90ms + 150ms)}
+        .reveal.in .line{opacity:1;transform:none}
+        @keyframes p-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+        @keyframes p-pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+        @keyframes p-word{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        @keyframes p-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+        .caret{position:relative;display:inline-block;width:0;height:1em}
+        .caret::after{content:"";position:absolute;inset-inline-start:1px;top:-.1em;width:2px;height:1.2em;border-radius:1px;background:var(--p-acc);animation:p-blink 1s steps(1) infinite}
+        .tw{display:inline-block;animation:p-word .45s cubic-bezier(.22,1,.36,1) both}
+        .rise{animation:p-rise .7s cubic-bezier(.22,1,.36,1) both}
+        .pop{animation:p-pop .5s cubic-bezier(.22,1,.36,1) both}
+        @media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+        @media (prefers-reduced-motion: reduce){
+          .caret::after{animation:none}
+          .reveal{opacity:1;transform:none;transition:none}
+          .reveal .line{opacity:1;transform:none;transition:none}
+          .rise,.pop,.tw{animation:none}
+        }
       `}</style>
-
-      {/* Soft gold glow behind the heading (static) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] overflow-hidden"
-      >
-        <div className="absolute -top-32 start-1/4 h-80 w-80 rounded-full bg-[#C9A227]/15 blur-3xl" />
-        <div className="absolute -top-24 end-0 h-72 w-72 rounded-full bg-[#7C4DDB]/15 blur-3xl" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#15121C]" />
-      </div>
-
-      <div className="relative mx-auto max-w-5xl px-6 py-16 sm:py-24">
-        {/* ---------------- Header ---------------- */}
+      <div className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
+        {/* Header */}
         <header className="max-w-2xl">
-          <span className="mt-8 inline-flex items-center gap-1.5 rounded-full border border-[#C9A227]/40 bg-[#C9A227]/10 px-3 py-1 text-xs font-semibold text-[#C9A227]">
-            <ShieldCheck size={12} />
-            {t.badge}
+          <span
+            className="pop mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--p-box-line)] bg-[var(--p-box)] text-[var(--p-acc)]"
+            aria-hidden="true"
+          >
+            <ShieldCheck size={24} />
           </span>
-
           <h1
-            className="mt-5 text-4xl font-medium leading-[1.12] tracking-tight sm:text-5xl"
+            className="text-4xl font-medium tracking-tight text-[var(--p-head)] sm:text-5xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {t.title}
+            <Typed text={t.title} delay={titleAt} step={T_STEP} />
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#B7B2C4]">
-            {t.subtitle}
+          <p className="mt-4 text-lg leading-relaxed text-[var(--p-text)]">
+            <Typed text={t.subtitle} delay={subAt} step={S_STEP} />
           </p>
-          <p className="mt-4 text-sm text-[#9691A6]">
+          <p
+            className="rise mt-4 text-sm text-[var(--p-faint)]"
+            style={{ animationDelay: `${dateAt}ms` }}
+          >
             {t.updatedLabel}: <time>{date}</time>
           </p>
         </header>
 
-        {/* ---------------- In short ---------------- */}
-        <aside className="mt-10 rounded-2xl border border-[#C9A227]/30 bg-gradient-to-br from-[#C9A227]/10 to-transparent p-6 sm:p-7">
-          <h2
-            className="text-lg font-medium"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
+        {/* Summary */}
+        <aside
+          className="rise mt-10 rounded-2xl border border-[var(--p-box-line)] bg-[var(--p-box)] p-6"
+          style={{ animationDelay: `${sumAt}ms` }}
+        >
+          <h2 className="text-base font-semibold text-[var(--p-head)]">
             {t.summaryTitle}
           </h2>
-          <ul className="mt-3 space-y-2.5">
+          <ul className="mt-3 space-y-2">
             {t.summary.map((item, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-3 text-sm leading-relaxed text-[#F0EAE2] sm:text-base"
-              >
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" />
-                {item}
+              <li key={i} className="flex items-start gap-3 leading-relaxed">
+                <span
+                  className="pop mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--p-acc)] text-white"
+                  style={{ animationDelay: `${itemAt(i)}ms` }}
+                >
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                <span>
+                  <Typed text={item} delay={itemAt(i)} step={S_STEP} />
+                </span>
               </li>
             ))}
           </ul>
         </aside>
 
-        {/* ---------------- Notebook: pinned while you scroll ---------------- */}
-        <div
-          ref={wrapRef}
-          className="mt-14"
-          style={{
-            height: `calc(${total * STEP_VH * 100}vh + ${stickyH}px)`,
-          }}
-        >
-          <div
-            ref={stickyRef}
-            className="sticky grid gap-6 lg:grid-cols-[14rem_1fr] lg:gap-10"
-            style={{ top: STICKY_TOP }}
-          >
-            {/* Index: click to scroll to a page */}
-            <nav aria-label={t.tocLabel} className="hidden lg:block">
-              <p className="mb-3 text-sm font-semibold text-[#C9A227]">
+        {/* Content */}
+        <div className="mt-14 grid gap-10 lg:grid-cols-[14rem_1fr] lg:gap-16">
+          <nav aria-label={t.tocLabel} className="hidden lg:block">
+            <div className="sticky top-8">
+              <p className="mb-3 text-sm font-semibold text-[var(--p-head)]">
                 {t.tocLabel}
               </p>
-              <ol className="flex flex-col gap-1">
-                {pages.map((p, i) => {
-                  const on = i === page;
+              <ol className="space-y-1 border-s border-[var(--p-line)]">
+                {t.sections.map((s, i) => {
+                  const on = active === s.id;
                   return (
-                    <li key={p.id} className="shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => scrollToPage(i)}
-                        aria-current={on ? "page" : undefined}
-                        className={`flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg border px-3 py-2 text-start text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A227] lg:whitespace-normal ${
+                    <li key={s.id}>
+                      <a
+                        href={`#${s.id}`}
+                        aria-current={on ? "true" : undefined}
+                        className={`-ms-px block border-s-2 py-1.5 text-sm transition-all duration-200 ${on ? "ps-5" : "ps-4"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--p-acc)] ${
                           on
-                            ? "border-[#C9A227]/60 bg-[#C9A227]/15 font-medium text-[#F0EAE2]"
-                            : "border-[#2E2938] text-[#B7B2C4] hover:border-[#C9A227]/30 hover:text-[#F0EAE2]"
+                            ? "border-[var(--p-acc)] font-medium text-[var(--p-head)]"
+                            : "border-transparent text-[var(--p-faint)] hover:text-[var(--p-head)]"
                         }`}
                       >
-                        <span className="w-4 shrink-0 text-xs tabular-nums text-[#9691A6]">
-                          {fmt(i + 1)}
-                        </span>
-                        {p.tab}
-                      </button>
+                        {fmt(i + 1)}. {s.title}
+                      </a>
                     </li>
                   );
                 })}
               </ol>
-            </nav>
-
-            {/* The notebook */}
-            <div className="relative isolate min-w-0">
-              {/* Pages stacked underneath */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-4 -bottom-2 -z-10 h-6 rounded-b-2xl border border-[#2E2938] bg-[#1A1722]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-8 -bottom-4 -z-20 h-6 rounded-b-2xl border border-[#2E2938] bg-[#17141F]"
-              />
-
-              <div className="relative overflow-hidden rounded-2xl border border-[#2E2938] bg-[#1E1B26] shadow-xl shadow-black/30">
-                <Holes />
-                {/* Margin line, like a school notebook */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 start-9 w-px bg-[#C9A227]/25 sm:start-16"
-                />
-
-                {/* The page that turns */}
-                <div style={{ perspective: "1400px" }}>
-                  <article
-                    key={page}
-                    aria-live="polite"
-                    className="page-turn max-h-[calc(100svh-10rem)] min-h-[14rem] overflow-y-auto py-6 ps-12 pe-4 sm:py-8 sm:ps-24 sm:pe-10 lg:max-h-[calc(100svh-13rem)]"
-                    style={{
-                      "--s": s,
-                      transformOrigin: isRTL ? "right center" : "left center",
-                    }}
-                  >
-                    <h2
-                      className="text-2xl font-medium sm:text-3xl"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      <span className="me-3 text-[#C9A227]">
-                        {fmt(page + 1)}.
-                      </span>
-                      {current.title}
-                    </h2>
-
-                    <div
-                      className="mt-6 max-w-prose space-y-8 text-base leading-8 text-[#B7B2C4]"
-                      style={{ backgroundImage: RULED }}
-                    >
-                      {current.body.map((p, j) => (
-                        <p key={j}>{p}</p>
-                      ))}
-                      {current.list && (
-                        <ul>
-                          {current.list.map((li, j) => (
-                            <li key={j} className="flex items-start gap-3">
-                              <span className="mt-[0.8rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]/70" />
-                              <span>{li}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </article>
-                </div>
-
-                {/* Progress through the notebook */}
-                <div className="flex items-center gap-4 border-t border-[#2E2938] px-5 py-3 sm:px-8">
-                  <div
-                    className="h-1 flex-1 overflow-hidden rounded-full bg-[#2E2938]"
-                    aria-hidden="true"
-                  >
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#E0B93A] to-[#A9821E]"
-                      style={{
-                        width: `${((page + 1) / total) * 100}%`,
-                        transition: "width 500ms cubic-bezier(.22,1,.36,1)",
-                      }}
-                    />
-                  </div>
-                  <span
-                    className="text-sm tabular-nums text-[#9691A6]"
-                    dir="ltr"
-                  >
-                    {fmt(page + 1)} / {fmt(total)}
-                  </span>
-                </div>
-              </div>
-
-              <p
-                className="mt-6 text-center text-xs text-[#9691A6] transition-opacity duration-500"
-                style={{ opacity: page === 0 ? 1 : 0 }}
-                aria-hidden={page !== 0}
-              >
-                {t.hint}
-              </p>
             </div>
-          </div>
+          </nav>
+
+          <article className="min-w-0 max-w-3xl space-y-20">
+            {t.sections.map((s, i) => {
+              const isOn = active ? active === s.id : i === 0;
+              const on = focus === s.id;
+              return (
+                <section
+                  key={s.id}
+                  id={s.id}
+                  className={`scroll-mt-8 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                    isOn ? "scale-[1.1] opacity-100" : "scale-95 opacity-10"
+                  }`}
+                  style={{
+                    transformOrigin: isRTL ? "right center" : "left center",
+                  }}
+                >
+                  <h2
+                    className="flex items-center gap-4 text-3xl font-medium leading-tight text-[var(--p-head)]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--p-box-line)] bg-[var(--p-box)] text-base font-semibold text-[var(--p-link)]">
+                      {fmt(i + 1)}
+                    </span>
+                    <span>{s.title}</span>
+                  </h2>
+                  <SectionText body={s.body} list={s.list} play={on} />
+                </section>
+              );
+            })}
+
+            <p className="border-t border-[var(--p-line)] pt-8 text-sm text-[var(--p-faint)]">
+              {t.contactLabel}{" "}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="font-medium text-[var(--p-link)] underline underline-offset-2"
+                dir="ltr"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </p>
+          </article>
         </div>
       </div>
     </div>

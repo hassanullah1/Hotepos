@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Check,
   Building2,
   MonitorSmartphone,
   Sparkles,
@@ -12,7 +11,6 @@ import {
   Store,
   Rocket,
   Gem,
-  ChevronDown,
   Infinity as InfinityIcon,
   ShoppingBag,
   BedDouble,
@@ -31,7 +29,6 @@ import { fraunces as displayFont } from "@/app/fonts/fraunces";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const PLANS_ENDPOINT = "/api/public/subscription-plans";
-const VISIBLE_SECTIONS = 5;
 
 const TIER_ICONS = [Store, Building2, Zap, Rocket, Crown, Gem];
 
@@ -127,18 +124,20 @@ function Meter({
     : Math.max(8, Math.round(((value as number) / max) * 100));
   return (
     <div>
-      <div className="flex items-center gap-2 text-sm text-[#CFCADB]">
-        <Icon size={14} className="shrink-0 text-[#C9A227]" />
+      <div className="flex items-center gap-2 text-sm text-[var(--p-text)]">
+        <Icon size={14} className="shrink-0 text-[var(--p-acc)]" />
         <span className="flex-1">{label}</span>
-        {unlimited && <InfinityIcon size={15} className="text-[#E0B93A]" />}
+        {unlimited && (
+          <InfinityIcon size={15} className="text-[var(--p-acc2)]" />
+        )}
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2A2534]">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--p-chip)]">
         <div
           className={
             "h-full rounded-full transition-[width] duration-1000 ease-out " +
             (unlimited
               ? "meter-unlimited"
-              : "bg-gradient-to-r from-[#A9821E] to-[#E0B93A]")
+              : "bg-gradient-to-r from-[var(--p-acc3)] to-[var(--p-acc2)]")
           }
           style={{
             width: visible ? `${pct}%` : "0%",
@@ -167,10 +166,10 @@ function PlanCTA({
     <Link
       href={href}
       className={
-        "inline-flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0B93A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1B26] " +
+        "inline-flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--p-acc2)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--p-card)] " +
         (featured
-          ? "bg-gradient-to-r from-[#E0B93A] to-[#C9A227] text-[#1D1707] shadow-lg shadow-[#C9A227]/25 hover:shadow-[#C9A227]/40"
-          : "border border-[#3A3347] text-[#F0EAE2] hover:border-[#C9A227] hover:bg-[#C9A227]/10 hover:text-[#E0B93A]")
+          ? "bg-gradient-to-r from-[var(--p-btn1)] to-[var(--p-btn2)] text-[#1D1707] shadow-lg hover:shadow-xl"
+          : "border border-[var(--p-line2)] text-[var(--p-head)] hover:border-[var(--p-acc)] hover:bg-[var(--p-accsoft)] hover:text-[var(--p-acc)]")
       }
     >
       {isCustom ? t.pricingTalkToSales : t.pricingGetStarted}
@@ -199,14 +198,11 @@ function PlanCard({
   isRTL: boolean;
   widthClass: string;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const Icon = TIER_ICONS[index % TIER_ICONS.length];
   const hasPrice = !isNil(plan.price_monthly);
 
   const sections: any[] = Array.isArray(plan.sections) ? plan.sections : [];
-  const shown = expanded ? sections : sections.slice(0, VISIBLE_SECTIONS);
-  const hidden = sections.length - VISIBLE_SECTIONS;
   const delay = Math.min(index, 8) * 90;
 
   const branchLabel = isNil(plan.max_branches)
@@ -229,6 +225,18 @@ function PlanCard({
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
   }
 
+  const featureRow = (key: string, Ico: any, label: string) => (
+    <li
+      key={key}
+      className="flex items-center gap-2.5 text-sm text-[var(--p-text)]"
+    >
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[var(--p-accsoft)] text-[var(--p-acc)]">
+        <Ico size={12} />
+      </span>
+      <span className="truncate">{label}</span>
+    </li>
+  );
+
   return (
     <div
       className={`${widthClass} transition-all duration-700 ease-out ${
@@ -241,20 +249,20 @@ function PlanCard({
         onMouseMove={onMove}
         className={
           "plan-card group relative h-full overflow-hidden rounded-[22px] p-px " +
-          (featured ? "shadow-2xl shadow-[#C9A227]/20" : "")
+          (featured ? "featured-shadow" : "")
         }
       >
         {featured ? (
           <div className="spin-border pointer-events-none absolute inset-0" />
         ) : (
-          <div className="pointer-events-none absolute inset-0 bg-[#2E2938] transition-colors duration-300 group-hover:bg-[#C9A227]/50" />
+          <div className="pointer-events-none absolute inset-0 bg-[var(--p-line)] transition-colors duration-300 group-hover:bg-[var(--p-accline)]" />
         )}
 
-        <div className="relative flex h-full flex-col rounded-[21px] bg-[#1B1823] p-6">
+        <div className="relative flex h-full flex-col rounded-[21px] bg-[var(--p-card)] p-6">
           <div className="spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
           {featured && (
-            <span className="absolute top-4 end-4 inline-flex items-center gap-1 rounded-full bg-[#C9A227]/15 px-2.5 py-1 text-[11px] font-semibold text-[#E0B93A]">
+            <span className="absolute top-4 end-4 inline-flex items-center gap-1 rounded-full bg-[var(--p-accsoft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--p-acc)]">
               <Sparkles size={11} className="sparkle-spin" />
               {t.pricingMostPopular}
             </span>
@@ -265,14 +273,14 @@ function PlanCard({
               className={
                 "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl " +
                 (featured
-                  ? "bg-gradient-to-br from-[#E0B93A] to-[#A9821E] text-[#1D1707]"
-                  : "bg-[#2A2534] text-[#C9A227]")
+                  ? "bg-gradient-to-br from-[var(--p-btn1)] to-[var(--p-btn2)] text-[#1D1707]"
+                  : "bg-[var(--p-chip)] text-[var(--p-acc)]")
               }
             >
               <Icon size={19} />
             </div>
             <h3
-              className="text-xl font-semibold text-[#F0EAE2]"
+              className="text-xl font-semibold text-[var(--p-head)]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {plan.name}
@@ -280,7 +288,7 @@ function PlanCard({
           </div>
 
           {plan.description && (
-            <p className="relative mt-3 min-h-[2.75rem] text-sm leading-relaxed text-[#9691A6]">
+            <p className="relative mt-3 min-h-[2.75rem] text-sm leading-relaxed text-[var(--p-faint)]">
               {plan.description}
             </p>
           )}
@@ -288,9 +296,11 @@ function PlanCard({
           <div className="relative mt-5 flex items-baseline gap-1">
             {hasPrice ? (
               <>
-                <span className="text-2xl font-semibold text-[#C9A227]">؋</span>
+                <span className="text-2xl font-semibold text-[var(--p-acc)]">
+                  ؋
+                </span>
                 <span
-                  className="text-5xl font-bold tabular-nums tracking-tight text-[#F0EAE2]"
+                  className="text-5xl font-bold tabular-nums tracking-tight text-[var(--p-head)]"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   {mounted ? (
@@ -299,12 +309,14 @@ function PlanCard({
                     0
                   )}
                 </span>
-                <span className="text-sm font-medium text-[#6E687A]">/mo</span>
+                <span className="text-sm font-medium text-[var(--p-mute)]">
+                  /mo
+                </span>
               </>
             ) : (
               <span
                 className={
-                  "text-4xl font-semibold text-[#F0EAE2] " +
+                  "text-4xl font-semibold text-[var(--p-head)] " +
                   (isRTL ? "not-italic" : "italic")
                 }
                 style={{ fontFamily: "var(--font-display)" }}
@@ -318,7 +330,7 @@ function PlanCard({
             <PlanCTA plan={plan} featured={featured} t={t} />
           </div>
 
-          <div className="relative mt-6 space-y-4 rounded-xl bg-[#15121C] p-4">
+          <div className="relative mt-6 space-y-4 rounded-xl bg-[var(--p-inset)] p-4">
             <Meter
               icon={Building2}
               label={branchLabel}
@@ -338,71 +350,28 @@ function PlanCard({
           </div>
 
           <div className="relative mt-5 flex-1">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#6E687A]">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--p-mute)]">
               {t.pricingIncludes || "Includes"}
             </p>
-            {sections.length > 0 ? (
-              <div className="space-y-5">
-                {/* Basic Features */}
-                <div>
-                  <ul className="space-y-2">
-                    <li className="flex items-center gap-2.5 text-sm text-[#B7B2C4]">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#C9A227]/10 text-[#C9A227]">
-                        <Layers size={12} />
-                      </span>
-                      <span className="truncate">
-                        {t.pricingBasicFeatures || "Basic Features"}
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2.5 text-sm text-[#B7B2C4]">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#C9A227]/10 text-[#C9A227]">
-                        <Globe size={12} />
-                      </span>
-                      <span className="truncate">
-                        {t.pricingOnlineFeatures || "Online Features"}
-                      </span>
-                    </li>
-
-                    {sections.map((section: any) => {
-                      const SectionIcon = getSectionIcon(section.key);
-
-                      return (
-                        <li
-                          key={section.key}
-                          className="flex items-center gap-2.5 text-sm text-[#B7B2C4]"
-                        >
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#C9A227]/10 text-[#C9A227]">
-                            <SectionIcon size={12} />
-                          </span>
-                          <span className="truncate">
-                            {t[section.name] || section.name}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                <li className="flex items-center gap-2.5 text-sm text-[#B7B2C4]">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#C9A227]/10 text-[#C9A227]">
-                    <Layers size={12} />
-                  </span>
-                  <span className="truncate">
-                    {t.pricingBasicFeatures || "Basic Features"}
-                  </span>
-                </li>
-                <li className="flex items-center gap-2.5 text-sm text-[#B7B2C4]">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#C9A227]/10 text-[#C9A227]">
-                    <Globe size={12} />
-                  </span>
-                  <span className="truncate">
-                    {t.pricingOnlineFeatures || "Online Features"}
-                  </span>
-                </li>
-              </ul>
-            )}
+            <ul className="space-y-2">
+              {featureRow(
+                "basic",
+                Layers,
+                t.pricingBasicFeatures || "Basic Features",
+              )}
+              {featureRow(
+                "online-features",
+                Globe,
+                t.pricingOnlineFeatures || "Online Features",
+              )}
+              {sections.map((section: any) =>
+                featureRow(
+                  section.key,
+                  getSectionIcon(section.key),
+                  t[section.name] || section.name,
+                ),
+              )}
+            </ul>
           </div>
         </div>
       </div>
@@ -486,55 +455,51 @@ export default function PricingPage() {
 
   return (
     <div
-      className={`${displayFont.variable} relative min-h-screen overflow-hidden bg-[#15121C]`}
+      className={`${displayFont.variable} pricing-root relative min-h-screen overflow-hidden bg-[var(--p-bg)]`}
     >
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]"
-        viewBox="0 0 300 300"
-        preserveAspectRatio="xMidYMid slice"
+      {/* Soft gradient mesh background (adapts to light / dark) */}
+      <div
         aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] overflow-hidden"
       >
-        {Array.from({ length: 12 }).map((_, row) =>
-          Array.from({ length: 12 }).map((_, col) => (
-            <rect
-              key={`${row}-${col}`}
-              x={10 + col * 36}
-              y={10 + row * 36}
-              width="18"
-              height="18"
-              rx="4"
-              fill="none"
-              stroke="#F0EAE2"
-              strokeWidth="1"
-            />
-          )),
-        )}
-      </svg>
-
-      <div className="blob-a pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#C9A227]/10 blur-3xl" />
-      <div className="blob-b pointer-events-none absolute top-40 -right-32 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl" />
+        <div
+          className="blob-a absolute -top-24 -left-24 h-96 w-96 rounded-full blur-3xl"
+          style={{ background: "var(--p-blob1)" }}
+        />
+        <div
+          className="blob-b absolute top-10 -right-24 h-[28rem] w-[28rem] rounded-full blur-3xl"
+          style={{ background: "var(--p-blob2)" }}
+        />
+        <div
+          className="blob-c absolute top-56 left-1/3 h-72 w-72 rounded-full blur-3xl"
+          style={{ background: "var(--p-blob3)" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--p-bg)]" />
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-6 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <h1
-            className="mt-5 text-xl font-medium tracking-tight text-[#F0EAE2] sm:text-2xl"
+            className="mt-5 text-xl font-medium tracking-tight text-[var(--p-head)] sm:text-2xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {t.pricingTitleBefore}{" "}
             <span
-              className={"text-[#C9A227] " + (isRTL ? "not-italic" : "italic")}
+              className={
+                "text-[var(--p-acc)] " + (isRTL ? "not-italic" : "italic")
+              }
             >
               {t.pricingTitleHighlight}
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-md text-base text-[#B7B2C4]">
+          <p className="mx-auto mt-5 max-w-md text-base text-[var(--p-text)]">
             {t.pricingSubtitle}
           </p>
         </div>
 
         {error && (
-          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#E5484D]/50 bg-[#E5484D]/10 px-4 py-3 text-center text-sm text-[#FF9B9E]">
+          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#E5484D]/50 bg-[#E5484D]/10 px-4 py-3 text-center text-sm text-[var(--p-err)]">
             {error}. {t.pricingReload}
           </div>
         )}
@@ -543,22 +508,22 @@ export default function PricingPage() {
           {loading ? (
             [0, 1, 2, 3].map((i) => (
               <div key={i} className={widthClass}>
-                <div className="h-[520px] animate-pulse rounded-[22px] border border-[#2E2938] bg-[#1B1823] p-6">
-                  <div className="h-10 w-10 rounded-xl bg-[#2A2534]" />
-                  <div className="mt-5 h-4 w-28 rounded bg-[#2A2534]" />
-                  <div className="mt-8 h-12 w-32 rounded bg-[#2A2534]" />
-                  <div className="mt-6 h-11 w-full rounded-xl bg-[#2A2534]" />
-                  <div className="mt-6 h-20 rounded-xl bg-[#15121C]" />
+                <div className="h-[520px] animate-pulse rounded-[22px] border border-[var(--p-line)] bg-[var(--p-card)] p-6">
+                  <div className="h-10 w-10 rounded-xl bg-[var(--p-chip)]" />
+                  <div className="mt-5 h-4 w-28 rounded bg-[var(--p-chip)]" />
+                  <div className="mt-8 h-12 w-32 rounded bg-[var(--p-chip)]" />
+                  <div className="mt-6 h-11 w-full rounded-xl bg-[var(--p-chip)]" />
+                  <div className="mt-6 h-20 rounded-xl bg-[var(--p-inset)]" />
                   <div className="mt-5 space-y-2">
-                    <div className="h-4 w-full rounded bg-[#2A2534]" />
-                    <div className="h-4 w-5/6 rounded bg-[#2A2534]" />
-                    <div className="h-4 w-2/3 rounded bg-[#2A2534]" />
+                    <div className="h-4 w-full rounded bg-[var(--p-chip)]" />
+                    <div className="h-4 w-5/6 rounded bg-[var(--p-chip)]" />
+                    <div className="h-4 w-2/3 rounded bg-[var(--p-chip)]" />
                   </div>
                 </div>
               </div>
             ))
           ) : plans.length === 0 ? (
-            <div className="w-full rounded-2xl border border-[#2E2938] bg-[#1B1823] py-16 text-center text-sm text-[#9691A6]">
+            <div className="w-full rounded-2xl border border-[var(--p-line)] bg-[var(--p-card)] py-16 text-center text-sm text-[var(--p-faint)]">
               {t.pricingNoPlans}
             </div>
           ) : (
@@ -578,12 +543,70 @@ export default function PricingPage() {
           )}
         </div>
 
-        <p className="mx-auto mt-14 max-w-md text-center text-xs text-[#6E687A]">
+        <p className="mx-auto mt-14 max-w-md text-center text-xs text-[var(--p-mute)]">
           {t.pricingNote}
         </p>
       </div>
 
       <style jsx global>{`
+        /* ---------- Light theme (default) ---------- */
+        .pricing-root {
+          --p-bg: #f8fafc;
+          --p-card: #ffffff;
+          --p-inset: #f1f5f9;
+          --p-chip: #e2e8f0;
+          --p-line: #e2e8f0;
+          --p-line2: #cbd5e1;
+          --p-head: #0f172a;
+          --p-text: #475569;
+          --p-faint: #64748b;
+          --p-mute: #64748b;
+          --p-acc: #b45309;
+          --p-acc2: #d97706;
+          --p-acc3: #b45309;
+          --p-btn1: #fbbf24;
+          --p-btn2: #f59e0b;
+          --p-accsoft: rgba(217, 119, 6, 0.1);
+          --p-accline: rgba(217, 119, 6, 0.4);
+          --p-glow: rgba(217, 119, 6, 0.14);
+          --p-err: #b91c1c;
+          --p-feat-shadow: rgba(217, 119, 6, 0.22);
+          --p-blob1: rgba(245, 158, 11, 0.2);
+          --p-blob2: rgba(124, 77, 219, 0.12);
+          --p-blob3: rgba(251, 191, 36, 0.14);
+        }
+
+        /* ---------- Dark theme ---------- */
+        .dark .pricing-root {
+          --p-bg: #15121c;
+          --p-card: #1b1823;
+          --p-inset: #15121c;
+          --p-chip: #2a2534;
+          --p-line: #2e2938;
+          --p-line2: #3a3347;
+          --p-head: #f0eae2;
+          --p-text: #b7b2c4;
+          --p-faint: #9691a6;
+          --p-mute: #6e687a;
+          --p-acc: #c9a227;
+          --p-acc2: #e0b93a;
+          --p-acc3: #a9821e;
+          --p-btn1: #e0b93a;
+          --p-btn2: #c9a227;
+          --p-accsoft: rgba(201, 162, 39, 0.12);
+          --p-accline: rgba(201, 162, 39, 0.5);
+          --p-glow: rgba(201, 162, 39, 0.13);
+          --p-err: #ff9b9e;
+          --p-feat-shadow: rgba(201, 162, 39, 0.2);
+          --p-blob1: rgba(201, 162, 39, 0.1);
+          --p-blob2: rgba(139, 92, 246, 0.1);
+          --p-blob3: rgba(224, 185, 58, 0.08);
+        }
+
+        .featured-shadow {
+          box-shadow: 0 25px 50px -12px var(--p-feat-shadow);
+        }
+
         @keyframes drift-a {
           0%,
           100% {
@@ -602,11 +625,23 @@ export default function PricingPage() {
             transform: translate(-40px, 30px);
           }
         }
+        @keyframes drift-c {
+          0%,
+          100% {
+            transform: translate(0, 0);
+          }
+          50% {
+            transform: translate(40px, -30px);
+          }
+        }
         .blob-a {
           animation: drift-a 9s ease-in-out infinite;
         }
         .blob-b {
           animation: drift-b 11s ease-in-out infinite;
+        }
+        .blob-c {
+          animation: drift-c 13s ease-in-out infinite;
         }
 
         @keyframes sparkle-turn {
@@ -635,10 +670,10 @@ export default function PricingPage() {
         .spin-border {
           background: conic-gradient(
             from var(--angle),
-            #2e2938 0deg,
-            #2e2938 230deg,
-            #e0b93a 300deg,
-            #2e2938 360deg
+            var(--p-line) 0deg,
+            var(--p-line) 230deg,
+            var(--p-acc2) 300deg,
+            var(--p-line) 360deg
           );
           animation: spin-border 6s linear infinite;
         }
@@ -646,7 +681,7 @@ export default function PricingPage() {
         .plan-card .spotlight {
           background: radial-gradient(
             320px circle at var(--mx, 50%) var(--my, 0%),
-            rgba(201, 162, 39, 0.13),
+            var(--p-glow),
             transparent 65%
           );
         }
@@ -654,14 +689,15 @@ export default function PricingPage() {
         .meter-unlimited {
           background: repeating-linear-gradient(
             -45deg,
-            #e0b93a 0 6px,
-            #a9821e 6px 12px
+            var(--p-acc2) 0 6px,
+            var(--p-acc3) 6px 12px
           );
         }
 
         @media (prefers-reduced-motion: reduce) {
           .blob-a,
           .blob-b,
+          .blob-c,
           .sparkle-spin,
           .spin-border {
             animation: none !important;
