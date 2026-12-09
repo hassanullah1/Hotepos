@@ -43,6 +43,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   if (!url.protocol.startsWith("http")) return;
 
+
+  // ⭐ NEVER intercept APK downloads — let the OS/browser handle them
+  if (url.pathname.startsWith("/download") || url.pathname.endsWith(".apk")) {
+    return; // fall through to network, no SW involvement
+  }
+
   // NEVER cache auth / payments / admin
   if (
     url.pathname.startsWith("/admin") ||
