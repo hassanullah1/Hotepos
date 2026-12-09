@@ -10,7 +10,7 @@ export default function AdminTopbar() {
     useAdminPreferences();
 
   const APP_DOWNLOAD_URL =
-    "https://expo.dev/artifacts/eas/-r2YUdWYEpi21dB5w2wdzgdRlnCvAJkdSDCT7isXywA.apk";
+    "https://drive.usercontent.google.com/download?id=121pNZtFV7r0xhtSYOaho_BaZkohG7zZn&export=download&authuser=0";
 
   const pageTitle =
     pathname === "/admin"
