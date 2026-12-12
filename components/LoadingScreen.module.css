@@ -1,214 +1,252 @@
-/* components/LoadingScreen.module.css */
+/* One cycle = 3.6s. One hop = 0.36s (a tenth of the cycle). */
 
-.root {
-  --teal-700: #007068;
-  --teal-500: #12958a;
-  --teal-300: #5fd3bf;
-}
-
-.bg {
-  background:
-    radial-gradient(
-      60% 45% at 85% 0%,
-      rgba(95, 211, 191, 0.28),
-      transparent 70%
-    ),
-    radial-gradient(
-      55% 40% at 10% 100%,
-      rgba(18, 149, 138, 0.18),
-      transparent 70%
-    );
+.cell {
+  position: relative;
+  display: inline-block;
+  text-align: center;
 }
 
 .letter {
-  animation: roll 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: hit 3.6s ease-out var(--d) infinite;
 }
 
-.wave {
-  transform-origin: 50% 100%;
-  animation: wave 5s ease-in-out infinite;
-}
-
-.ink {
-  background: linear-gradient(
-    100deg,
-    var(--teal-700) 0%,
-    var(--teal-700) 38%,
-    var(--teal-300) 50%,
-    var(--teal-700) 62%,
-    var(--teal-700) 100%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
+/* Liquid fill that rises inside the letter, with a moving glint */
+.letter::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  background:
+    linear-gradient(110deg, transparent 40%, #c8fff6 50%, transparent 60%) 100%
+      0 / 300% 100% no-repeat,
+    linear-gradient(180deg, #25c2b0, #007068 70%, #00504b);
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: shine 5s ease-in-out infinite;
+  clip-path: inset(100% 0 0 0);
+  animation: fill 3.6s cubic-bezier(0.3, 0.7, 0.2, 1) var(--d) infinite;
 }
 
-.line {
-  background: linear-gradient(
-    90deg,
-    var(--teal-500),
-    var(--teal-300),
-    var(--teal-500)
-  ) !important;
-  background-size: 300% 100% !important;
-  animation:
-    dotToLine 0.6s cubic-bezier(0.34, 1.4, 0.5, 1) forwards,
-    lineShine 1.6s linear 1s infinite;
+.ripple {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  height: 0.24em;
+  border: 2px solid #25c2b0;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 3.6s ease-out var(--d) infinite;
 }
 
-.sparkle {
-  animation: twinkle 5s ease-in-out infinite;
+.drop {
+  position: absolute;
+  left: 50%;
+  top: 0.1em;
+  width: 0.09em;
+  height: 0.09em;
+  margin-left: -0.045em;
+  border-radius: 50%;
+  background: #25c2b0;
+  opacity: 0;
+  animation: splash 3.6s ease-out var(--d) infinite;
 }
 
-/* 0-35% the dot pops in, 35-100% it stretches into a full-width line */
-@keyframes dotToLine {
+/* Soft drifting light behind the word */
+.aura {
+  position: absolute;
+  z-index: -1;
+  width: min(90vw, 620px);
+  aspect-ratio: 2 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      closest-side at 35% 50%,
+      rgba(37, 194, 176, 0.2),
+      transparent
+    ),
+    radial-gradient(
+      closest-side at 68% 45%,
+      rgba(92, 160, 255, 0.13),
+      transparent
+    );
+  animation: drift 7.2s ease-in-out infinite alternate;
+}
+
+.track {
+  width: 0;
+  height: 0;
+  animation: travel 3.6s linear infinite;
+}
+
+.ball {
+  display: block;
+  width: calc(0.34em * var(--s));
+  height: calc(0.34em * var(--s));
+  margin-left: calc(-0.17em * var(--s));
+  box-shadow: 0 0 0.25em rgba(37, 194, 176, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5fd6c8, #12958a 55%, #007068);
+  transform-origin: 50% 100%;
+  animation: hop 0.36s infinite;
+}
+
+/* Left to right at a steady speed, so it lands on each letter's center */
+@keyframes travel {
   0% {
+    left: -8.333%;
     opacity: 0;
-    transform: scale(0);
-    width: 6px;
   }
-  35% {
+  5% {
     opacity: 1;
-    transform: scale(1.4);
-    width: 6px;
+  }
+  62% {
+    opacity: 1;
+  }
+  70% {
+    left: 108.333%;
+    opacity: 0;
+  }
+  100% {
+    left: 108.333%;
+    opacity: 0;
+  }
+}
+
+/* Squash on landing, stretch in the air */
+@keyframes hop {
+  0% {
+    transform: translateY(0) scale(1.35, 0.7);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  15% {
+    transform: translateY(-0.35em) scale(0.85, 1.18);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
   }
   50% {
-    transform: scale(1);
-    width: 6px;
+    transform: translateY(-0.75em) scale(1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  90% {
+    transform: translateY(-0.12em) scale(0.88, 1.14);
   }
   100% {
-    opacity: 1;
+    transform: translateY(0) scale(1.35, 0.7);
+  }
+}
+
+@keyframes hit {
+  0%,
+  9% {
     transform: scale(1);
-    width: 100%;
-  }
-}
-
-@keyframes lineShine {
-  to {
-    background-position: -300% 0;
-  }
-}
-
-/* Cute jelly motion.
-   In (0-19%): hops up from below, lands with a squash, wobbles, settles.
-   Out (72-100%): squashes down, springs up, stretches and floats away to the top.
-   --dir is +1 / -1 per letter so neighbours tilt in opposite directions. */
-@keyframes roll {
-  0% {
-    opacity: 0;
-    transform: translateY(120%) scale(0.7, 1.3)
-      rotate(calc(var(--dir) * -12deg));
-  }
-  7% {
-    opacity: 1;
-    transform: translateY(-14%) scale(0.92, 1.12)
-      rotate(calc(var(--dir) * 6deg));
   }
   10% {
-    transform: translateY(0) scale(1.15, 0.82) rotate(0deg);
+    transform: scale(1.22, 0.66);
   }
-  13% {
-    transform: translateY(-5%) scale(0.97, 1.05)
-      rotate(calc(var(--dir) * -2deg));
+  14% {
+    transform: scale(0.88, 1.18) translateY(-0.1em);
+  }
+  18% {
+    transform: scale(1.07, 0.93);
+  }
+  22%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fill {
+  0%,
+  9% {
+    clip-path: inset(100% 0 0 0);
+    background-position:
+      100% 0,
+      0 0;
+  }
+  18%,
+  54% {
+    clip-path: inset(0 0 0 0);
+    background-position:
+      100% 0,
+      0 0;
+  }
+  70%,
+  75% {
+    clip-path: inset(0 0 0 0);
+    background-position:
+      0 0,
+      0 0;
+  }
+  90%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+
+@keyframes ripple {
+  0%,
+  9.9% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  10% {
+    opacity: 0.8;
+    transform: scale(0.4);
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes splash {
+  0%,
+  9.9% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(0, 0);
   }
   16% {
-    transform: translateY(0) scale(1.04, 0.97) rotate(0deg);
+    opacity: 0.9;
+    transform: translate(var(--x), -0.38em);
   }
-  19%,
-  72% {
-    opacity: 1;
-    transform: translateY(0) scale(1, 1) rotate(0deg);
-    animation-timing-function: ease-in;
-  }
-  77% {
-    opacity: 1;
-    transform: translateY(4%) scale(1.14, 0.82) rotate(0deg);
-    animation-timing-function: ease-out;
-  }
-  85% {
-    opacity: 1;
-    transform: translateY(-45%) scale(0.85, 1.25)
-      rotate(calc(var(--dir) * 8deg));
-  }
-  93%,
+  24%,
   100% {
     opacity: 0;
-    transform: translateY(-130%) scale(0.6, 1.3)
-      rotate(calc(var(--dir) * 14deg));
+    transform: translate(calc(var(--x) * 1.4), 0.05em) scale(0.3);
   }
 }
 
-/* Bounce and shine run after the whole word has landed (38% of the cycle) */
-@keyframes wave {
-  0%,
-  38%,
-  54%,
-  100% {
-    transform: translateY(0) scale(1, 1);
+@keyframes drift {
+  from {
+    transform: translateX(-6%) scale(0.95);
   }
-  41% {
-    transform: translateY(0) scale(1.08, 0.9);
-  }
-  46% {
-    transform: translateY(-0.1em) scale(0.96, 1.06);
-  }
-  51% {
-    transform: translateY(0) scale(1.04, 0.96);
-  }
-}
-
-@keyframes shine {
-  0%,
-  38% {
-    background-position: 100% 0;
-  }
-  62%,
-  100% {
-    background-position: 0% 0;
-  }
-}
-
-@keyframes twinkle {
-  0% {
-    opacity: 0;
-    transform: scale(0) rotate(0);
-  }
-  4% {
-    opacity: 1;
-    transform: scale(1.2) rotate(45deg);
-  }
-  10%,
-  100% {
-    opacity: 0;
-    transform: scale(0) rotate(90deg);
+  to {
+    transform: translateX(6%) scale(1.08);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .letter {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
+  .letter,
+  .aura {
+    animation: none;
   }
-  .wave,
-  .ink,
-  .sparkle {
-    animation: none !important;
+  .letter::after {
+    animation: none;
+    clip-path: none;
   }
-  .ink {
-    background-position: 50% 0;
-  }
-  .sparkle {
+  .track,
+  .ripple,
+  .drop {
     display: none;
-  }
-  .line {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    width: 100% !important;
   }
 }
