@@ -1,8 +1,9 @@
+// app/api/buyerapp/branches/[branchId]/menu/route.ts
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { average, isUuid, visibleHotel } from "@/lib/discovery";
 
-// ✅ Disable Next.js route caching — otherwise edits to `select` don't reach mobile
+// ✅ Disable Next.js route caching — always read fresh from DB
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -11,12 +12,14 @@ export async function GET(
   { params }: { params: Promise<{ branchId: string }> },
 ) {
   const { branchId } = await params;
+
   const branch = isUuid(branchId)
     ? await prisma.branches.findFirst({
         where: { id: branchId, status: "active", hotels: visibleHotel() },
         select: { hotel_id: true },
       })
     : null;
+
   if (!branch) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -25,6 +28,7 @@ export async function GET(
     where: {
       hotel_id: branch.hotel_id,
       is_available: { not: false },
+      // hide what this branch marked sold out
       branch_items: { none: { branch_id: branchId, is_available: false } },
     },
     select: {
@@ -34,7 +38,7 @@ export async function GET(
       image_url: true,
       base_price: true,
 
-      // ✅ item's own menu_categories (NOT product_category)
+      // ✅ item's own menu_categories
       category_id: true,
       menu_categories: { select: { id: true, name: true } },
 
@@ -52,7 +56,17 @@ export async function GET(
     _sum: { rating: true },
     _count: { rating: true },
   });
-  const byItem = new Map(ratings.map((r) => [r.menu_item_id, r]));
+
+  // ✅ Fix: type cast — TS doesn't infer groupBy's _sum/_count reliably
+  type RatingRow = {
+    menu_item_id: string;
+    _sum: { rating: number | null };
+    _count: { rating: number };
+  };
+
+  const byItem = new Map<string, RatingRow>(
+    ratings.map((r) => [r.menu_item_id, r as RatingRow]),
+  );
 
   return NextResponse.json({
     items: rows.map((i) => {
