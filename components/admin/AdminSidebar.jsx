@@ -40,6 +40,7 @@ import {
   ArrowRight,
   LayoutGrid,
   Package,
+  ShoppingBag,
 } from "lucide-react";
 
 /* ==================================================================
@@ -143,12 +144,22 @@ const NAV_ITEMS = [
     icon: BedDouble,
     requiresSection: "rooms",
   },
+
   {
     href: "/admin/orders",
     key: "orders",
     section: "ops",
     roles: ["hotel_owner", "branch_manager", "waiter"],
     icon: ClipboardList,
+    requiresSection: "orders",
+  },
+  {
+    href: "/admin/owners/online-orders",
+    key: "online_orders",
+    section: "ops",
+    roles: ["hotel_owner", "branch_manager", "waiter"],
+    requiresSection: "online",
+    icon: ShoppingBag,
   },
   {
     href: "/admin/expenses",

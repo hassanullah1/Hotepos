@@ -359,11 +359,7 @@ function PlanCard({
                 Layers,
                 t.pricingBasicFeatures || "Basic Features",
               )}
-              {featureRow(
-                "online-features",
-                Globe,
-                t.pricingOnlineFeatures || "Online Features",
-              )}
+             
               {sections.map((section: any) =>
                 featureRow(
                   section.key,
