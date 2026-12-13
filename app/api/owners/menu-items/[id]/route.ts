@@ -1,8 +1,10 @@
 // /api/owners/menu-items/[id]/route.ts
 import { NextResponse } from "next/server";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import prisma from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
 import { ownsHotel, assertWaiterManagedBranch } from "@/lib/owner-scope";
+import { r2, R2_BUCKET, R2_PUBLIC_URL } from "@/lib/r2";
 import type { Prisma } from "@/generated/prisma";
 
 /**
@@ -30,11 +32,29 @@ const HOTEL_LEVEL_FIELDS = [
   "unit_quantity",
 ] as const;
 
+// ─── loadItem now returns image_url so cleanup can run ───
 async function loadItem(id: string) {
   return prisma.menu_items.findUnique({
     where: { id },
-    select: { id: true, hotel_id: true },
+    select: { id: true, hotel_id: true, image_url: true },
   });
+}
+
+// ─── Delete a file from R2 by its full public URL ───
+async function deleteR2ObjectByUrl(url: string | null | undefined) {
+  if (!url) return;
+  if (!url.startsWith(R2_PUBLIC_URL)) return; // ignore external URLs
+
+  const key = url.slice(R2_PUBLIC_URL.length).replace(/^\/+/, "");
+  if (!key) return;
+
+  try {
+    await r2.send(new DeleteObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+    console.log(`[cleanup] ✅ Deleted old image: ${key}`);
+  } catch (err) {
+    // Never fail the request because cleanup failed
+    console.warn(`[cleanup] ⚠️ Failed to delete ${key}:`, err);
+  }
 }
 
 export async function PATCH(
@@ -190,10 +210,21 @@ export async function PATCH(
       await prisma.menu_items.update({ where: { id }, data: hu });
     }
 
+    // ── 3. 🆕 Cleanup: delete old R2 file if image was replaced ──
+    const oldUrl = existing.image_url;
+    const imageTouched = body.image_url !== undefined;
+    const newUrl = imageTouched ? body.image_url || null : oldUrl;
+
+    if (imageTouched && oldUrl && oldUrl !== newUrl) {
+      await deleteR2ObjectByUrl(oldUrl);
+    }
+
     const fresh = await prisma.menu_items.findUnique({
       where: { id },
       include: {
-        menu_categories: { select: { id: true, name: true, sort_order  :true} },
+        menu_categories: {
+          select: { id: true, name: true, sort_order: true },
+        },
         product_category: { select: { id: true, key: true, name: true } },
         unit: { select: { id: true, name: true, short_name: true } },
         branch_items: branchId ? { where: { branch_id: branchId } } : true,
@@ -232,6 +263,11 @@ export async function DELETE(
   }
 
   try {
+    // 🆕 Delete the image from R2 first
+    if (existing.image_url) {
+      await deleteR2ObjectByUrl(existing.image_url);
+    }
+
     await prisma.menu_items.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (err) {

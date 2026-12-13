@@ -1,21 +1,27 @@
+// /api/owners/menu-image-upload/route.ts
 import { NextResponse } from "next/server";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { randomUUID } from "crypto";
+import sharp from "sharp"; // ← NEW: resize library
 import { getAuthUser } from "@/lib/auth";
 import { r2, R2_BUCKET, R2_PUBLIC_URL } from "@/lib/r2";
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+];
 
-const EXT: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/gif": "gif",
-};
+// ─── Limits ───
+const MAX_SIZE = 1 * 1024 * 1024; // 1 MB upload cap (was 5 MB)
+const MAX_DIMENSION = 1200; // longest side after resize
+const TARGET_QUALITY = 75; // WebP quality
 
 export async function POST(request: Request) {
-  // ── auth (unchanged) ──────────────────────────────────────────
+  // ── auth (unchanged) ──
   const user = await getAuthUser(request);
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -29,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // ── parse form (unchanged) ────────────────────────────────────
+  // ── parse form (unchanged) ──
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -41,36 +47,70 @@ export async function POST(request: Request) {
   if (!file || typeof file === "string") {
     return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
   }
+
   if (!ALLOWED_TYPES.includes(file.type)) {
     return NextResponse.json(
       { error: "Only JPG, PNG, WEBP or GIF images are allowed" },
       { status: 400 },
     );
   }
+
   if (file.size > MAX_SIZE) {
     return NextResponse.json(
-      { error: "Image must be smaller than 5MB" },
+      {
+        error: `Image is ${(file.size / 1024 / 1024).toFixed(
+          2,
+        )} MB — maximum allowed is 1 MB.`,
+      },
       { status: 400 },
     );
   }
 
-  // ── upload to R2 (this is the only part that changed) ─────────
+  // ── resize + upload ──
   try {
-    const ext = EXT[file.type];
-    const key = `menu-items/${randomUUID()}.${ext}`;
+    const inputBuffer = Buffer.from(await file.arrayBuffer());
+
+    console.log(
+      `[upload] Received: ${file.type} | ${(inputBuffer.length / 1024).toFixed(
+        0,
+      )} KB`,
+    );
+
+    // ✅ THIS IS THE FIX — resize to 1200px max + convert to WebP
+    const resizedBuffer = await sharp(inputBuffer)
+      .rotate() // handle EXIF orientation from phone cameras
+      .resize(MAX_DIMENSION, MAX_DIMENSION, {
+        fit: "inside",
+        withoutEnlargement: true, // never upscale small images
+      })
+      .webp({ quality: TARGET_QUALITY, effort: 4 })
+      .toBuffer();
+
+    console.log(
+      `[upload] Resized → ${(resizedBuffer.length / 1024).toFixed(0)} KB WebP`,
+    );
+
+    const key = `menu-items/${randomUUID()}.webp`;
 
     await r2.send(
       new PutObjectCommand({
         Bucket: R2_BUCKET,
         Key: key,
-        Body: Buffer.from(await file.arrayBuffer()),
-        ContentType: file.type,
+        Body: resizedBuffer, // ← 60-100 KB WebP
+        ContentType: "image/webp", // ← always webp
         CacheControl: "public, max-age=31536000, immutable",
       }),
     );
 
+    const url = `${R2_PUBLIC_URL}/${key}`;
+    console.log(`[upload] ✅ ${url}`);
+
     return NextResponse.json(
-      { url: `${R2_PUBLIC_URL}/${key}` },
+      {
+        url,
+        original_bytes: inputBuffer.length,
+        final_bytes: resizedBuffer.length,
+      },
       { status: 201 },
     );
   } catch (err) {
