@@ -1,19 +1,22 @@
-// lib/buyer-auth.ts
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { SignJWT, jwtVerify } from "jose";
+import jwt from "jsonwebtoken";
 import prisma from "@/lib/prisma";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 
+// ==========================================
+// 1. Secrets & Constants
+// ==========================================
+
 const BUYER_JWT_EXPIRES_IN = "30d";
+export const BUYER_COOKIE_NAME = "buyer_token";
 
 /**
  * Lazily read the buyer JWT secret.
- *
  * Read inside a function (not at module load) so that Next.js's
  * "Collecting page data" step during `next build` doesn't throw when
- * BUYER_JWT_SECRET isn't present in the BUILD environment. On Railway
- * (and other hosts), secrets are only available at RUNTIME — not build time.
+ * BUYER_JWT_SECRET isn't present in the BUILD environment.
  */
 function getBuyerJwtSecret(): string {
   const secret = process.env.BUYER_JWT_SECRET;
@@ -25,35 +28,71 @@ function getBuyerJwtSecret(): string {
   return secret;
 }
 
-export const BUYER_COOKIE_NAME = "buyer_token";
+// Helper for jose (requires Uint8Array)
+const getJoseSecret = () => new TextEncoder().encode(getBuyerJwtSecret());
+
+// ==========================================
+// 2. Types
+// ==========================================
 
 export interface BuyerTokenPayload {
-  buyerId: string;
-  email: string | null;
-  phone: string | null;
-  full_name: string;
+  buyerId?: string; // Optional because JOSE uses 'sub'
+  email?: string | null;
+  phone?: string | null;
+  full_name?: string;
+  typ?: string; // Used to ensure token type
+  sub?: string; // Used by jose (Standard JWT Subject)
 }
 
+// ==========================================
+// 3. Password Hashing
+// ==========================================
+
+export const hashPassword = (plain: string) => bcrypt.hash(plain, 12);
+export const hashBuyerPassword = hashPassword; // Alias
+
+export const verifyPassword = (plain: string, hash: string) =>
+  bcrypt.compare(plain, hash);
+export const compareBuyerPassword = verifyPassword; // Alias
+
+// ==========================================
+// 4. Token Signing
+// ==========================================
+
+/**
+ * Sign token using jsonwebtoken (Standard Node.js)
+ */
 export function signBuyerToken(payload: BuyerTokenPayload): string {
-  return jwt.sign(payload, getBuyerJwtSecret(), {
+  return jwt.sign({ ...payload, typ: "buyer" }, getBuyerJwtSecret(), {
     expiresIn: BUYER_JWT_EXPIRES_IN,
   });
 }
 
+/**
+ * Sign token using jose (Edge-compatible).
+ * Returns a Promise.
+ */
+export function signBuyerTokenJose(buyerId: string): Promise<string> {
+  return new SignJWT({ typ: "buyer" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(buyerId)
+    .setIssuedAt()
+    .setExpirationTime(BUYER_JWT_EXPIRES_IN)
+    .sign(getJoseSecret());
+}
+
+// ==========================================
+// 5. Token Verification
+// ==========================================
+
+/** Verify token using jsonwebtoken */
 export function verifyBuyerToken(token: string): BuyerTokenPayload {
   return jwt.verify(token, getBuyerJwtSecret()) as BuyerTokenPayload;
 }
 
-export function hashBuyerPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 12);
-}
-
-export function compareBuyerPassword(
-  password: string,
-  hash: string,
-): Promise<boolean> {
-  return bcrypt.compare(password, hash);
-}
+// ==========================================
+// 6. Cookie Helpers
+// ==========================================
 
 /** Sets the buyer cookie on a NextResponse (used in route handlers). */
 export function setBuyerCookieOnResponse(
@@ -77,10 +116,13 @@ export function clearBuyerCookieOnResponse(
   return response;
 }
 
+// ==========================================
+// 7. Session / Request Getters
+// ==========================================
+
 /**
  * Read + verify the buyer cookie from next/headers.
- * Use in server components, server actions, or route handlers where you
- * don't have a Request object. Returns null if missing/invalid.
+ * Use in server components, server actions, or route handlers.
  */
 export async function getBuyerSession(): Promise<BuyerTokenPayload | null> {
   const jar = await cookies();
@@ -95,7 +137,6 @@ export async function getBuyerSession(): Promise<BuyerTokenPayload | null> {
 
 /**
  * Read + verify the buyer cookie from an explicit Request object.
- * Use in route handlers that receive `request`.
  */
 export async function getBuyerFromRequest(
   request: Request,
@@ -114,10 +155,42 @@ export async function getBuyerFromRequest(
   }
 }
 
+/**
+ * Read + verify token from Authorization Bearer header using standard jsonwebtoken.
+ * Returns the full buyer from DB.
+ */
+export async function getAuthBuyer(request: Request) {
+  const header = request.headers.get("authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+  if (!token) return null;
+
+  try {
+    const payload = verifyBuyerToken(token);
+    if (payload.typ !== "buyer") return null;
+
+    // Support both 'buyerId' (from login route) and 'sub' (from jose)
+    const buyerId = payload.buyerId || payload.sub;
+    if (!buyerId) return null;
+
+    const buyer = await prisma.buyers.findUnique({ where: { id: buyerId } });
+    if (!buyer || buyer.is_active === false) return null;
+    return buyer;
+  } catch (err) {
+    return null;
+  }
+}
+
+// ==========================================
+// 8. Database & Serialization Helpers
+// ==========================================
+
 /** Load the full buyer row from the DB (for /me routes). */
 export async function getFullBuyer(session: BuyerTokenPayload) {
+  const id = session.buyerId || session.sub;
+  if (!id) return null;
+
   return prisma.buyers.findUnique({
-    where: { id: session.buyerId },
+    where: { id },
     select: {
       id: true,
       full_name: true,
@@ -128,3 +201,19 @@ export async function getFullBuyer(session: BuyerTokenPayload) {
     },
   });
 }
+
+/** Serialize buyer object for API responses. */
+export const serializeBuyer = (b: any) => ({
+  id: b.id,
+  full_name: b.full_name,
+  email: b.email,
+  phone: b.phone,
+});
+
+// ==========================================
+// 9. Error Handling Utilities
+// ==========================================
+
+/** Standardized error response. */
+export const fail = (status: number, code: string) =>
+  Response.json({ error: code, code }, { status });

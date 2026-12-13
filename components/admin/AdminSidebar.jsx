@@ -131,6 +131,7 @@ const NAV_ITEMS = [
     key: "inventory", // must match t.inventory.* in translations
     section: "ops",
     roles: ["hotel_owner", "branch_manager"],
+    requiresSection: "inventory",
     icon: Package, // matches inventory, not staff
   },
   /* ── RESTRICTED (plan-gated) ───────────────────────────────── */
@@ -625,7 +626,7 @@ export default function AdminSidebar() {
           return;
         }
         const data = await res.json();
-       
+
         if (typeof window !== "undefined") {
           console.log("[sidebar] section_keys:", data.section_keys);
           console.log("[sidebar] rooms?", data.section_keys?.includes("rooms"));
