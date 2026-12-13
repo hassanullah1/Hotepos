@@ -546,7 +546,32 @@ export default function MenuPage() {
   async function handleImageSelect(e) {
     const file = e.target.files?.[0];
     if (!file) return;
+
     setError("");
+
+    // ✅ Validate image size (max 2 MB) BEFORE uploading
+    const MAX_SIZE = 2 * 1024 * 1024; // 2 MB in bytes
+    if (file.size > MAX_SIZE) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setError(
+        t.branch?.items?.imageTooLarge ||
+          `Image is too large (${sizeMB} MB). Maximum allowed size is 2 MB.`,
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    // ✅ Validate image type (optional but recommended)
+    const ALLOWED = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    if (!ALLOWED.includes(file.type)) {
+      setError(
+        t.branch?.items?.imageBadType ||
+          "Invalid file type. Please choose a JPG, PNG, WEBP or GIF image.",
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setUploadingImage(true);
     try {
       const fd = new FormData();
@@ -1305,6 +1330,9 @@ function ItemModal({
                 disabled={uploadingImage}
                 className="block w-full text-xs text-teal-900 dark:text-teal-100 file:me-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 file:cursor-pointer"
               />
+              <p className="text-[11px] text-teal-700/60 dark:text-teal-300/60">
+                Max size: 2 MB · JPG, PNG, WEBP or GIF
+              </p>
               {uploadingImage && (
                 <p className="text-[11px] text-teal-700/70 dark:text-teal-300/70 flex items-center gap-1">
                   <Loader2 className="h-3 w-3 animate-spin" />
