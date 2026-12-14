@@ -378,6 +378,7 @@ model branches {
   closing_time        DateTime? @db.Time(6)
   created_at          DateTime? @default(now()) @db.Timestamptz(6)
   updated_at          DateTime? @default(now()) @db.Timestamptz(6)
+  qr_token            String?   @unique @db.VarChar(32)
 
   expenses         expenses[]
   payroll_runs     payroll_runs[]

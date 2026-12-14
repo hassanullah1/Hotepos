@@ -28919,6 +28919,7 @@ export namespace Prisma {
     closing_time: Date | null
     created_at: Date | null
     updated_at: Date | null
+    qr_token: string | null
   }
 
   export type BranchesMaxAggregateOutputType = {
@@ -28941,6 +28942,7 @@ export namespace Prisma {
     closing_time: Date | null
     created_at: Date | null
     updated_at: Date | null
+    qr_token: string | null
   }
 
   export type BranchesCountAggregateOutputType = {
@@ -28963,6 +28965,7 @@ export namespace Prisma {
     closing_time: number
     created_at: number
     updated_at: number
+    qr_token: number
     _all: number
   }
 
@@ -29001,6 +29004,7 @@ export namespace Prisma {
     closing_time?: true
     created_at?: true
     updated_at?: true
+    qr_token?: true
   }
 
   export type BranchesMaxAggregateInputType = {
@@ -29023,6 +29027,7 @@ export namespace Prisma {
     closing_time?: true
     created_at?: true
     updated_at?: true
+    qr_token?: true
   }
 
   export type BranchesCountAggregateInputType = {
@@ -29045,6 +29050,7 @@ export namespace Prisma {
     closing_time?: true
     created_at?: true
     updated_at?: true
+    qr_token?: true
     _all?: true
   }
 
@@ -29154,6 +29160,7 @@ export namespace Prisma {
     closing_time: Date | null
     created_at: Date | null
     updated_at: Date | null
+    qr_token: string | null
     _count: BranchesCountAggregateOutputType | null
     _avg: BranchesAvgAggregateOutputType | null
     _sum: BranchesSumAggregateOutputType | null
@@ -29195,6 +29202,7 @@ export namespace Prisma {
     closing_time?: boolean
     created_at?: boolean
     updated_at?: boolean
+    qr_token?: boolean
     expenses?: boolean | branches$expensesArgs<ExtArgs>
     payroll_runs?: boolean | branches$payroll_runsArgs<ExtArgs>
     staff_attendance?: boolean | branches$staff_attendanceArgs<ExtArgs>
@@ -29242,6 +29250,7 @@ export namespace Prisma {
     closing_time?: boolean
     created_at?: boolean
     updated_at?: boolean
+    qr_token?: boolean
     hotels?: boolean | hotelsDefaultArgs<ExtArgs>
     provinces?: boolean | branches$provincesArgs<ExtArgs>
   }, ExtArgs["result"]["branches"]>
@@ -29266,6 +29275,7 @@ export namespace Prisma {
     closing_time?: boolean
     created_at?: boolean
     updated_at?: boolean
+    qr_token?: boolean
     hotels?: boolean | hotelsDefaultArgs<ExtArgs>
     provinces?: boolean | branches$provincesArgs<ExtArgs>
   }, ExtArgs["result"]["branches"]>
@@ -29290,9 +29300,10 @@ export namespace Prisma {
     closing_time?: boolean
     created_at?: boolean
     updated_at?: boolean
+    qr_token?: boolean
   }
 
-  export type branchesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "hotel_id" | "province_id" | "name" | "code" | "address" | "city" | "phone" | "latitude" | "longitude" | "currency" | "timezone" | "tax_rate" | "service_charge_rate" | "status" | "opening_time" | "closing_time" | "created_at" | "updated_at", ExtArgs["result"]["branches"]>
+  export type branchesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "hotel_id" | "province_id" | "name" | "code" | "address" | "city" | "phone" | "latitude" | "longitude" | "currency" | "timezone" | "tax_rate" | "service_charge_rate" | "status" | "opening_time" | "closing_time" | "created_at" | "updated_at" | "qr_token", ExtArgs["result"]["branches"]>
   export type branchesInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     expenses?: boolean | branches$expensesArgs<ExtArgs>
     payroll_runs?: boolean | branches$payroll_runsArgs<ExtArgs>
@@ -29377,6 +29388,7 @@ export namespace Prisma {
       closing_time: Date | null
       created_at: Date | null
       updated_at: Date | null
+      qr_token: string | null
     }, ExtArgs["result"]["branches"]>
     composites: {}
   }
@@ -29843,6 +29855,7 @@ export namespace Prisma {
     readonly closing_time: FieldRef<"branches", 'DateTime'>
     readonly created_at: FieldRef<"branches", 'DateTime'>
     readonly updated_at: FieldRef<"branches", 'DateTime'>
+    readonly qr_token: FieldRef<"branches", 'String'>
   }
     
 
@@ -82228,7 +82241,8 @@ export namespace Prisma {
     opening_time: 'opening_time',
     closing_time: 'closing_time',
     created_at: 'created_at',
-    updated_at: 'updated_at'
+    updated_at: 'updated_at',
+    qr_token: 'qr_token'
   };
 
   export type BranchesScalarFieldEnum = (typeof BranchesScalarFieldEnum)[keyof typeof BranchesScalarFieldEnum]
@@ -84391,6 +84405,7 @@ export namespace Prisma {
     closing_time?: DateTimeNullableFilter<"branches"> | Date | string | null
     created_at?: DateTimeNullableFilter<"branches"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"branches"> | Date | string | null
+    qr_token?: StringNullableFilter<"branches"> | string | null
     expenses?: ExpensesListRelationFilter
     payroll_runs?: Payroll_runsListRelationFilter
     staff_attendance?: Staff_attendanceListRelationFilter
@@ -84437,6 +84452,7 @@ export namespace Prisma {
     closing_time?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
+    qr_token?: SortOrderInput | SortOrder
     expenses?: expensesOrderByRelationAggregateInput
     payroll_runs?: payroll_runsOrderByRelationAggregateInput
     staff_attendance?: staff_attendanceOrderByRelationAggregateInput
@@ -84465,6 +84481,7 @@ export namespace Prisma {
 
   export type branchesWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    qr_token?: string
     hotel_id_code?: branchesHotel_idCodeCompoundUniqueInput
     AND?: branchesWhereInput | branchesWhereInput[]
     OR?: branchesWhereInput[]
@@ -84511,7 +84528,7 @@ export namespace Prisma {
     rooms?: RoomsListRelationFilter
     room_stays?: Room_staysListRelationFilter
     reviews?: ReviewsListRelationFilter
-  }, "id" | "hotel_id_code">
+  }, "id" | "qr_token" | "hotel_id_code">
 
   export type branchesOrderByWithAggregationInput = {
     id?: SortOrder
@@ -84533,6 +84550,7 @@ export namespace Prisma {
     closing_time?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
+    qr_token?: SortOrderInput | SortOrder
     _count?: branchesCountOrderByAggregateInput
     _avg?: branchesAvgOrderByAggregateInput
     _max?: branchesMaxOrderByAggregateInput
@@ -84563,6 +84581,7 @@ export namespace Prisma {
     closing_time?: DateTimeNullableWithAggregatesFilter<"branches"> | Date | string | null
     created_at?: DateTimeNullableWithAggregatesFilter<"branches"> | Date | string | null
     updated_at?: DateTimeNullableWithAggregatesFilter<"branches"> | Date | string | null
+    qr_token?: StringNullableWithAggregatesFilter<"branches"> | string | null
   }
 
   export type audit_logsWhereInput = {
@@ -89620,6 +89639,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -89666,6 +89686,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -89708,6 +89729,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -89754,6 +89776,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -89798,6 +89821,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
   }
 
   export type branchesUpdateManyMutationInput = {
@@ -89818,6 +89842,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type branchesUncheckedUpdateManyInput = {
@@ -89840,6 +89865,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type audit_logsCreateInput = {
@@ -95007,6 +95033,7 @@ export namespace Prisma {
     closing_time?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
+    qr_token?: SortOrder
   }
 
   export type branchesAvgOrderByAggregateInput = {
@@ -95036,6 +95063,7 @@ export namespace Prisma {
     closing_time?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
+    qr_token?: SortOrder
   }
 
   export type branchesMinOrderByAggregateInput = {
@@ -95058,6 +95086,7 @@ export namespace Prisma {
     closing_time?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
+    qr_token?: SortOrder
   }
 
   export type branchesSumOrderByAggregateInput = {
@@ -103911,6 +103940,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -103956,6 +103986,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -104669,6 +104700,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -104714,6 +104746,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -105947,6 +105980,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -105991,6 +106025,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -106319,6 +106354,7 @@ export namespace Prisma {
     closing_time?: DateTimeNullableFilter<"branches"> | Date | string | null
     created_at?: DateTimeNullableFilter<"branches"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"branches"> | Date | string | null
+    qr_token?: StringNullableFilter<"branches"> | string | null
   }
 
   export type customersUpsertWithWhereUniqueWithoutHotelsInput = {
@@ -107125,6 +107161,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -107169,6 +107206,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -108706,6 +108744,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -108751,6 +108790,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -108857,6 +108897,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -108902,6 +108943,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -109336,6 +109378,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -109381,6 +109424,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -109470,6 +109514,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -109515,6 +109560,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -109589,6 +109635,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -109634,6 +109681,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -109746,6 +109794,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -109791,6 +109840,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -109926,6 +109976,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -109971,6 +110022,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -110152,6 +110204,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -110197,6 +110250,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -111502,6 +111556,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -111547,6 +111602,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -111661,6 +111717,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -111706,6 +111763,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -112026,6 +112084,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -112071,6 +112130,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -112176,6 +112236,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -112221,6 +112282,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -113102,6 +113164,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -113147,6 +113210,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -113669,6 +113733,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -113714,6 +113779,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -115019,6 +115085,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -115064,6 +115131,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -115294,6 +115362,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -115339,6 +115408,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -115502,6 +115572,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -115547,6 +115618,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -115626,6 +115698,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -115671,6 +115744,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -116104,6 +116178,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -116149,6 +116224,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -116298,6 +116374,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -116343,6 +116420,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -117068,6 +117146,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -117113,6 +117192,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -117243,6 +117323,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -117288,6 +117369,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -117489,6 +117571,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -117534,6 +117617,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -117678,6 +117762,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -117723,6 +117808,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -117764,6 +117850,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -117809,6 +117896,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -117866,6 +117954,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -117911,6 +118000,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -117952,6 +118042,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -117997,6 +118088,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -118135,6 +118227,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -118180,6 +118273,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -118389,6 +118483,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -118434,6 +118529,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -118659,6 +118755,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -118704,6 +118801,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -119002,6 +119100,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
     hotels: hotelsCreateNestedOneWithoutBranchesInput
@@ -119047,6 +119146,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
     users?: usersUncheckedCreateNestedManyWithoutBranchesInput
@@ -119312,6 +119412,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
     hotels?: hotelsUpdateOneRequiredWithoutBranchesNestedInput
@@ -119357,6 +119458,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
     users?: usersUncheckedUpdateManyWithoutBranchesNestedInput
@@ -119798,6 +119900,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
     hotels: hotelsCreateNestedOneWithoutBranchesInput
@@ -119843,6 +119946,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
     users?: usersUncheckedCreateNestedManyWithoutBranchesInput
@@ -120017,6 +120121,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
     hotels?: hotelsUpdateOneRequiredWithoutBranchesNestedInput
@@ -120062,6 +120167,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
     users?: usersUncheckedUpdateManyWithoutBranchesNestedInput
@@ -120851,6 +120957,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     hotels: hotelsCreateNestedOneWithoutBranchesInput
@@ -120896,6 +121003,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     users?: usersUncheckedCreateNestedManyWithoutBranchesInput
@@ -121040,6 +121148,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     hotels?: hotelsUpdateOneRequiredWithoutBranchesNestedInput
@@ -121085,6 +121194,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     users?: usersUncheckedUpdateManyWithoutBranchesNestedInput
@@ -121126,6 +121236,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -121171,6 +121282,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -121264,6 +121376,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -121309,6 +121422,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -121366,6 +121480,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -121411,6 +121526,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -121557,6 +121673,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -121602,6 +121719,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -121688,6 +121806,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceCreateNestedManyWithoutBranchesInput
@@ -121733,6 +121852,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
     expenses?: expensesUncheckedCreateNestedManyWithoutBranchesInput
     payroll_runs?: payroll_runsUncheckedCreateNestedManyWithoutBranchesInput
     staff_attendance?: staff_attendanceUncheckedCreateNestedManyWithoutBranchesInput
@@ -122171,6 +122291,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -122216,6 +122337,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -124379,6 +124501,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
   }
 
   export type customersCreateManyHotelsInput = {
@@ -124543,6 +124666,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -124587,6 +124711,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -124630,6 +124755,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type customersUpdateWithoutHotelsInput = {
@@ -124913,6 +125039,7 @@ export namespace Prisma {
     closing_time?: Date | string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    qr_token?: string | null
   }
 
   export type branchesUpdateWithoutProvincesInput = {
@@ -124933,6 +125060,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUpdateManyWithoutBranchesNestedInput
@@ -124977,6 +125105,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
     expenses?: expensesUncheckedUpdateManyWithoutBranchesNestedInput
     payroll_runs?: payroll_runsUncheckedUpdateManyWithoutBranchesNestedInput
     staff_attendance?: staff_attendanceUncheckedUpdateManyWithoutBranchesNestedInput
@@ -125020,6 +125149,7 @@ export namespace Prisma {
     closing_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    qr_token?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type expensesCreateManyBranchesInput = {

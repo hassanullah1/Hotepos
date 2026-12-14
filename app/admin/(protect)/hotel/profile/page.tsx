@@ -25,9 +25,11 @@ import {
   CalendarClock,
   GitBranch,
   Wallet,
+  QrCode,
 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { useAdminPreferences } from "@/providers/AdminPreferencesProvider";
+import { BranchQrCard } from "@/app/components/BranchQrCard";
 
 /* ------------------------------------------------------------------ */
 /*  HesabPay validation                                                */
@@ -95,6 +97,9 @@ export default function HotelProfilePage() {
   const [success, setSuccess] = useState("");
   const [hotel, setHotel] = useState<any>(null);
 
+  const [branches, setBranches] = useState<any[]>([]);
+  const [selectedBranchId, setSelectedBranchId] = useState<string>("");
+
   const [form, setForm] = useState({
     name: "",
     logo_url: "",
@@ -110,7 +115,6 @@ export default function HotelProfilePage() {
   const hesabpayValid =
     form.hesabpay_account_number.length === 0 || hesabpayError === "";
 
-  /* has the owner changed anything since the last save? */
   const dirty = useMemo(() => {
     if (!hotel) return false;
     return (
@@ -122,7 +126,6 @@ export default function HotelProfilePage() {
     );
   }, [form, hotel]);
 
-  /* profile completeness: a gentle nudge to finish setup */
   const checklist = useMemo(
     () => [
       {
@@ -190,6 +193,20 @@ export default function HotelProfilePage() {
           hesabpay_account_number: h.hesabpay_account_number || "",
           delivery_type: h.delivery_type || "none",
         });
+
+        try {
+          const brRes = await fetchWithAuth(`/api/branches`);
+          if (!handle401(brRes) && brRes.ok) {
+            const brData = await brRes.json();
+            const list = brData.branches || [];
+            setBranches(list);
+            if (list[0] && !selectedBranchId) {
+              setSelectedBranchId(list[0].id);
+            }
+          }
+        } catch {
+          /* non-fatal — QR section just won't render */
+        }
       }
     } catch (err: any) {
       setError(err.message);
@@ -689,6 +706,40 @@ export default function HotelProfilePage() {
                 </div>
               </div>
             </div>
+
+            {/* QR menu section */}
+            {branches.length > 0 && (
+              <div className="space-y-4">
+                {branches.length > 1 && (
+                  <div className="rounded-3xl border border-teal-200 dark:border-teal-800 bg-white/70 dark:bg-teal-950/30 shadow-sm p-5">
+                    <label
+                      htmlFor="branch-select"
+                      className="flex items-center gap-1.5 text-xs font-medium text-teal-800 dark:text-teal-200 mb-2"
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                      {t.hotel?.qrSelectBranch || "Choose branch"}
+                    </label>
+                    <select
+                      id="branch-select"
+                      value={selectedBranchId}
+                      onChange={(e) => setSelectedBranchId(e.target.value)}
+                      className={`${inputBase} ${inputOk} cursor-pointer`}
+                    >
+                      {branches.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                          {b.city ? ` · ${b.city}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {selectedBranchId && (
+                  <BranchQrCard branchId={selectedBranchId} />
+                )}
+              </div>
+            )}
           </aside>
         </div>
       </div>
@@ -829,7 +880,6 @@ function PlanCard({ hotel, router, t }: { hotel: any; router: any; t: any }) {
       })
     : "—";
 
-  /* time bar: full at 30+ days left */
   const timePct =
     daysLeft === null ? 0 : Math.max(0, Math.min(100, (daysLeft / 30) * 100));
 

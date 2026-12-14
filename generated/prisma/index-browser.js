@@ -330,7 +330,8 @@ exports.Prisma.BranchesScalarFieldEnum = {
   opening_time: 'opening_time',
   closing_time: 'closing_time',
   created_at: 'created_at',
-  updated_at: 'updated_at'
+  updated_at: 'updated_at',
+  qr_token: 'qr_token'
 };
 
 exports.Prisma.Audit_logsScalarFieldEnum = {
