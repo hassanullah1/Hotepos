@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
@@ -26,6 +26,8 @@ import {
   MapPin,
   Phone,
   Hash,
+  Upload,
+  ImageOff,
 } from "lucide-react";
 
 const inputClass =
@@ -148,8 +150,20 @@ export default function HotelDetailPage() {
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-900/20">
-            <Building2 size={22} className="text-teal-700 dark:text-teal-400" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-900/20 overflow-hidden">
+            {hotel.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={hotel.logo_url}
+                alt={hotel.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Building2
+                size={22}
+                className="text-teal-700 dark:text-teal-400"
+              />
+            )}
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -180,7 +194,6 @@ export default function HotelDetailPage() {
         </div>
       )}
 
-      {/* quick summary strip */}
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryCard
           icon={CreditCard}
@@ -292,6 +305,85 @@ function OverviewTab({ hotel, plans, onSaved, t }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  // ✅ NEW: logo upload state
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadMsg, setUploadMsg] = useState("");
+  const logoFileRef = useRef(null);
+
+  async function handleLogoFileChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError("");
+    setUploadMsg("");
+
+    // 1 MB cap — matches /api/owners/hotel-logo-upload
+    const MAX_SIZE = 1 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setError(`Image is too large (${sizeMB} MB). Max 1 MB.`);
+      if (logoFileRef.current) logoFileRef.current.value = "";
+      return;
+    }
+
+    const ALLOWED = [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+      "image/heic",
+      "image/heif",
+    ];
+    if (!ALLOWED.includes(file.type)) {
+      setError("Invalid file type. Use JPG, PNG, WEBP or GIF.");
+      if (logoFileRef.current) logoFileRef.current.value = "";
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+
+      // ⚠️ Raw fetch — fetchWithAuth forces JSON content-type and breaks FormData
+      const token =
+        typeof localStorage !== "undefined"
+          ? localStorage.getItem("auth_token")
+          : null;
+
+      const res = await fetch("/api/owners/hotel-logo-upload", {
+        method: "POST",
+        body: fd,
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
+      let data = null;
+      const text = await res.text();
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {}
+
+      if (!res.ok) {
+        setError(data?.error || `Upload failed (status ${res.status})`);
+        return;
+      }
+
+      if (!data?.url) {
+        setError("Upload succeeded but no URL was returned.");
+        return;
+      }
+
+      setForm((f) => ({ ...f, logo_url: data.url }));
+      setUploadMsg("Logo uploaded — click Save to persist.");
+      setTimeout(() => setUploadMsg(""), 3000);
+    } catch (err) {
+      setError(err.message || "Failed to upload logo");
+    } finally {
+      setUploadingLogo(false);
+      if (logoFileRef.current) logoFileRef.current.value = "";
+    }
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSaving(true);
@@ -320,6 +412,7 @@ function OverviewTab({ hotel, plans, onSaved, t }) {
           {error}
         </div>
       )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass}>
@@ -344,19 +437,83 @@ function OverviewTab({ hotel, plans, onSaved, t }) {
             className={inputClass}
           />
         </div>
+
+        {/* ✅ NEW: logo field with upload button */}
         <div className="sm:col-span-2">
           <label className={labelClass}>
             {t.hotelDetail.overviewTab.fields.logoUrl}
           </label>
-          <input
-            type="url"
-            value={form.logo_url}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, logo_url: e.target.value }))
-            }
-            className={inputClass}
-          />
+
+          <div className="flex items-start gap-3">
+            {/* preview thumbnail */}
+            <div className="h-16 w-16 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 flex items-center justify-center">
+              {form.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={form.logo_url}
+                  alt="Logo preview"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ImageOff
+                  size={18}
+                  className="text-slate-400 dark:text-slate-500"
+                />
+              )}
+            </div>
+
+            {/* url + upload row */}
+            <div className="flex-1 min-w-0 space-y-2">
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={form.logo_url}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, logo_url: e.target.value }))
+                  }
+                  placeholder="https://…"
+                  dir="ltr"
+                  className={`${inputClass} flex-1 min-w-0`}
+                />
+
+                <input
+                  ref={logoFileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+                  className="hidden"
+                  onChange={handleLogoFileChange}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => logoFileRef.current?.click()}
+                  disabled={uploadingLogo}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {uploadingLogo ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {uploadingLogo ? "Uploading…" : "Upload"}
+                  </span>
+                </button>
+              </div>
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Upload an image (max 1 MB) or paste a URL.
+              </p>
+
+              {uploadMsg && (
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                  ✓ {uploadMsg}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
+
         <div>
           <label className={labelClass}>
             {t.hotelDetail.overviewTab.fields.subscriptionPlan}
@@ -402,7 +559,11 @@ function OverviewTab({ hotel, plans, onSaved, t }) {
           </select>
         </div>
       </div>
-      <button type="submit" disabled={saving} className={primaryBtn}>
+      <button
+        type="submit"
+        disabled={saving || uploadingLogo}
+        className={primaryBtn}
+      >
         {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
         {saving
           ? t.hotelDetail.overviewTab.saving

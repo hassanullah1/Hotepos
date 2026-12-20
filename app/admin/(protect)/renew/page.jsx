@@ -11,6 +11,7 @@ import { useSubscriptionState } from "@/hooks/useSubscriptionState";
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
 
 const DURATIONS = [
+  { months: 1, key: "d1" }, // ✅ NEW
   { months: 2, key: "d2" },
   { months: 4, key: "d4" },
   { months: 6, key: "d6" },
@@ -35,31 +36,6 @@ function isPlanEligible(plan, info) {
   return hotelBranches <= branchLimit && hotelPos <= posLimit;
 }
 
-function ineligibilityReason(plan, info, t) {
-  const hotelBranches = info?.branch_count ?? 0;
-  const hotelPos = info?.pos_device_count ?? 0;
-  const branchLimit = isNil(plan.max_branches) ? Infinity : plan.max_branches;
-  const posLimit = isNil(plan.max_pos_devices)
-    ? Infinity
-    : plan.max_pos_devices;
-
-  if (hotelBranches > branchLimit) {
-    return fill(t.renew.planTooSmallBranches, {
-      have: hotelBranches,
-      allow: plan.max_branches,
-    });
-  }
-  if (hotelPos > posLimit) {
-    return fill(t.renew.planTooSmallPos, {
-      have: hotelPos,
-      allow: plan.max_pos_devices,
-    });
-  }
-  return null;
-}
-
-// Extract the UUID from any string — handles the case where HesabPay
-// appends "?data={...}" to the value.
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 function extractUuid(raw) {
@@ -84,10 +60,7 @@ export default function RenewPage() {
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
 
-  // ───── redirect-confirm ─────
-  // HesabPay appends "?data={...}" instead of "&data={...}", so any of
-  // the query values can arrive with garbage appended. Use regex for the
-  // UUIDs and parseInt for the month count.
+  // ───── redirect-confirm (HesabPay return) ─────
   useEffect(() => {
     const status = searchParams.get("status");
     const refRaw = searchParams.get("ref");
@@ -211,14 +184,17 @@ export default function RenewPage() {
       setPlans(active);
       setInfo(infoData);
 
-      const current =
-        active.find(
-          (p) =>
-            subscription?.planName &&
-            p.name.toLowerCase() === subscription.planName.toLowerCase() &&
-            isPlanEligible(p, infoData),
-        ) ?? active.find((p) => isPlanEligible(p, infoData));
-      setSelectedPlanId(current?.id ?? "");
+      // ✅ LOCKED to current plan. Primary match: by plan name.
+      //    Fallback only for edge cases where the plan name doesn't match anything
+      //    (e.g. plan renamed/disabled) — pick first eligible so the user can still renew.
+      const currentByName = active.find(
+        (p) =>
+          subscription?.planName &&
+          p.name.toLowerCase() === subscription.planName.toLowerCase(),
+      );
+      const fallback = active.find((p) => isPlanEligible(p, infoData));
+      const chosen = currentByName ?? fallback;
+      setSelectedPlanId(chosen?.id ?? "");
     } catch (err) {
       setError(err.message || t.renew.loadError);
     } finally {
@@ -377,28 +353,7 @@ export default function RenewPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* LEFT */}
         <div className="space-y-6">
-          {currentPlan && (
-            <section className="rounded-xl border border-teal-700/20 bg-teal-50/50 p-5 dark:border-teal-400/20 dark:bg-teal-900/10">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                {t.renew.yourPlanNow}
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-lg font-semibold">{currentPlan.name}</p>
-                <span className="rounded-full bg-teal-700 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-teal-500">
-                  {t.renew.current}
-                </span>
-              </div>
-              {effectiveExpiry && (
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {t.renew.currentExpiry}:{" "}
-                  <span className="font-medium">
-                    {effectiveExpiry.toLocaleDateString()}
-                  </span>
-                </p>
-              )}
-            </section>
-          )}
-
+          {/* ✅ Plan — LOCKED to current */}
           <section className="rounded-xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0F1C2E]">
             <h2 className="mb-4 text-base font-semibold">
               {t.renew.choosePlan}
@@ -408,88 +363,57 @@ export default function RenewPage() {
               <div className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
                 {t.renew.loadingPlans}
               </div>
-            ) : plans.length === 0 ? (
-              <div className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+            ) : !selectedPlan ? (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-300">
                 {t.renew.noPlans}
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {plans.map((plan) => {
-                  const active = plan.id === selectedPlanId;
-                  const isCurrent = currentPlan && currentPlan.id === plan.id;
-                  const price = plan.price_monthly;
-                  const ineligible = !isPlanEligible(plan, info);
-                  const reason = ineligible
-                    ? ineligibilityReason(plan, info, t)
-                    : null;
+              <div className="rounded-lg border border-teal-700 bg-teal-50 p-4 dark:border-teal-400 dark:bg-teal-900/20">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-base font-semibold">{selectedPlan.name}</p>
+                  {currentPlan && currentPlan.id === selectedPlan.id && (
+                    <span className="rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-medium text-white dark:bg-teal-500">
+                      {t.renew.current}
+                    </span>
+                  )}
+                </div>
 
-                  return (
-                    <button
-                      key={plan.id}
-                      type="button"
-                      disabled={ineligible}
-                      onClick={() => !ineligible && setSelectedPlanId(plan.id)}
-                      title={reason || undefined}
-                      className={`relative rounded-lg border p-4 text-start transition-colors ${
-                        ineligible
-                          ? "cursor-not-allowed border-black/10 bg-gray-50 opacity-60 dark:border-white/10 dark:bg-gray-900"
-                          : active
-                            ? "border-teal-700 bg-teal-50 dark:border-teal-400 dark:bg-teal-900/20"
-                            : "border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p
-                          className={`text-sm font-semibold ${
-                            ineligible ? "text-gray-400 dark:text-gray-500" : ""
-                          }`}
-                        >
-                          {plan.name}
-                        </p>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          {isCurrent && (
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-                              {t.renew.current}
-                            </span>
-                          )}
-                          {active && !ineligible && (
-                            <span className="rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-medium text-white dark:bg-teal-500">
-                              {t.renew.selected}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {isNil(selectedPlan.price_monthly)
+                    ? t.renew.customPricing
+                    : `$${Number(selectedPlan.price_monthly).toLocaleString()} ${t.renew.perMonthShort}`}
+                </p>
 
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        {isNil(price)
-                          ? t.renew.customPricing
-                          : `$${Number(price).toLocaleString()} ${t.renew.perMonthShort}`}
-                      </p>
+                {!isNil(selectedPlan.max_branches) && (
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    {fill(t.renew.upToBranches, {
+                      count: selectedPlan.max_branches,
+                    })}
+                  </p>
+                )}
 
-                      {!isNil(plan.max_branches) && (
-                        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                          {fill(t.renew.upToBranches, {
-                            count: plan.max_branches,
-                          })}
-                        </p>
-                      )}
+                {effectiveExpiry && (
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    {t.renew.currentExpiry}:{" "}
+                    <span className="font-medium">
+                      {effectiveExpiry.toLocaleDateString()}
+                    </span>
+                  </p>
+                )}
 
-                      {ineligible && (
-                        <p className="mt-2 text-[11px] font-medium text-red-600 dark:text-red-400">
-                          {reason}
-                        </p>
-                      )}
-                    </button>
-                  );
-                })}
+                <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+                  {t.renew.planLockedNote ||
+                    "You're renewing your current plan. Plan changes aren't available here — contact support to switch."}
+                </p>
               </div>
             )}
           </section>
 
+          {/* ✅ Duration — now includes 1 month */}
           <section className="rounded-xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0F1C2E]">
             <h2 className="mb-4 text-base font-semibold">{t.renew.duration}</h2>
 
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {DURATIONS.map((d) => {
                 const active = d.months === months;
                 return (
@@ -503,9 +427,14 @@ export default function RenewPage() {
                         : "border-black/10 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"
                     }`}
                   >
-                    <p className="text-sm font-semibold">{t.renew[d.key]}</p>
+                    <p className="text-sm font-semibold">
+                      {t.renew[d.key] ||
+                        `${d.months} month${d.months === 1 ? "" : "s"}`}
+                    </p>
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                      {t.renew[`${d.key}Hint`]}
+                      {t.renew[`${d.key}Hint`] ||
+                        t.renew[`d${d.months}Hint`] ||
+                        ""}
                     </p>
                   </button>
                 );
@@ -619,7 +548,7 @@ export default function RenewPage() {
                     : t.renew.payWithHesabPay}
                 </span>
 
-                <span className="flex w-full items-center justify-center gap-3  border-white/20 ">
+                <span className="flex w-full items-center justify-center gap-3 border-white/20">
                   <AfPayIcon className="h-5 w-8 shrink-0" />
                   <VisaIcon className="h-5 w-8 shrink-0" />
                   <MastercardIcon className="h-5 w-8 shrink-0" />
