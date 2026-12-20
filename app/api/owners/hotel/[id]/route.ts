@@ -23,6 +23,13 @@ function serialize(h: any) {
     logo_url: h.logo_url,
     is_online: h.is_online,
     delivery_type: h.delivery_type ?? "none",
+
+    // ✅ NEW
+    max_delivery_distance:
+      h.max_delivery_distance != null ? Number(h.max_delivery_distance) : null,
+    min_order_amount:
+      h.min_order_amount != null ? Number(h.min_order_amount) : null,
+
     verification_status: h.verification_status,
     subscription_status: h.subscription_status,
     subscription_expires_at: h.subscription_expires_at,
@@ -36,7 +43,6 @@ function serialize(h: any) {
           max_branches: plan.max_branches,
           max_pos_devices: plan.max_pos_devices,
           price_monthly: Number(plan.price_monthly),
-        
           features: plan.features ?? {},
         }
       : null,
@@ -94,6 +100,7 @@ export async function PATCH(
   }
 
   const hotelData: Record<string, unknown> = {};
+
   if (typeof body.name === "string") {
     const name = body.name.trim();
     if (!name)
@@ -103,6 +110,7 @@ export async function PATCH(
       );
     hotelData.name = name;
   }
+
   if (body.logo_url !== undefined)
     hotelData.logo_url =
       typeof body.logo_url === "string" && body.logo_url.trim()
@@ -112,14 +120,56 @@ export async function PATCH(
   if (body.delivery_type !== undefined) {
     if (!isDeliveryType(body.delivery_type)) {
       return NextResponse.json(
-        {
-          error:
-            "Invalid delivery_type. Allowed: none | paid | free | both.",
-        },
+        { error: "Invalid delivery_type. Allowed: none | free | paid." },
         { status: 400 },
       );
     }
     hotelData.delivery_type = body.delivery_type;
+  }
+
+  // ✅ NEW: max_delivery_distance
+  if (body.max_delivery_distance !== undefined) {
+    if (
+      body.max_delivery_distance === null ||
+      body.max_delivery_distance === ""
+    ) {
+      return NextResponse.json(
+        { error: "max_delivery_distance cannot be empty" },
+        { status: 400 },
+      );
+    }
+    const v = Number(body.max_delivery_distance);
+    if (!Number.isFinite(v) || v < 0) {
+      return NextResponse.json(
+        { error: "Invalid max_delivery_distance (must be a number ≥ 0)" },
+        { status: 400 },
+      );
+    }
+    if (v > 1000) {
+      return NextResponse.json(
+        { error: "max_delivery_distance is too large (max 1000)" },
+        { status: 400 },
+      );
+    }
+    hotelData.max_delivery_distance = v;
+  }
+
+  // ✅ NEW: min_order_amount
+  if (body.min_order_amount !== undefined) {
+    if (body.min_order_amount === null || body.min_order_amount === "") {
+      return NextResponse.json(
+        { error: "min_order_amount cannot be empty" },
+        { status: 400 },
+      );
+    }
+    const v = Number(body.min_order_amount);
+    if (!Number.isFinite(v) || v < 0) {
+      return NextResponse.json(
+        { error: "Invalid min_order_amount (must be a number ≥ 0)" },
+        { status: 400 },
+      );
+    }
+    hotelData.min_order_amount = v;
   }
 
   const ownerData: Record<string, unknown> = {};

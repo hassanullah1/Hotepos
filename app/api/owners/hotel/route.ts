@@ -91,6 +91,17 @@ export async function GET(request: Request) {
         slug: hotel.slug,
         logo_url: hotel.logo_url,
         delivery_type: hotel.delivery_type ?? "none",
+
+        // ✅ NEW
+        max_delivery_distance:
+          hotel.max_delivery_distance != null
+            ? Number(hotel.max_delivery_distance)
+            : null,
+        min_order_amount:
+          hotel.min_order_amount != null
+            ? Number(hotel.min_order_amount)
+            : null,
+
         subscription_plan: hotel.subscription_plans,
         subscription_status: hotel.subscription_status,
         subscription_expires_at: hotel.subscription_expires_at,

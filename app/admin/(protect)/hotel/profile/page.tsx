@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -26,6 +26,7 @@ import {
   GitBranch,
   Wallet,
   QrCode,
+  Upload,
 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { useAdminPreferences } from "@/providers/AdminPreferencesProvider";
@@ -93,6 +94,7 @@ export default function HotelProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [hotel, setHotel] = useState<any>(null);
@@ -100,12 +102,16 @@ export default function HotelProfilePage() {
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
 
+  const logoFileRef = useRef<HTMLInputElement>(null);
+
   const [form, setForm] = useState({
     name: "",
     logo_url: "",
     address: "",
     hesabpay_account_number: "",
     delivery_type: "none",
+    max_delivery_distance: "10",
+    min_order_amount: "200",
   });
 
   const hesabpayError = useMemo(
@@ -115,14 +121,51 @@ export default function HotelProfilePage() {
   const hesabpayValid =
     form.hesabpay_account_number.length === 0 || hesabpayError === "";
 
+  const maxDistanceError = useMemo(() => {
+    const v = form.max_delivery_distance.trim();
+    if (v === "") return "";
+    const n = Number(v);
+    if (!Number.isFinite(n))
+      return t.hotel?.maxDistanceInvalid || "Enter a valid number.";
+    if (n < 0) return t.hotel?.maxDistanceNegative || "Must be 0 or more.";
+    if (n > 1000)
+      return t.hotel?.maxDistanceTooLarge || "Too large (max 1000).";
+    return "";
+  }, [form.max_delivery_distance, t]);
+
+  const minOrderError = useMemo(() => {
+    const v = form.min_order_amount.trim();
+    if (v === "") return "";
+    const n = Number(v);
+    if (!Number.isFinite(n))
+      return t.hotel?.minOrderInvalid || "Enter a valid number.";
+    if (n < 0) return t.hotel?.minOrderNegative || "Must be 0 or more.";
+    return "";
+  }, [form.min_order_amount, t]);
+
+  const deliveryFieldsValid = maxDistanceError === "" && minOrderError === "";
+
   const dirty = useMemo(() => {
     if (!hotel) return false;
+
+    const formNum = (v: string, fallback: number) => {
+      const n = Number(v);
+      return Number.isFinite(n) && v.trim() !== "" ? n : fallback;
+    };
+
+    const nMaxDist = formNum(form.max_delivery_distance, 10);
+    const nMinOrder = formNum(form.min_order_amount, 200);
+    const hMaxDist = Number(hotel.max_delivery_distance ?? 10);
+    const hMinOrder = Number(hotel.min_order_amount ?? 200);
+
     return (
       form.name !== (hotel.name || "") ||
       form.logo_url !== (hotel.logo_url || "") ||
       form.address !== (hotel.address || "") ||
       form.hesabpay_account_number !== (hotel.hesabpay_account_number || "") ||
-      form.delivery_type !== (hotel.delivery_type || "none")
+      form.delivery_type !== (hotel.delivery_type || "none") ||
+      nMaxDist !== hMaxDist ||
+      nMinOrder !== hMinOrder
     );
   }, [form, hotel]);
 
@@ -192,6 +235,12 @@ export default function HotelProfilePage() {
           address: h.address || "",
           hesabpay_account_number: h.hesabpay_account_number || "",
           delivery_type: h.delivery_type || "none",
+          max_delivery_distance:
+            h.max_delivery_distance != null
+              ? String(h.max_delivery_distance)
+              : "10",
+          min_order_amount:
+            h.min_order_amount != null ? String(h.min_order_amount) : "200",
         });
 
         try {
@@ -205,7 +254,7 @@ export default function HotelProfilePage() {
             }
           }
         } catch {
-          /* non-fatal — QR section just won't render */
+          /* non-fatal */
         }
       }
     } catch (err: any) {
@@ -220,6 +269,90 @@ export default function HotelProfilePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* ✅ logo upload — raw fetch + Bearer token, matches menu-image-upload */
+  async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError("");
+
+    const MAX_SIZE = 1 * 1024 * 1024; // 1 MB — matches server limit
+    if (file.size > MAX_SIZE) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setError(
+        t.hotel?.logoTooLarge ||
+          `Image is too large (${sizeMB} MB). Maximum allowed size is 1 MB.`,
+      );
+      if (logoFileRef.current) logoFileRef.current.value = "";
+      return;
+    }
+
+    const ALLOWED = [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+      "image/heic",
+      "image/heif",
+    ];
+    if (!ALLOWED.includes(file.type)) {
+      setError(
+        t.hotel?.logoBadType ||
+          "Invalid file type. Please choose a JPG, PNG, WEBP or GIF image.",
+      );
+      if (logoFileRef.current) logoFileRef.current.value = "";
+      return;
+    }
+
+    setUploadingLogo(true);
+    setError("");
+    setSuccess("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch("/api/owners/hotel-logo-upload", {
+        method: "POST",
+        body: fd,
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (handle401(res)) return;
+
+      let data: any = null;
+      const text = await res.text();
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        /* ignore */
+      }
+
+      if (!res.ok) {
+        setError(data?.error || `Upload failed (status ${res.status})`);
+        return;
+      }
+
+      if (!data?.url) {
+        setError("Upload succeeded but no URL was returned.");
+        return;
+      }
+
+      setForm((prev) => ({ ...prev, logo_url: data.url }));
+      setSuccess(
+        t.hotel?.logoUploaded || "Logo uploaded. Don't forget to save.",
+      );
+      setTimeout(() => setSuccess(""), 3000);
+    } catch (err: any) {
+      setError(err.message || "Failed to upload logo");
+    } finally {
+      setUploadingLogo(false);
+      if (logoFileRef.current) logoFileRef.current.value = "";
+    }
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!hotel) return;
@@ -229,6 +362,21 @@ export default function HotelProfilePage() {
       setError(hpErr);
       return;
     }
+    if (maxDistanceError) {
+      setError(maxDistanceError);
+      return;
+    }
+    if (minOrderError) {
+      setError(minOrderError);
+      return;
+    }
+
+    const nMaxDist =
+      form.max_delivery_distance.trim() === ""
+        ? 10
+        : Number(form.max_delivery_distance);
+    const nMinOrder =
+      form.min_order_amount.trim() === "" ? 200 : Number(form.min_order_amount);
 
     setSaving(true);
     setError("");
@@ -236,7 +384,11 @@ export default function HotelProfilePage() {
     try {
       const res = await fetchWithAuth(`/api/owners/hotel/${hotel.id}`, {
         method: "PATCH",
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          max_delivery_distance: nMaxDist,
+          min_order_amount: nMinOrder,
+        }),
       });
       if (handle401(res)) return;
       const data = await res.json();
@@ -405,19 +557,57 @@ export default function HotelProfilePage() {
                     />
                   </Field>
 
+                  {/* Logo field with Upload button */}
                   <Field
-                    label={t.hotel?.logoUrl || "Logo URL"}
-                    hint={t.hotel?.logoHint || "Paste a public image URL."}
+                    label={t.hotel?.logoUrl || "Logo"}
+                    hint={
+                      t.hotel?.logoHint ||
+                      "Upload an image (max 1 MB) or paste a URL."
+                    }
                   >
-                    <input
-                      value={form.logo_url}
-                      onChange={(e) =>
-                        setForm({ ...form, logo_url: e.target.value })
-                      }
-                      placeholder="https://…"
-                      dir="ltr"
-                      className={`${inputBase} ${inputOk}`}
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        value={form.logo_url}
+                        onChange={(e) =>
+                          setForm({ ...form, logo_url: e.target.value })
+                        }
+                        placeholder="https://…"
+                        dir="ltr"
+                        className={`${inputBase} ${inputOk} flex-1 min-w-0`}
+                      />
+
+                      <input
+                        ref={logoFileRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+                        className="hidden"
+                        onChange={handleLogoFileChange}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => logoFileRef.current?.click()}
+                        disabled={uploadingLogo}
+                        title={
+                          t.hotel?.uploadLogo || "Upload logo from computer"
+                        }
+                        aria-label={
+                          t.hotel?.uploadLogo || "Upload logo from computer"
+                        }
+                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
+                      >
+                        {uploadingLogo ? (
+                          <RefreshCw className="h-3.5 w-3.5 motion-safe:animate-spin" />
+                        ) : (
+                          <Upload className="h-3.5 w-3.5" />
+                        )}
+                        <span className="hidden sm:inline">
+                          {uploadingLogo
+                            ? t.hotel?.uploading || "Uploading…"
+                            : t.hotel?.upload || "Upload"}
+                        </span>
+                      </button>
+                    </div>
                   </Field>
                 </div>
 
@@ -462,7 +652,9 @@ export default function HotelProfilePage() {
                     }
                     error={hesabpayError}
                   >
-                    <div className="relative">
+                    {/* ✅ dir="ltr" wrapper — keeps padding + check icon aligned
+                        even on RTL pages */}
+                    <div className="relative" dir="ltr">
                       <input
                         value={form.hesabpay_account_number}
                         onChange={(e) => {
@@ -579,6 +771,87 @@ export default function HotelProfilePage() {
                       );
                     })}
                   </div>
+
+                  {form.delivery_type !== "none" && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                      {/* ✅ km suffix — dir="ltr" wrapper */}
+                      <Field
+                        label={
+                          <span className="inline-flex items-center gap-1.5">
+                            <Truck className="h-3.5 w-3.5" />
+                            {t.hotel?.maxDeliveryDistance ||
+                              "Max delivery distance"}
+                          </span>
+                        }
+                        hint={
+                          t.hotel?.maxDeliveryDistanceHint ||
+                          "How far you're willing to deliver from the hotel."
+                        }
+                        error={maxDistanceError}
+                      >
+                        <div className="relative" dir="ltr">
+                          <input
+                            type="number"
+                            min={0}
+                            step={0.5}
+                            value={form.max_delivery_distance}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                max_delivery_distance: e.target.value,
+                              })
+                            }
+                            dir="ltr"
+                            aria-invalid={!!maxDistanceError}
+                            className={`${inputBase} pe-14 ${
+                              maxDistanceError ? inputBad : inputOk
+                            }`}
+                          />
+                          <span className="absolute inset-y-0 end-3 flex items-center text-xs font-medium text-teal-700/70 dark:text-teal-300/70 pointer-events-none">
+                            km
+                          </span>
+                        </div>
+                      </Field>
+
+                      {/* ✅ AFN suffix — dir="ltr" wrapper */}
+                      <Field
+                        label={
+                          <span className="inline-flex items-center gap-1.5">
+                            <Banknote className="h-3.5 w-3.5" />
+                            {t.hotel?.minOrderAmount || "Minimum order amount"}
+                          </span>
+                        }
+                        hint={
+                          t.hotel?.minOrderAmountHint ||
+                          "Smallest order total you'll accept."
+                        }
+                        error={minOrderError}
+                      >
+                        <div className="relative" dir="ltr">
+                          <input
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={form.min_order_amount}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                min_order_amount: e.target.value,
+                              })
+                            }
+                            dir="ltr"
+                            aria-invalid={!!minOrderError}
+                            className={`${inputBase} pe-16 ${
+                              minOrderError ? inputBad : inputOk
+                            }`}
+                          />
+                          <span className="absolute inset-y-0 end-3 flex items-center text-xs font-medium text-teal-700/70 dark:text-teal-300/70 pointer-events-none">
+                            {t.common?.currency || "AFN"}
+                          </span>
+                        </div>
+                      </Field>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -603,12 +876,18 @@ export default function HotelProfilePage() {
 
                 <button
                   type="submit"
-                  disabled={saving || !hesabpayValid || !dirty}
+                  disabled={
+                    saving || !hesabpayValid || !deliveryFieldsValid || !dirty
+                  }
                   title={
                     !hesabpayValid
                       ? hesabpayError ||
                         "Please enter a valid HesabPay number (07XXXXXXXX)."
-                      : undefined
+                      : !deliveryFieldsValid
+                        ? maxDistanceError ||
+                          minOrderError ||
+                          "Please fix delivery settings."
+                        : undefined
                   }
                   className="inline-flex items-center gap-2 px-6 py-2.5 text-sm rounded-full bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-md shadow-teal-600/25 transition disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
                 >
@@ -703,6 +982,20 @@ export default function HotelProfilePage() {
                     <Truck className="h-3 w-3" />
                     {deliveryLabel(form.delivery_type, t)}
                   </span>
+
+                  {form.delivery_type !== "none" && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-200 ring-1 ring-teal-100 dark:ring-teal-800">
+                        <Truck className="h-3 w-3" />
+                        {form.max_delivery_distance || "10"} km
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-200 ring-1 ring-teal-100 dark:ring-teal-800">
+                        <Banknote className="h-3 w-3" />
+                        {t.hotel?.minOrderShort || "Min"}{" "}
+                        {form.min_order_amount || "200"}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

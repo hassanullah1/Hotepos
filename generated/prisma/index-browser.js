@@ -235,6 +235,8 @@ exports.Prisma.HotelsScalarFieldEnum = {
   subscription_expires_at: 'subscription_expires_at',
   is_online: 'is_online',
   business_type_id: 'business_type_id',
+  max_delivery_distance: 'max_delivery_distance',
+  min_order_amount: 'min_order_amount',
   delivery_type: 'delivery_type',
   created_at: 'created_at',
   updated_at: 'updated_at',

@@ -19669,8 +19669,20 @@ export namespace Prisma {
 
   export type AggregateHotels = {
     _count: HotelsCountAggregateOutputType | null
+    _avg: HotelsAvgAggregateOutputType | null
+    _sum: HotelsSumAggregateOutputType | null
     _min: HotelsMinAggregateOutputType | null
     _max: HotelsMaxAggregateOutputType | null
+  }
+
+  export type HotelsAvgAggregateOutputType = {
+    max_delivery_distance: Decimal | null
+    min_order_amount: Decimal | null
+  }
+
+  export type HotelsSumAggregateOutputType = {
+    max_delivery_distance: Decimal | null
+    min_order_amount: Decimal | null
   }
 
   export type HotelsMinAggregateOutputType = {
@@ -19683,6 +19695,8 @@ export namespace Prisma {
     subscription_expires_at: Date | null
     is_online: boolean | null
     business_type_id: string | null
+    max_delivery_distance: Decimal | null
+    min_order_amount: Decimal | null
     delivery_type: string | null
     created_at: Date | null
     updated_at: Date | null
@@ -19699,6 +19713,8 @@ export namespace Prisma {
     subscription_expires_at: Date | null
     is_online: boolean | null
     business_type_id: string | null
+    max_delivery_distance: Decimal | null
+    min_order_amount: Decimal | null
     delivery_type: string | null
     created_at: Date | null
     updated_at: Date | null
@@ -19715,6 +19731,8 @@ export namespace Prisma {
     subscription_expires_at: number
     is_online: number
     business_type_id: number
+    max_delivery_distance: number
+    min_order_amount: number
     delivery_type: number
     created_at: number
     updated_at: number
@@ -19722,6 +19740,16 @@ export namespace Prisma {
     _all: number
   }
 
+
+  export type HotelsAvgAggregateInputType = {
+    max_delivery_distance?: true
+    min_order_amount?: true
+  }
+
+  export type HotelsSumAggregateInputType = {
+    max_delivery_distance?: true
+    min_order_amount?: true
+  }
 
   export type HotelsMinAggregateInputType = {
     id?: true
@@ -19733,6 +19761,8 @@ export namespace Prisma {
     subscription_expires_at?: true
     is_online?: true
     business_type_id?: true
+    max_delivery_distance?: true
+    min_order_amount?: true
     delivery_type?: true
     created_at?: true
     updated_at?: true
@@ -19749,6 +19779,8 @@ export namespace Prisma {
     subscription_expires_at?: true
     is_online?: true
     business_type_id?: true
+    max_delivery_distance?: true
+    min_order_amount?: true
     delivery_type?: true
     created_at?: true
     updated_at?: true
@@ -19765,6 +19797,8 @@ export namespace Prisma {
     subscription_expires_at?: true
     is_online?: true
     business_type_id?: true
+    max_delivery_distance?: true
+    min_order_amount?: true
     delivery_type?: true
     created_at?: true
     updated_at?: true
@@ -19810,6 +19844,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: HotelsAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: HotelsSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: HotelsMinAggregateInputType
@@ -19840,6 +19886,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: HotelsCountAggregateInputType | true
+    _avg?: HotelsAvgAggregateInputType
+    _sum?: HotelsSumAggregateInputType
     _min?: HotelsMinAggregateInputType
     _max?: HotelsMaxAggregateInputType
   }
@@ -19854,11 +19902,15 @@ export namespace Prisma {
     subscription_expires_at: Date | null
     is_online: boolean
     business_type_id: string | null
+    max_delivery_distance: Decimal
+    min_order_amount: Decimal
     delivery_type: string
     created_at: Date | null
     updated_at: Date | null
     verification_status: string
     _count: HotelsCountAggregateOutputType | null
+    _avg: HotelsAvgAggregateOutputType | null
+    _sum: HotelsSumAggregateOutputType | null
     _min: HotelsMinAggregateOutputType | null
     _max: HotelsMaxAggregateOutputType | null
   }
@@ -19887,6 +19939,8 @@ export namespace Prisma {
     subscription_expires_at?: boolean
     is_online?: boolean
     business_type_id?: boolean
+    max_delivery_distance?: boolean
+    min_order_amount?: boolean
     delivery_type?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -19913,6 +19967,8 @@ export namespace Prisma {
     subscription_expires_at?: boolean
     is_online?: boolean
     business_type_id?: boolean
+    max_delivery_distance?: boolean
+    min_order_amount?: boolean
     delivery_type?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -19931,6 +19987,8 @@ export namespace Prisma {
     subscription_expires_at?: boolean
     is_online?: boolean
     business_type_id?: boolean
+    max_delivery_distance?: boolean
+    min_order_amount?: boolean
     delivery_type?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -19949,13 +20007,15 @@ export namespace Prisma {
     subscription_expires_at?: boolean
     is_online?: boolean
     business_type_id?: boolean
+    max_delivery_distance?: boolean
+    min_order_amount?: boolean
     delivery_type?: boolean
     created_at?: boolean
     updated_at?: boolean
     verification_status?: boolean
   }
 
-  export type hotelsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "logo_url" | "subscription_plan_id" | "subscription_status" | "subscription_expires_at" | "is_online" | "business_type_id" | "delivery_type" | "created_at" | "updated_at" | "verification_status", ExtArgs["result"]["hotels"]>
+  export type hotelsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "logo_url" | "subscription_plan_id" | "subscription_status" | "subscription_expires_at" | "is_online" | "business_type_id" | "max_delivery_distance" | "min_order_amount" | "delivery_type" | "created_at" | "updated_at" | "verification_status", ExtArgs["result"]["hotels"]>
   export type hotelsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     business_type?: boolean | hotels$business_typeArgs<ExtArgs>
     subscription_plans?: boolean | hotels$subscription_plansArgs<ExtArgs>
@@ -20000,6 +20060,8 @@ export namespace Prisma {
       subscription_expires_at: Date | null
       is_online: boolean
       business_type_id: string | null
+      max_delivery_distance: Prisma.Decimal
+      min_order_amount: Prisma.Decimal
       delivery_type: string
       created_at: Date | null
       updated_at: Date | null
@@ -20445,6 +20507,8 @@ export namespace Prisma {
     readonly subscription_expires_at: FieldRef<"hotels", 'DateTime'>
     readonly is_online: FieldRef<"hotels", 'Boolean'>
     readonly business_type_id: FieldRef<"hotels", 'String'>
+    readonly max_delivery_distance: FieldRef<"hotels", 'Decimal'>
+    readonly min_order_amount: FieldRef<"hotels", 'Decimal'>
     readonly delivery_type: FieldRef<"hotels", 'String'>
     readonly created_at: FieldRef<"hotels", 'DateTime'>
     readonly updated_at: FieldRef<"hotels", 'DateTime'>
@@ -82122,6 +82186,8 @@ export namespace Prisma {
     subscription_expires_at: 'subscription_expires_at',
     is_online: 'is_online',
     business_type_id: 'business_type_id',
+    max_delivery_distance: 'max_delivery_distance',
+    min_order_amount: 'min_order_amount',
     delivery_type: 'delivery_type',
     created_at: 'created_at',
     updated_at: 'updated_at',
@@ -83802,6 +83868,8 @@ export namespace Prisma {
     subscription_expires_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
     is_online?: BoolFilter<"hotels"> | boolean
     business_type_id?: UuidNullableFilter<"hotels"> | string | null
+    max_delivery_distance?: DecimalFilter<"hotels"> | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFilter<"hotels"> | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFilter<"hotels"> | string
     created_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
@@ -83827,6 +83895,8 @@ export namespace Prisma {
     subscription_expires_at?: SortOrderInput | SortOrder
     is_online?: SortOrder
     business_type_id?: SortOrderInput | SortOrder
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
     delivery_type?: SortOrder
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
@@ -83855,6 +83925,8 @@ export namespace Prisma {
     subscription_expires_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
     is_online?: BoolFilter<"hotels"> | boolean
     business_type_id?: UuidNullableFilter<"hotels"> | string | null
+    max_delivery_distance?: DecimalFilter<"hotels"> | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFilter<"hotels"> | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFilter<"hotels"> | string
     created_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
@@ -83880,13 +83952,17 @@ export namespace Prisma {
     subscription_expires_at?: SortOrderInput | SortOrder
     is_online?: SortOrder
     business_type_id?: SortOrderInput | SortOrder
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
     delivery_type?: SortOrder
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
     verification_status?: SortOrder
     _count?: hotelsCountOrderByAggregateInput
+    _avg?: hotelsAvgOrderByAggregateInput
     _max?: hotelsMaxOrderByAggregateInput
     _min?: hotelsMinOrderByAggregateInput
+    _sum?: hotelsSumOrderByAggregateInput
   }
 
   export type hotelsScalarWhereWithAggregatesInput = {
@@ -83902,6 +83978,8 @@ export namespace Prisma {
     subscription_expires_at?: DateTimeNullableWithAggregatesFilter<"hotels"> | Date | string | null
     is_online?: BoolWithAggregatesFilter<"hotels"> | boolean
     business_type_id?: UuidNullableWithAggregatesFilter<"hotels"> | string | null
+    max_delivery_distance?: DecimalWithAggregatesFilter<"hotels"> | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalWithAggregatesFilter<"hotels"> | Decimal | DecimalJsLike | number | string
     delivery_type?: StringWithAggregatesFilter<"hotels"> | string
     created_at?: DateTimeNullableWithAggregatesFilter<"hotels"> | Date | string | null
     updated_at?: DateTimeNullableWithAggregatesFilter<"hotels"> | Date | string | null
@@ -88987,6 +89065,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -89012,6 +89092,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -89033,6 +89115,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89058,6 +89142,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89081,6 +89167,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -89095,6 +89183,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89111,6 +89201,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -94507,10 +94599,17 @@ export namespace Prisma {
     subscription_expires_at?: SortOrder
     is_online?: SortOrder
     business_type_id?: SortOrder
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
     delivery_type?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     verification_status?: SortOrder
+  }
+
+  export type hotelsAvgOrderByAggregateInput = {
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
   }
 
   export type hotelsMaxOrderByAggregateInput = {
@@ -94523,6 +94622,8 @@ export namespace Prisma {
     subscription_expires_at?: SortOrder
     is_online?: SortOrder
     business_type_id?: SortOrder
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
     delivery_type?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -94539,10 +94640,17 @@ export namespace Prisma {
     subscription_expires_at?: SortOrder
     is_online?: SortOrder
     business_type_id?: SortOrder
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
     delivery_type?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     verification_status?: SortOrder
+  }
+
+  export type hotelsSumOrderByAggregateInput = {
+    max_delivery_distance?: SortOrder
+    min_order_amount?: SortOrder
   }
 
   export type UsersScalarRelationFilter = {
@@ -105613,6 +105721,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -105636,6 +105746,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -105732,6 +105844,8 @@ export namespace Prisma {
     subscription_expires_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
     is_online?: BoolFilter<"hotels"> | boolean
     business_type_id?: UuidNullableFilter<"hotels"> | string | null
+    max_delivery_distance?: DecimalFilter<"hotels"> | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFilter<"hotels"> | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFilter<"hotels"> | string
     created_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"hotels"> | Date | string | null
@@ -106508,6 +106622,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -106532,6 +106648,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -106655,6 +106773,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -106679,6 +106799,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -106833,6 +106955,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -106856,6 +106980,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -107375,6 +107501,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -107399,6 +107527,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -108232,6 +108362,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -108256,6 +108388,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -108827,6 +108961,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -108851,6 +108987,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -108986,6 +109124,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -109010,6 +109150,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -109030,6 +109172,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -109054,6 +109198,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -109276,6 +109422,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -109300,6 +109448,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -110437,6 +110587,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -110461,6 +110613,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -110600,6 +110754,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -110624,6 +110780,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -110738,6 +110896,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -110762,6 +110922,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -111017,6 +111179,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -111041,6 +111205,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -118920,6 +119086,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -118944,6 +119112,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -119030,6 +119200,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -119054,6 +119226,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124313,6 +124487,8 @@ export namespace Prisma {
     subscription_status?: string | null
     subscription_expires_at?: Date | string | null
     is_online?: boolean
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -124344,6 +124520,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124367,6 +124545,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124389,6 +124569,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124845,6 +125027,8 @@ export namespace Prisma {
     subscription_expires_at?: Date | string | null
     is_online?: boolean
     business_type_id?: string | null
+    max_delivery_distance?: Decimal | DecimalJsLike | number | string
+    min_order_amount?: Decimal | DecimalJsLike | number | string
     delivery_type?: string
     created_at?: Date | string | null
     updated_at?: Date | string | null
@@ -124894,6 +125078,8 @@ export namespace Prisma {
     subscription_status?: NullableStringFieldUpdateOperationsInput | string | null
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124917,6 +125103,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124939,6 +125127,8 @@ export namespace Prisma {
     subscription_expires_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     is_online?: BoolFieldUpdateOperationsInput | boolean
     business_type_id?: NullableStringFieldUpdateOperationsInput | string | null
+    max_delivery_distance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    min_order_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     delivery_type?: StringFieldUpdateOperationsInput | string
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
