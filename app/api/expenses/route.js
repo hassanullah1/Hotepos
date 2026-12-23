@@ -1,7 +1,9 @@
+// app/api/expenses/route.js
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
 import { getExpenseScope, resolveBranchForScope } from "@/lib/expense-scope";
+import { buildExpenseWhere, isDay } from "@/lib/expense-filters";
 
 const EXPENSE_SELECT = {
   id: true,
@@ -62,58 +64,15 @@ export async function GET(request) {
   const scope = await getExpenseScope(user.id);
   if (!scope) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  console.log(scope);
+  const sp = new URL(request.url).searchParams;
+  const { where, error } = await buildExpenseWhere(scope, sp);
+  if (error) return NextResponse.json({ error }, { status: 400 });
 
-  const { searchParams } = new URL(request.url);
-  const hotelId = searchParams.get("hotel_id");
-  const branchId = searchParams.get("branch_id");
-  const status = searchParams.get("status");
-  const categoryId = searchParams.get("category_id");
-  const q = (searchParams.get("q") || "").trim();
-
-  let branchIds;
-  if (scope.role === "branch_manager") {
-    // Branch managers only ever see their own branch — hotel_id/branch_id
-    // query params from the client are ignored entirely.
-    branchIds = [scope.branchId];
-  } else {
-    if (!hotelId || !scope.hotelIds.includes(hotelId)) {
-      return NextResponse.json(
-        { error: "hotel_id is required" },
-        { status: 400 },
-      );
-    }
-    if (branchId) {
-      const branch = await prisma.branches.findUnique({
-        where: { id: branchId },
-      });
-      if (!branch || branch.hotel_id !== hotelId)
-        return NextResponse.json(
-          { error: "Invalid branch_id" },
-          { status: 400 },
-        );
-      branchIds = [branchId];
-    } else {
-      const branches = await prisma.branches.findMany({
-        where: { hotel_id: hotelId },
-        select: { id: true },
-      });
-      branchIds = branches.map((b) => b.id);
-    }
-  }
-
-  if (branchIds.length === 0) return NextResponse.json({ expenses: [] });
-
-  const where = { branch_id: { in: branchIds } };
-  if (status) where.status = status;
-  if (categoryId) where.category_id = categoryId;
-  if (q) {
-    where.OR = [
-      { title: { contains: q, mode: "insensitive" } },
-      { vendor_name: { contains: q, mode: "insensitive" } },
-      { description: { contains: q, mode: "insensitive" } },
-    ];
-  }
+  if (sp.get("status")) where.status = sp.get("status");
+  const range = {};
+  if (isDay(sp.get("from"))) range.gte = new Date(sp.get("from"));
+  if (isDay(sp.get("to"))) range.lte = new Date(sp.get("to"));
+  if (range.gte || range.lte) where.expense_date = range;
 
   const expenses = await prisma.expenses.findMany({
     where,
