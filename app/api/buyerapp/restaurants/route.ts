@@ -10,57 +10,11 @@ import {
   visibleHotel,
 } from "@/lib/discovery";
 
+const PAGE_SIZE = 15;
 const num = (v: unknown) => (v == null ? null : Number(v));
 
-// GET ?type=restaurant&q=&province=<id>&lat=&lng=&sort=all|top|orders|near
-export async function GET(req: Request) {
-  const sp = new URL(req.url).searchParams;
-  const type = sp.get("type") ?? "restaurant";
-  const q = sp.get("q")?.trim();
-  const province = sp.get("province");
-  const point = readPoint(sp);
-  const asked = sp.get("sort") ?? "all";
-  const sort =
-    asked === "top" || asked === "orders" || (asked === "near" && point)
-      ? asked
-      : "all";
-  const page = Math.max(1, Number(sp.get("page")) || 1);
-  const size = 50;
-  if (province && !isUuid(province))
-    return NextResponse.json({ error: "Bad province" }, { status: 400 });
-
-  const text = q ? { contains: q, mode: "insensitive" as const } : undefined;
-  const branches = await prisma.branches.findMany({
-    where: {
-      status: "active",
-      ...(province && { province_id: province }),
-      hotels: {
-        ...visibleHotel(),
-        ...(type !== "all" && type && { business_type: { key: type } }),
-      },
-      ...(text && {
-        OR: [{ name: text }, { city: text }, { hotels: { name: text } }],
-      }),
-    },
-    select: {
-      id: true,
-      name: true,
-      address: true,
-      city: true,
-      latitude: true,
-      longitude: true,
-      opening_time: true,
-      closing_time: true,
-      provinces: { select: { name: true } },
-      hotels: {
-        select: { id: true, name: true, logo_url: true, is_online: true },
-      },
-    },
-  });
-  const ratings = await branchRatings(branches.map((b) => b.id));
-
-  // Most ordered: live orders + older orders already moved to the weekly summaries
-  const ids = branches.map((b) => b.id);
+// Orders per branch: live orders + older orders moved to the weekly summaries
+async function countOrders(ids: string[]) {
   const orders = new Map<string, number>();
   const [live, old] = await Promise.all([
     prisma.orders.groupBy({
@@ -86,11 +40,82 @@ export async function GET(req: Request) {
         (o._sum.cancelled_count ?? 0) -
         (o._sum.rejected_count ?? 0),
     );
+  return orders;
+}
+
+// GET ?type=&q=&province=<id>&lat=&lng=&sort=all|top|orders|near&page=1&limit=15
+export async function GET(req: Request) {
+  const sp = new URL(req.url).searchParams;
+  const type = sp.get("type") ?? ""; // empty or "all" = every type
+  const q = sp.get("q")?.trim();
+  const province = sp.get("province");
+  const point = readPoint(sp);
+  const asked = sp.get("sort") ?? "all";
+  const sort =
+    asked === "top" || asked === "orders" || (asked === "near" && point)
+      ? asked
+      : "all";
+  const page = Math.max(1, Math.floor(Number(sp.get("page")) || 1));
+  const size = Math.min(
+    50,
+    Math.max(1, Math.floor(Number(sp.get("limit")) || PAGE_SIZE)),
+  );
+  if (province && !isUuid(province))
+    return NextResponse.json({ error: "Bad province" }, { status: 400 });
+
+  const text = q ? { contains: q, mode: "insensitive" as const } : undefined;
+  const branches = await prisma.branches.findMany({
+    where: {
+      status: "active",
+      ...(province && { province_id: province }),
+      hotels: {
+        ...visibleHotel(),
+        ...(type && type !== "all" && { business_type: { key: type } }),
+      },
+      ...(text && {
+        OR: [{ name: text }, { city: text }, { hotels: { name: text } }],
+      }),
+    },
+    orderBy: { id: "asc" },
+    select: {
+      id: true,
+      name: true,
+      address: true,
+      city: true,
+      latitude: true,
+      longitude: true,
+      opening_time: true,
+      closing_time: true,
+      provinces: { select: { name: true } },
+      hotels: {
+        select: {
+          id: true,
+          name: true,
+          logo_url: true,
+          is_online: true,
+          // Delivery rules of the restaurant
+          delivery_type: true,
+          min_order_amount: true,
+          max_delivery_distance: true,
+        },
+      },
+    },
+  });
+  const ratings = await branchRatings(branches.map((b) => b.id));
+
+  // Sorting by orders needs every count. Other sorts count only this page.
+  let orders =
+    sort === "orders"
+      ? await countOrders(branches.map((b) => b.id))
+      : new Map<string, number>();
 
   // One card per brand; its branches are grouped together
   const brands = new Map<string, typeof branches>();
-  for (const b of branches)
-    brands.set(b.hotels.id, [...(brands.get(b.hotels.id) ?? []), b]);
+  for (const b of branches) {
+    const group = brands.get(b.hotels.id);
+    if (group) group.push(b);
+    else brands.set(b.hotels.id, [b]);
+  }
 
   const list = [...brands.values()].map((group) => {
     const rated = group.map((b) => ({
@@ -120,6 +145,10 @@ export async function GET(req: Request) {
       opening_time: b.opening_time,
       closing_time: b.closing_time,
       distance_km: b.km,
+      // Delivery rules, so the cart can check them
+      delivery_type: b.hotels.delivery_type,
+      min_order_amount: num(b.hotels.min_order_amount),
+      max_delivery_distance: num(b.hotels.max_delivery_distance),
     });
 
     return {
@@ -127,6 +156,9 @@ export async function GET(req: Request) {
       name: main.hotels.name,
       logo_url: main.hotels.logo_url,
       is_online: main.hotels.is_online,
+      delivery_type: main.hotels.delivery_type,
+      min_order_amount: num(main.hotels.min_order_amount),
+      max_delivery_distance: num(main.hotels.max_delivery_distance),
       rating: average(sum, count),
       review_count: count,
       branch_count: rated.length,
@@ -138,23 +170,36 @@ export async function GET(req: Request) {
     };
   });
 
-  list.sort((a, b) =>
-    sort === "top"
-      ? b.score - a.score
-      : sort === "orders"
-        ? b.order_count - a.order_count
-        : sort === "near"
-          ? (a.branch.distance_km ?? Infinity) -
-            (b.branch.distance_km ?? Infinity)
-          : a.name.localeCompare(b.name),
+  // Ties are broken by name, then id, so pages never overlap
+  const distance = (r: (typeof list)[number]) =>
+    r.branch.distance_km ?? Number.MAX_SAFE_INTEGER;
+  list.sort(
+    (a, b) =>
+      (sort === "top"
+        ? b.score - a.score
+        : sort === "orders"
+          ? b.order_count - a.order_count
+          : sort === "near"
+            ? distance(a) - distance(b)
+            : 0) ||
+      a.name.localeCompare(b.name) ||
+      a.hotel_id.localeCompare(b.hotel_id),
   );
+
+  const items = list.slice((page - 1) * size, page * size);
+  if (sort !== "orders")
+    orders = await countOrders(
+      items.flatMap((r) => r.branches.map((b) => b.id)),
+    );
 
   return NextResponse.json({
     sort,
     page,
     total: list.length,
-    restaurants: list
-      .slice((page - 1) * size, page * size)
-      .map(({ score: _, ...r }) => r),
+    has_more: page * size < list.length,
+    restaurants: items.map(({ score: _, ...r }) => ({
+      ...r,
+      order_count: r.branches.reduce((n, b) => n + (orders.get(b.id) ?? 0), 0),
+    })),
   });
 }
