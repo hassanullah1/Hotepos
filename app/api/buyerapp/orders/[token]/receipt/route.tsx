@@ -110,115 +110,122 @@ function receiptHtml(data: string) {
   return `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Receipt</title>
+<title>Invoice</title>
 <style>
-  body{margin:0;padding:20px;background:#0d9488;font-family:sans-serif;text-align:center}
-  canvas{width:100%;max-width:380px;border-radius:24px;box-shadow:0 12px 32px #0005}
-  a{display:block;max-width:348px;margin:18px auto;padding:16px;border-radius:30px;background:#fff;color:#06423d;font-weight:bold;text-decoration:none}
+  body{margin:0;padding:16px;background:#e7e7e4;font-family:Arial,sans-serif;text-align:center}
+  canvas{width:100%;max-width:460px;box-shadow:0 6px 24px #0003}
+  a{display:block;max-width:428px;margin:16px auto;padding:16px;border-radius:10px;background:#111;color:#fff;font-weight:bold;text-decoration:none}
 </style>
-<canvas id="c" width="720" height="1000"></canvas>
-<a id="save">⬇ Download PNG</a>
+<canvas id="c" width="800" height="1100"></canvas>
+<a id="save">⬇ Download invoice</a>
 <script>
 const d = ${data};
 const c = document.getElementById('c');
 const g = c.getContext('2d');
-const money = n => n.toLocaleString('en-US') + ' AFN';
+const INK = '#161616', GREY = '#6b6b6b', RULE = '#d6d6d2', GREEN = '#127a46';
+const num = n => n.toLocaleString('en-US');
 
-function font(size, weight) { g.font = (weight || 'bold') + ' ' + size + 'px sans-serif'; }
-function text(t, x, y, size, color, align, weight) {
-  font(size, weight);
-  g.fillStyle = color;
-  g.textAlign = align || 'center';
+function font(size, bold) { g.font = (bold ? 'bold ' : '') + size + 'px Arial, sans-serif'; }
+function text(t, x, y, size, bold, color, align) {
+  font(size, bold);
+  g.fillStyle = color || INK;
+  g.textAlign = align || 'left';
   g.fillText(t, x, y);
 }
 // Writes long text on several lines and returns the next y
-function wrap(t, x, y, max, size, color, align) {
-  font(size);
+function wrap(t, x, y, max, size, bold, color) {
+  font(size, bold);
   let line = '';
   for (const word of String(t).split(' ')) {
     const next = line ? line + ' ' + word : word;
     if (line && g.measureText(next).width > max) {
-      text(line, x, y, size, color, align);
-      y += size * 1.35;
+      text(line, x, y, size, bold, color);
+      y += size * 1.4;
       line = word;
     } else line = next;
   }
-  text(line, x, y, size, color, align);
-  return y + size * 1.35;
+  text(line, x, y, size, bold, color);
+  return y + size * 1.4;
 }
-function circle(x, y, r, color) {
-  g.fillStyle = color;
-  g.beginPath();
-  g.arc(x, y, r, 0, Math.PI * 2);
-  g.fill();
+function rule(y, color, height, x) {
+  g.fillStyle = color || RULE;
+  g.fillRect(x || 50, y, 750 - (x || 50), height || 1);
 }
-function tear(y) {
-  g.setLineDash([12, 10]);
-  g.strokeStyle = '#cbd5d3';
-  g.lineWidth = 3;
-  g.beginPath(); g.moveTo(40, y); g.lineTo(680, y); g.stroke();
-  g.setLineDash([]);
-  circle(0, y, 22, '#0d9488');
-  circle(720, y, 22, '#0d9488');
-}
-// Keeps the logo's shape inside a square
 function image(img, x, y, size) {
   const k = size / Math.max(img.width, img.height);
-  const w = img.width * k, h = img.height * k;
-  g.drawImage(img, x - w / 2, y - h / 2, w, h);
+  g.drawImage(img, x, y, img.width * k, img.height * k);
 }
 
 function draw(logo, brand) {
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 720, c.height);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 800, c.height);
   if (brand) {
-    g.globalAlpha = 0.09;
-    image(brand, 360, c.height / 2 + 100, 540);
+    g.globalAlpha = 0.06;
+    image(brand, 160, c.height / 2 - 200, 480);
     g.globalAlpha = 1;
   }
-  g.fillStyle = '#0d9488'; g.fillRect(0, 0, 720, 230);
-  circle(650, 30, 120, '#ffffff1f');
-  circle(50, 210, 80, '#ffffff1f');
-  circle(360, 230, 92, '#fff');
-  if (logo) {
-    g.save();
-    g.beginPath(); g.arc(360, 230, 80, 0, Math.PI * 2); g.clip();
-    image(logo, 360, 230, 150);
-    g.restore();
-  } else text('🍽️', 360, 256, 72, '#111');
-  wrap(d.hotel, 360, 80, 640, 42, '#fff');
 
-  let y = wrap(d.branch, 360, 370, 640, 34, '#111');
-  if (d.address) y = wrap('📍 ' + d.address, 360, y, 620, 24, '#555');
-  if (d.phone) y = wrap('📞 ' + d.phone, 360, y, 620, 24, '#555');
-  tear(y + 6);
-  y += 60;
-  text('Order ' + d.number, 40, y, 26, '#111', 'left');
-  text(d.date, 680, y, 22, '#666', 'right');
-  y += 60;
+  // Seller on the left, invoice details on the right
+  if (logo) image(logo, 50, 50, 110);
+  text('INVOICE', 750, 90, 42, true, INK, 'right');
+  text('No. ' + d.number, 750, 128, 20, false, GREY, 'right');
+  text(d.date, 750, 156, 20, false, GREY, 'right');
 
-  for (const item of d.items) {
-    text(money(item.total), 680, y, 28, '#111', 'right');
-    y = wrap(item.name, 40, y, 430, 28, '#111', 'left');
-    text(item.qty + ' × ' + money(item.price), 40, y - 4, 22, '#777', 'left', 'normal');
-    y += 52;
-  }
-  tear(y - 20);
+  let y = wrap(d.hotel, 50, 210, 700, 32, true);
+  y = wrap(d.branch, 50, y, 700, 22, true);
+  if (d.address) y = wrap(d.address, 50, y, 700, 20, false, GREY);
+  if (d.phone) y = wrap('Tel: ' + d.phone, 50, y, 700, 20, false, GREY);
+
+  // Item table
+  y += 14;
+  rule(y, INK, 2);
   y += 30;
-  for (const [label, value] of d.totals) {
-    text(label, 40, y, 26, '#666', 'left', 'normal');
-    text(money(value), 680, y, 26, '#111', 'right');
-    y += 42;
+  text('Item', 50, y, 19, true);
+  text('Qty', 470, y, 19, true, INK, 'right');
+  text('Price', 600, y, 19, true, INK, 'right');
+  text('Amount', 750, y, 19, true, INK, 'right');
+  y += 16;
+  rule(y, INK, 2);
+  y += 38;
+  for (const item of d.items) {
+    text(num(item.qty), 470, y, 21, false, INK, 'right');
+    text(num(item.price), 600, y, 21, false, INK, 'right');
+    text(num(item.total), 750, y, 21, false, INK, 'right');
+    y = wrap(item.name, 50, y, 350, 21);
+    rule(y - 14);
+    y += 24;
   }
-  g.fillStyle = '#0d9488'; g.fillRect(30, y - 10, 660, 100);
-  text('Total', 60, y + 54, 34, '#fff', 'left');
-  text(money(d.total), 660, y + 54, 42, '#fff', 'right');
-  y += 150;
-  text('✓ Paid with HesabPay', 360, y, 28, '#0d9488');
-  text('Thank you, enjoy your food! 😋', 360, y + 50, 28, '#111');
-  return y + 100;
+
+  // Totals under the Price and Amount columns
+  const totalsTop = y;
+  for (const [label, value] of d.totals) {
+    text(label, 600, y, 20, false, GREY, 'right');
+    text(num(value), 750, y, 20, false, INK, 'right');
+    y += 34;
+  }
+  rule(y - 14, INK, 2, 430);
+  y += 26;
+  text('Total (AFN)', 600, y, 24, true, INK, 'right');
+  text(num(d.total), 750, y, 30, true, INK, 'right');
+
+  // Stamp
+  g.save();
+  g.translate(150, totalsTop + 40);
+  g.rotate(-0.16);
+  g.strokeStyle = GREEN;
+  g.lineWidth = 4;
+  g.strokeRect(-80, -34, 160, 68);
+  text('PAID', 0, 14, 40, true, GREEN, 'center');
+  g.restore();
+  text('Paid with HesabPay', 50, y, 19, false, GREY);
+
+  y += 70;
+  rule(y);
+  text('Thank you for your order.', 400, y + 42, 21, true, INK, 'center');
+  text('Melmah', 400, y + 72, 18, false, GREY, 'center');
+  return y + 110;
 }
 
-// Resolves to null if a picture cannot load, so the receipt still appears
+// Resolves to null if a picture cannot load, so the invoice still appears
 function load(src) {
   return new Promise(done => {
     if (!src) return done(null);
@@ -236,7 +243,7 @@ Promise.all([load(d.logo), load('/Melmah.png')]).then(([hotel, brand]) => {
   draw(logo, brand);
   const a = document.getElementById('save');
   a.href = c.toDataURL('image/png');
-  a.download = 'receipt-' + d.number + '.png';
+  a.download = 'invoice-' + d.number + '.png';
 });
 </script>`;
 }
