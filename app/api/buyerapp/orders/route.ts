@@ -4,11 +4,24 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { getAuthBuyer } from "@/lib/buyer-auth";
 
-const DELIVERY_FEE = 50;
-const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
+// Must be the same as DELIVERY_FEE in CartScreen.tsx
+const DELIVERY_FEE = 60;
+const fail = (error: string, status = 400) =>
+  NextResponse.json({ error }, { status });
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const num = (v: unknown) =>
   v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null;
+
+// Straight-line distance, the same formula the app uses
+function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
+    Math.cos(lat1 * rad) *
+      Math.cos(lat2 * rad) *
+      Math.sin(((lng2 - lng1) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
 
 export async function POST(request: Request) {
   // The app sends "Authorization: Bearer <token>"
@@ -45,21 +58,57 @@ export async function POST(request: Request) {
 
   const branch = await prisma.branches.findFirst({
     where: { id: branchId, status: "active", hotels: { is_online: true } },
-    select: { id: true, hotels: { select: { delivery_type: true } } },
+    select: {
+      id: true,
+      latitude: true,
+      longitude: true,
+      hotels: {
+        select: {
+          delivery_type: true,
+          min_order_amount: true,
+          max_delivery_distance: true,
+        },
+      },
+    },
   });
   if (!branch) return fail("BRANCH_NOT_FOUND", 404);
   const deliveryType = branch.hotels.delivery_type;
   if (!pickup && deliveryType === "none") return fail("DELIVERY_NOT_AVAILABLE");
 
+  // Delivery distance limit
+  const maxKm = Number(branch.hotels.max_delivery_distance);
+  const lat = num(body.delivery_lat);
+  const lng = num(body.delivery_lng);
+  if (
+    !pickup &&
+    maxKm > 0 &&
+    branch.latitude != null &&
+    branch.longitude != null
+  ) {
+    if (lat === null || lng === null) return fail("DELIVERY_LOCATION_REQUIRED");
+    const km = distanceKm(
+      Number(branch.latitude),
+      Number(branch.longitude),
+      lat,
+      lng,
+    );
+    if (km > maxKm) return fail("TOO_FAR");
+  }
+
   const rows = await prisma.menu_items.findMany({
     where: {
       id: { in: [...wanted.keys()] },
-      branch_items: { some: { branch_id: branch.id, is_online: true, is_available: true } },
+      branch_items: {
+        some: { branch_id: branch.id, is_online: true, is_available: true },
+      },
     },
     select: {
       id: true,
       base_price: true,
-      branch_items: { where: { branch_id: branch.id }, select: { price_override: true } },
+      branch_items: {
+        where: { branch_id: branch.id },
+        select: { price_override: true },
+      },
     },
   });
   if (rows.length !== wanted.size) return fail("ITEM_NOT_AVAILABLE");
@@ -77,6 +126,8 @@ export async function POST(request: Request) {
     };
   });
   const subtotal = +lines.reduce((s, l) => s + l.line_total, 0).toFixed(2);
+  if (subtotal < Number(branch.hotels.min_order_amount))
+    return fail("BELOW_MINIMUM");
   const fee = pickup || deliveryType === "free" ? 0 : DELIVERY_FEE;
 
   const count = await prisma.orders.count({ where: { branch_id: branch.id } });
@@ -97,14 +148,15 @@ export async function POST(request: Request) {
           total_amount: +(subtotal + fee).toFixed(2),
           notes: str(body.note) || null,
           // not null = the customer chose HesabPay
-          payment_reference: body.payment_method === "hesab" ? "hesabpay" : null,
+          payment_reference:
+            body.payment_method === "hesab" ? "hesabpay" : null,
           online_details: {
             create: {
               contact_name: name.slice(0, 150),
               contact_phone: phone.slice(0, 30),
               delivery_address: pickup ? null : address,
-              delivery_lat: pickup ? null : num(body.delivery_lat),
-              delivery_lng: pickup ? null : num(body.delivery_lng),
+              delivery_lat: pickup ? null : lat,
+              delivery_lng: pickup ? null : lng,
             },
           },
           order_items: { create: lines },
