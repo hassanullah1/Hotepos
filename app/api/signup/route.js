@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { createExpiredHotel } from "@/lib/provisionHotel";
 
 // POST /api/signup
-// Body: { plan_id, hotel_name, owner_name, email, phone, channel, verification_id }
+// Body: { plan_id, hotel_name, owner_name, email, phone, business_type_id, channel, verification_id }
 //
 // channel = "hesabpay" → verifies email, checks the email isn't already
 //                        registered, creates the hotel DIRECTLY
@@ -26,6 +26,7 @@ export async function POST(request) {
     owner_name,
     email,
     phone,
+    business_type_id,
     channel,
     verification_id,
   } = body;
@@ -35,6 +36,7 @@ export async function POST(request) {
   }
   if (
     !plan_id ||
+    !business_type_id ||
     !hotel_name?.trim() ||
     !owner_name?.trim() ||
     !email?.trim()
@@ -131,6 +133,17 @@ export async function POST(request) {
       );
     }
 
+    // ── 3b. Validate business type ──────────────────────────
+    const businessType = await prisma.business_types.findUnique({
+      where: { id: business_type_id },
+    });
+    if (!businessType || !businessType.is_active) {
+      return NextResponse.json(
+        { error: "This business type is not available" },
+        { status: 400 },
+      );
+    }
+
     // ── 4. HesabPay: create hotel + owner now ───────────────
     const isHesabPay = channel !== "whatsapp";
 
@@ -141,6 +154,7 @@ export async function POST(request) {
         email: normalizedEmail,
         phone,
         subscription_plan_id: plan_id,
+        business_type_id,
       });
 
       return NextResponse.json({ hotel_id: hotel.id }, { status: 201 });
@@ -150,6 +164,7 @@ export async function POST(request) {
     const signup = await prisma.pending_signups.create({
       data: {
         subscription_plan_id: plan_id,
+        business_type_id,
         hotel_name: hotel_name.trim(),
         owner_name: owner_name.trim(),
         email: normalizedEmail,

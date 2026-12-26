@@ -35,7 +35,7 @@ export async function getPublicMenuByToken(token: string) {
     where: {
       branch_id: branch.id,
       is_available: true,
-      is_online: true,
+     
       menu_item: {
         is_available: true,
         product_kind: { not: "ingredient" },
