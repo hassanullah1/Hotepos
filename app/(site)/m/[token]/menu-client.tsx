@@ -559,10 +559,41 @@ function CartProvider({
 
   async function sendImage() {
     if (list.length === 0 || busy) return;
+
+    if (!wa) {
+      setHint("This branch does not have a valid WhatsApp number.");
+      return;
+    }
+
     setBusy(true);
     setHint("");
+
     try {
       const orderNo = Math.random().toString(36).slice(2, 7).toUpperCase();
+
+      const message = [
+        `🍽️ New Order #${orderNo}`,
+        `Restaurant: ${hotelName}`,
+        `Branch: ${branchName}`,
+        "",
+        ...list.map(
+          (l, i) =>
+            `${i + 1}. ${l.name} × ${l.qty} = ${formatPrice(l.price * l.qty)} AFN`,
+        ),
+        "",
+        `Total: ${formatPrice(total)} AFN`,
+        name.trim() ? `Customer: ${name.trim()}` : "",
+        note.trim() ? `Note: ${note.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      // Open WhatsApp directly to the branch phone
+      const whatsappUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+
+      window.open(whatsappUrl, "_blank");
+
+      // Generate and download bill image
       const blob = await buildBillImage({
         hotelName,
         logoUrl,
@@ -574,41 +605,25 @@ function CartProvider({
         note,
         orderNo,
       });
-      const file = new File([blob], `order-${orderNo}.png`, {
-        type: "image/png",
-      });
 
-      /* Phones: open the share sheet with the image attached */
-      if (
-        typeof navigator !== "undefined" &&
-        navigator.canShare &&
-        navigator.canShare({ files: [file] })
-      ) {
-        await navigator.share({ files: [file], text: shortText(orderNo) });
-        return;
-      }
-
-      /* Desktop fallback: save the image, then open the owner's chat */
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+
       a.href = url;
-      a.download = file.name;
+      a.download = `MELMAH-ORDER-${orderNo}.png`;
+
       document.body.appendChild(a);
       a.click();
       a.remove();
+
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      if (wa) {
-        window.open(
-          `https://wa.me/${wa}?text=${encodeURIComponent(shortText(orderNo))}`,
-          "_blank",
-          "noopener,noreferrer",
-        );
-      }
-      setHint("Bill image saved. Attach it in the WhatsApp chat that opened.");
-    } catch (e: any) {
-      if (e?.name !== "AbortError") {
-        setHint("Could not create the bill image. Please try again.");
-      }
+
+      setHint(
+        "WhatsApp opened and your bill image was downloaded. Attach the image and send your order.",
+      );
+    } catch (error) {
+      console.error(error);
+      setHint("Could not prepare your order. Please try again.");
     } finally {
       setBusy(false);
     }
