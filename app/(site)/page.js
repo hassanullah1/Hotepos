@@ -10,10 +10,14 @@ import Hero from "@/components/Hero";
 import AppShowcase from "@/components/AppShowcase";
 import { pageText } from "@/lib/pageText"; // move your translation copy object here
 
-import KitchenTV from "@/components/KitchenBoard";
 
-import AdminShowcase from "@/components/AdminShowcase";
-import OnlineOrderShowcase from "@/components/Onlineordershowcase";
+
+
+
+import OrderShowcase from "@/components/OrderShowcase";
+import KitchenShowcase from "@/components/KitchenShowcase";
+import ManagerShowcase from "@/components/ManagerShowcase";
+import MenuScanShowcase from "@/components/MenuScanShowcase";
 
 // Placeholder stats — wire up to real counts once the registration backend exists.
 const stats = { hotels: "40+", cities: "6", orders: "12,000+" };
@@ -48,25 +52,19 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <Hero
-        text={text}
-        stats={stats}
-        ArrowIcon={ArrowIcon}
+        isRTL={isRTL}
         onPrimaryCta={goToRegister}
         onSecondaryCta={scrollToHow}
       />
+
       <div id="how-it-works">
         <AppShowcase text={text} />
       </div>
-      <div id="kitchen-screen">
-        {" "}
-        <KitchenTV />
-      </div>
-      <div id="admin-showcase">
-        <AdminShowcase text={text} />
-      </div>
-      <div id="admin-showcase">
-        <OnlineOrderShowcase text={text} />
-      </div>
+      <MenuScanShowcase />
+      <OrderShowcase ctaHref="/register" />
+      <KitchenShowcase />
+      <ManagerShowcase />
+
       {/* Next sections (pricing, testimonials, footer, etc.) get added here
           the same way — one component each. */}
     </div>

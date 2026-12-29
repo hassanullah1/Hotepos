@@ -22,7 +22,10 @@ export async function GET(request: Request) {
       public_token: true,
       total_amount: true,
       created_at: true,
-      branches: { select: { name: true } },
+      // branch name and hotel name
+      branches: {
+        select: { name: true, hotels: { select: { name: true } } },
+      },
       online_details: { select: { delivery_address: true } },
       order_items: {
         select: {

@@ -28,8 +28,23 @@ export async function GET(
     where: {
       hotel_id: branch.hotel_id,
       is_available: { not: false },
-      // hide what this branch marked sold out
-      branch_items: { none: { branch_id: branchId, is_available: false } },
+
+      // ✅ FIX: the item MUST be configured for THIS branch, available,
+      //    AND enabled for online ordering. This mirrors the order route
+      //    in POST /api/buyerapp/orders exactly:
+      //
+      //      branch_items: { some: { branch_id, is_online: true, is_available: true } }
+      //
+      //    So anything shown in the menu is guaranteed to be accepted by
+      //    the order route, and anything rejected as ITEM_NOT_AVAILABLE
+      //    is guaranteed not to be shown.
+      branch_items: {
+        some: {
+          branch_id: branchId,
+          is_online: true,
+          is_available: true,
+        },
+      },
     },
     select: {
       id: true,
@@ -42,6 +57,8 @@ export async function GET(
       category_id: true,
       menu_categories: { select: { id: true, name: true } },
 
+      // The row is now guaranteed to exist (matched by `some` above),
+      // so price_override is always picked up when it's set.
       branch_items: {
         where: { branch_id: branchId },
         select: { price_override: true },
