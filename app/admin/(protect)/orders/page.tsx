@@ -329,8 +329,6 @@ export default function OrdersPage() {
         return String(a.name).localeCompare(String(b.name));
       });
 
-
-
     setMenuItems(available);
 
     // drop anything in the cart that is no longer available
@@ -740,7 +738,6 @@ export default function OrdersPage() {
   }
 
   function printOrder(order: any) {
-    console.log(hotels);
     let target = "Takeaway";
     const hotelName = hotels[0]?.name || "";
     const branch = branches.find((b: any) => b.id === branchId) || null;
@@ -767,9 +764,9 @@ export default function OrdersPage() {
     const rowsHtml = order.items
       .map(
         (i: any) => `<tr>
-          <td>${i.quantity} × ${escapeHtml(i.name)}</td>
-          <td style="text-align:right">${Number(i.line_total).toFixed(2)}</td>
-        </tr>`,
+      <td style="text-align:right"><bdi>${escapeHtml(i.name)}</bdi> <span dir="ltr">× ${i.quantity}</span></td>
+      <td style="text-align:left; white-space:nowrap">${Number(i.line_total).toFixed(2)}</td>
+    </tr>`,
       )
       .join("");
 
@@ -804,15 +801,15 @@ export default function OrdersPage() {
       width: 72mm;              /* use 48mm for 58mm printers */
       padding: 2mm 4mm 0 4mm;   /* no bottom padding */
       font-family: ui-monospace, Menlo, monospace;
-      font-size: 12px;
+      font-size: 14px;
       line-height: 1.3;
     }
-    .h-name { font-size: 15px; font-weight: 700; margin-bottom: 1mm; }
-    .muted { color: #000; font-size: 11px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .h-name { font-size: 17px; font-weight: 700; margin-bottom: 1mm; }
+    .muted { color: #000; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
     td { padding: 2px 0; }
     hr { border: none; border-top: 1px dashed #000; margin: 4px 0; }
-    .total { font-weight: 700; font-size: 13px; text-align: right; }
+    .total { font-weight: 700; font-size: 15px; text-align: right; }
     .center { text-align: center; }
     @media print {
       body { -webkit-print-color-adjust: exact; }
@@ -1323,8 +1320,14 @@ function PosFullscreen({
   function moveDrag(e: any) {
     const d = dragRef.current;
     if (!d) return;
-    const x = Math.min(Math.max(0, e.clientX - d.c.left - d.dx), d.c.width - d.w);
-    const y = Math.min(Math.max(0, e.clientY - d.c.top - d.dy), d.c.height - d.h);
+    const x = Math.min(
+      Math.max(0, e.clientX - d.c.left - d.dx),
+      d.c.width - d.w,
+    );
+    const y = Math.min(
+      Math.max(0, e.clientY - d.c.top - d.dy),
+      d.c.height - d.h,
+    );
     lastPos.current = { x, y };
     setBarPos({ x, y });
   }
@@ -1580,12 +1583,28 @@ function PosFullscreen({
           <div className="h-full flex flex-col">
             <div className="flex items-center gap-1.5 flex-wrap px-3 py-2.5 border-b border-teal-100 dark:border-teal-800/60">
               {[
-                { key: "pos", label: "POS", count: sourceCounts.pos, icon: ShoppingBag },
-                { key: "online", label: "Online", count: sourceCounts.online, icon: Globe },
-                { key: "qr", label: "QR", count: sourceCounts.qr, icon: Table2 },
+                {
+                  key: "pos",
+                  label: "POS",
+                  count: sourceCounts.pos,
+                  icon: ShoppingBag,
+                },
+                {
+                  key: "online",
+                  label: "Online",
+                  count: sourceCounts.online,
+                  icon: Globe,
+                },
+                {
+                  key: "qr",
+                  label: "QR",
+                  count: sourceCounts.qr,
+                  icon: Table2,
+                },
               ]
                 .filter(
-                  (f) => f.key === "pos" || f.count > 0 || sourceFilter === f.key,
+                  (f) =>
+                    f.key === "pos" || f.count > 0 || sourceFilter === f.key,
                 )
                 .map((f) => {
                   const Icon = f.icon;
@@ -1619,7 +1638,9 @@ function PosFullscreen({
                   </p>
                 </div>
               ) : (
-                visibleOrders.map((o: any) => renderOrder(o, () => setTab("cart")))
+                visibleOrders.map((o: any) =>
+                  renderOrder(o, () => setTab("cart")),
+                )
               )}
             </div>
           </div>
@@ -1713,7 +1734,9 @@ function PosFullscreen({
             ) : (
               <PanelRightOpen className="h-4 w-4" />
             )}
-            <span className="hidden sm:inline">{t.orders?.title || "Orders"}</span>
+            <span className="hidden sm:inline">
+              {t.orders?.title || "Orders"}
+            </span>
             <span
               className={`text-[11px] rounded-full px-1.5 py-0.5 ${
                 panelOpen
@@ -1787,7 +1810,9 @@ function PosFullscreen({
                 </div>
                 <div
                   className={`text-[11px] font-medium truncate ${
-                    ctx.ready ? "opacity-70" : "text-amber-300 dark:text-amber-700"
+                    ctx.ready
+                      ? "opacity-70"
+                      : "text-amber-300 dark:text-amber-700"
                   }`}
                 >
                   {ctx.label}
@@ -1987,18 +2012,18 @@ function OrderRow({
           )}
 
           {!compact && (
-          <span
-            className={`inline-flex items-center gap-1 rounded-full bg-white/70 dark:bg-teal-950/40 px-2 py-0.5 text-[11px] font-medium shrink-0 ${
-              STATUS_TEXT[order.status] || "text-gray-500"
-            }`}
-          >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                STATUS_DOT[order.status] || "bg-gray-400"
+              className={`inline-flex items-center gap-1 rounded-full bg-white/70 dark:bg-teal-950/40 px-2 py-0.5 text-[11px] font-medium shrink-0 ${
+                STATUS_TEXT[order.status] || "text-gray-500"
               }`}
-            />
-            {order.status.replace("_", " ")}
-          </span>
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  STATUS_DOT[order.status] || "bg-gray-400"
+                }`}
+              />
+              {order.status.replace("_", " ")}
+            </span>
           )}
 
           <span className="text-[11px] text-teal-700/70 dark:text-teal-300/70 truncate">
@@ -2710,7 +2735,11 @@ function MenuPanel({
 
       {/* Composer-only: hint when nothing is in the cart */}
       {composerOnly && (
-        <div className={items.length === 0 ? "flex-1 min-h-0 px-3 py-3" : "px-3 pt-3"}>
+        <div
+          className={
+            items.length === 0 ? "flex-1 min-h-0 px-3 py-3" : "px-3 pt-3"
+          }
+        >
           {pickWarning}
           {items.length === 0 && (
             <div className="h-full min-h-[140px] flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-teal-200 dark:border-teal-800 px-4">
@@ -2747,7 +2776,7 @@ function MenuPanel({
                 const item = menuItems.find(
                   (m: any) => m.id === ci.menu_item_id,
                 );
-                
+
                 return (
                   <li
                     key={ci.menu_item_id}
