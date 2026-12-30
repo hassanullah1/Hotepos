@@ -764,8 +764,8 @@ export default function OrdersPage() {
     const rowsHtml = order.items
       .map(
         (i: any) => `<tr>
-      <td style="text-align:right"><bdi>${escapeHtml(i.name)}</bdi> <span dir="ltr">× ${i.quantity}</span></td>
-      <td style="text-align:left; white-space:nowrap">${Number(i.line_total).toFixed(2)}</td>
+      <td style="text-align:right; overflow-wrap:anywhere"><bdi>${escapeHtml(i.name)}</bdi> × ${i.quantity}</td>
+      <td style="text-align:left; white-space:nowrap; vertical-align:top">${Number(i.line_total).toFixed(2)}</td>
     </tr>`,
       )
       .join("");
@@ -798,7 +798,8 @@ export default function OrdersPage() {
     @page { size: 80mm auto; margin: 0; }
     html, body { margin: 0; padding: 0; height: auto; }
     body {
-      width: 72mm;              /* use 48mm for 58mm printers */
+      width: 72mm; 
+      box-sizing: border-box;              /* use 48mm for 58mm printers */
       padding: 2mm 4mm 0 4mm;   /* no bottom padding */
       font-family: ui-monospace, Menlo, monospace;
       font-size: 14px;
