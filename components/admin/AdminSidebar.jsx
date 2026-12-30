@@ -55,7 +55,7 @@ import {
  * row in the database (e.g. "pos", "rooms", "payroll", "expenses").
  * ================================================================== */
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   /* ── COMMON ────────────────────────────────────────────────── */
   {
     href: "/admin",

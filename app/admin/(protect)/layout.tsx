@@ -12,6 +12,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserFromCookies } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import RouteGuard from "@/components/admin/RouteGuard";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -183,7 +184,9 @@ export default async function AdminLayout({
             <AdminSetupGate>
               <AdminRootWrapper>
                 <AdminSidebar />
-                <AdminShell>{children}</AdminShell>
+                <AdminShell>
+                  <RouteGuard>{children}</RouteGuard>
+                </AdminShell>
               </AdminRootWrapper>
             </AdminSetupGate>
           </AdminVerificationGate>
