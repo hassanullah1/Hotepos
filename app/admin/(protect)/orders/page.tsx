@@ -798,9 +798,9 @@ export default function OrdersPage() {
     @page { size: 80mm auto; margin: 0; }
     html, body { margin: 0; padding: 0; height: auto; }
     body {
-      width: 72mm; 
+      width: 68mm; 
       box-sizing: border-box;              /* use 48mm for 58mm printers */
-      padding: 2mm 4mm 0 4mm;   /* no bottom padding */
+      padding: 2mm 2mm 0 2mm;   /* no bottom padding */
       font-family: ui-monospace, Menlo, monospace;
       font-size: 14px;
       line-height: 1.3;
@@ -810,7 +810,7 @@ export default function OrdersPage() {
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     td { padding: 2px 0; }
     hr { border: none; border-top: 1px dashed #000; margin: 4px 0; }
-    .total { font-weight: 700; font-size: 15px; text-align: right; }
+   .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
     .center { text-align: center; }
     @media print {
       body { -webkit-print-color-adjust: exact; }
@@ -829,7 +829,10 @@ export default function OrdersPage() {
   <hr/>
   <table dir="rtl">${rowsHtml}</table>
   <hr/>
-  <div class="total">TOTAL: ${Number(order.total_amount).toFixed(2)}</div>
+  <div class="total" dir="rtl">
+  <span>TOTAL:</span>
+  <span>${Number(order.total_amount).toFixed(2)}</span>
+</div>
   ${order.notes ? `<hr/><div class="muted">Note: ${escapeHtml(order.notes)}</div>` : ""}
   <hr/>
   <div class="center muted">${escapeHtml(order.order_number)}</div>
