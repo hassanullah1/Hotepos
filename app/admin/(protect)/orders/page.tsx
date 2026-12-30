@@ -830,7 +830,7 @@ export default function OrdersPage() {
   <table dir="rtl">${rowsHtml}</table>
   <hr/>
   <div class="total" dir="rtl">
-  <span>TOTAL:</span>
+  <span>TOTAL</span>
   <span>${Number(order.total_amount).toFixed(2)}</span>
 </div>
   ${order.notes ? `<hr/><div class="muted">Note: ${escapeHtml(order.notes)}</div>` : ""}
