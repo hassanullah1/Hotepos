@@ -41,7 +41,7 @@ export async function GET(
       branch_items: {
         some: {
           branch_id: branchId,
-          is_online: true,
+          
           is_available: true,
         },
       },
