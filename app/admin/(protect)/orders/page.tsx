@@ -35,6 +35,7 @@ import {
   ShoppingCart,
   Pin,
   GripVertical,
+  Monitor,
 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { useAdminPreferences } from "@/providers/AdminPreferencesProvider";
@@ -478,6 +479,68 @@ export default function OrdersPage() {
 
   /* ───────────── Draft helpers ───────────── */
 
+  // ── Customer display (second screen) ──
+  const [shownId, setShownId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (draft) setShownId(null);
+  }, [draft]);
+
+  useEffect(() => {
+    const picked = orders.find(
+      (o: any) =>
+        o.id === shownId && !["cancelled", "rejected"].includes(o.status),
+    );
+    const useDraft =
+      !picked && draft && (draft.items.length > 0 || draft.mode === "add");
+    const order =
+      picked || (useDraft && orders.find((o: any) => o.id === draft.orderId));
+
+    const lines = (order ? order.items : []).map((i: any) => ({
+      name: i.name,
+      quantity: i.quantity,
+      total: Number(i.line_total),
+    }));
+
+    if (useDraft) {
+      for (const ci of draft.items) {
+        const m = menuItems.find((x: any) => x.id === ci.menu_item_id);
+        if (m)
+          lines.push({
+            name: m.name,
+            quantity: ci.quantity,
+            total: Number(m.price) * ci.quantity,
+          });
+      }
+    }
+
+    const total =
+      Number(order ? order.total_amount : 0) + (useDraft ? draftTotal : 0);
+
+    try {
+      localStorage.setItem(
+        "customer_display",
+        JSON.stringify({ lines, total, paid: picked?.status === "paid" }),
+      );
+    } catch {}
+  }, [shownId, orders, draft, draftTotal, menuItems]);
+
+  useEffect(() => {
+    if (!menuItems.length) return;
+    try {
+      localStorage.setItem(
+        "customer_menu",
+        JSON.stringify(
+          menuItems.map((m: any) => ({
+            name: m.name,
+            price: Number(m.price),
+            image: m.image_url,
+          })),
+        ),
+      );
+    } catch {}
+  }, [menuItems]);
+
   function defaultScope() {
     return "takeaway";
   }
@@ -649,6 +712,7 @@ export default function OrdersPage() {
           return setError(data.error || "Failed to create order");
         }
         setOrders((prev) => [data.order, ...prev]);
+
         if (draft.scope === "room") loadStatic().catch(() => {});
         cancelDraft();
       } else {
@@ -674,6 +738,7 @@ export default function OrdersPage() {
           }
           lastOrder = data.order;
         }
+
         if (lastOrder)
           setOrders((prev) =>
             prev.map((o: any) => (o.id === lastOrder.id ? lastOrder : o)),
@@ -699,6 +764,10 @@ export default function OrdersPage() {
       setOrders((prev) =>
         prev.map((o: any) => (o.id === orderId ? data.order : o)),
       );
+      if (status === "paid") {
+        setShownId(orderId);
+        setTimeout(() => setShownId((c) => (c === orderId ? null : c)), 8000);
+      }
       setError("");
     } catch (err: any) {
       setError(err.message);
@@ -987,6 +1056,20 @@ export default function OrdersPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Open customer screen */}
+            <button
+              onClick={() =>
+                window.open(
+                  "/customer-display",
+                  "customer_display",
+                  "width=1024,height=768",
+                )
+              }
+              title="Open customer screen"
+              className="h-9 w-9 rounded-full flex items-center justify-center border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-900/40"
+            >
+              <Monitor className="h-4 w-4" />
+            </button>
             {/* Order history link: hidden for waiters */}
             {!isWaiter && (
               <Link
@@ -1109,6 +1192,7 @@ export default function OrdersPage() {
                   order={o}
                   active={false}
                   onPrint={() => printOrder(o)}
+                  onShow={() => setShownId(o.id)}
                   onStatus={(s: string) => updateOrderStatus(o.id, s)}
                   onCancel={() => cancelOrder(o.id)}
                   onReject={() => rejectOrder(o.id)}
@@ -1146,6 +1230,7 @@ export default function OrdersPage() {
                     order={o}
                     active={draft?.mode === "add" && draft.orderId === o.id}
                     onPrint={() => printOrder(o)}
+                    onShow={() => setShownId(o.id)}
                     onStatus={(s: string) => updateOrderStatus(o.id, s)}
                     onCancel={() => cancelOrder(o.id)}
                     onReject={() => rejectOrder(o.id)}
@@ -1199,6 +1284,7 @@ export default function OrdersPage() {
               order={o}
               active={draft?.mode === "add" && draft.orderId === o.id}
               onPrint={() => printOrder(o)}
+              onShow={() => setShownId(o.id)}
               onStatus={(s: string) => updateOrderStatus(o.id, s)}
               onCancel={() => cancelOrder(o.id)}
               onReject={() => rejectOrder(o.id)}
@@ -1904,6 +1990,7 @@ function OrderRow({
   active,
   compact = false,
   onPrint,
+  onShow,
   onStatus,
   onCancel,
   onReject,
@@ -1915,6 +2002,7 @@ function OrderRow({
   active: boolean;
   compact?: boolean;
   onPrint: () => void;
+  onShow: () => void;
   onStatus: (s: string) => void;
   onCancel: () => void;
   onReject: () => void;
@@ -2037,6 +2125,13 @@ function OrderRow({
         </div>
 
         <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            onClick={onShow}
+            title="Show to customer"
+            className="h-7 w-7 rounded-full flex items-center justify-center text-teal-700 hover:bg-teal-100/70 dark:text-teal-200 dark:hover:bg-teal-900/60"
+          >
+            <Monitor className="h-3.5 w-3.5" />
+          </button>
           <button
             onClick={onPrint}
             title="Print"
