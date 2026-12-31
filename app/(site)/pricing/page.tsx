@@ -30,6 +30,10 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 const PLANS_ENDPOINT = "/api/public/subscription-plans";
 
+const DISCOUNT_2027 = 0.3;
+// Last moment of the offer (Kabul time)
+const DISCOUNT_ENDS_AT = new Date("2027-01-03T23:59:59+04:30").getTime();
+
 const TIER_ICONS = [Store, Building2, Zap, Rocket, Crown, Gem];
 
 const SECTION_ICONS: Record<string, any> = {
@@ -51,7 +55,58 @@ const getSectionIcon = (key: string) => SECTION_ICONS[key] ?? Sparkles;
 
 const isNil = (v: unknown) => v === null || v === undefined;
 
+const OFFER_TEXT = {
+  en: {
+    free: "Free",
+    title: "DISCOUNT",
+    card: "CARD",
+    year: "For the year 2027",
+    valid: "Valid until",
+    apply: "Apply 2027 discount",
+    applied: "Discount applied",
+  },
+  fa: {
+    free: "رایگان",
+    title: "کارت",
+    card: "تخفیف",
+    year: "برای سال ۲۰۲۷",
+    valid: "اعتبار تا",
+    apply: "اعمال تخفیف ۲۰۲۷",
+    applied: "تخفیف اعمال شد",
+  },
+  ps: {
+    free: "وړیا",
+    title: "د تخفیف",
+    card: "کارت",
+    year: "د ۲۰۲۷ کال لپاره",
+    valid: "اعتبار تر",
+    apply: "د ۲۰۲۷ تخفیف پلی کړئ",
+    applied: "تخفیف پلی شو",
+  },
+};
+type Lang = keyof typeof OFFER_TEXT;
+
 /* ---------- hooks ---------- */
+
+function useLang(): Lang {
+  const [lang, setLang] = useState<Lang>("en");
+  useEffect(() => {
+    const read = () => {
+      const code = document.documentElement.lang.toLowerCase();
+      if (code.startsWith("ps")) setLang("ps");
+      else if (/^(fa|prs|da)/.test(code)) setLang("fa");
+      else setLang("en");
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  return lang;
+}
 
 function useCountUp(value: number, duration = 900) {
   const [display, setDisplay] = useState(0);
@@ -153,15 +208,17 @@ function PlanCTA({
   plan,
   featured,
   t,
+  discounted,
 }: {
   plan: any;
   featured: boolean;
   t: any;
+  discounted: boolean;
 }) {
   const isCustom = isNil(plan.price_monthly);
   const href = isCustom
     ? "/contact"
-    : `/signup?plan=${encodeURIComponent(plan.id)}`;
+    : `/signup?plan=${encodeURIComponent(plan.id)}${discounted ? "&discount=2027" : ""}`;
   return (
     <Link
       href={href}
@@ -177,6 +234,168 @@ function PlanCTA({
   );
 }
 
+/* ---------- new year offer card ---------- */
+
+function OfferCard({
+  lang,
+  applied,
+  onToggle,
+}: {
+  lang: Lang;
+  applied: boolean;
+  onToggle: () => void;
+}) {
+  const text = OFFER_TEXT[lang];
+  const [left, setLeft] = useState<number | null>(null);
+
+  useEffect(() => {
+    const update = () => setLeft(Math.max(0, DISCOUNT_ENDS_AT - Date.now()));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const labels = {
+    en: ["Days", "Hours", "Min", "Sec"],
+    fa: ["روز", "ساعت", "دقیقه", "ثانیه"],
+    ps: ["ورځې", "ساعته", "دقیقې", "ثانیې"],
+  }[lang];
+
+  const s = Math.floor((left ?? 0) / 1000);
+  const time = [
+    Math.floor(s / 86400),
+    Math.floor(s / 3600) % 24,
+    Math.floor(s / 60) % 60,
+    s % 60,
+  ];
+
+  function onMove(e: React.MouseEvent<HTMLDivElement>) {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--rx", `${-y * 8}deg`);
+    el.style.setProperty("--ry", `${x * 8}deg`);
+  }
+
+  function onLeave(e: React.MouseEvent<HTMLDivElement>) {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
+  }
+
+  return (
+    <div
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className="offer-tilt offer-border mx-auto mt-10 w-full max-w-lg rounded-[26px] p-[2px]"
+    >
+      <div className="offer-card relative overflow-hidden rounded-3xl text-center text-white">
+        <div dir="ltr" className="relative">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 130"
+            preserveAspectRatio="xMinYMin meet"
+            className="pointer-events-none absolute left-0 top-0 z-10 h-full w-[42%] drop-shadow-xl"
+          >
+            <defs>
+              <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#ff7a5c" />
+                <stop offset="0.5" stopColor="#d91f26" />
+                <stop offset="1" stopColor="#7a0a12" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#ribbon)">
+              <path d="M97 0h22L0 119V97z" />
+              <path d="M50 58L24 124l17-7 8 17 17-70z" />
+              <path d="M58 57l38 57 4-19 18 3-48-48z" />
+              <path d="M54 54C27 7-4 16 4 40s33 22 50 14z" />
+              <path d="M54 54c10-52 52-55 51-31S78 57 54 54z" />
+              <rect x="44" y="43" width="21" height="21" rx="8" />
+            </g>
+          </svg>
+
+          {/* Red area */}
+          <div className="relative flex h-32 items-center justify-end pe-6 sm:h-40">
+            <Sparkles
+              size={16}
+              className="twinkle absolute right-6 top-4 text-amber-300"
+            />
+            <Sparkles
+              size={11}
+              className="twinkle absolute left-1/2 top-8 text-white [animation-delay:700ms]"
+            />
+            <Sparkles
+              size={13}
+              className="twinkle absolute bottom-4 left-[45%] text-amber-200 [animation-delay:1300ms]"
+            />
+            <p className="flex items-start text-7xl font-black leading-none drop-shadow-lg sm:text-8xl">
+              <span className="bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">
+                {Math.round(DISCOUNT_2027 * 100)}
+              </span>
+              <span className="text-4xl text-orange-400 sm:text-5xl">%</span>
+            </p>
+          </div>
+
+          {/* Ticket cuts */}
+          <span className="absolute -left-3 top-32 z-20 h-6 w-6 -translate-y-1/2 rounded-full bg-[var(--p-bg)] sm:top-40" />
+          <span className="absolute -right-3 top-32 z-20 h-6 w-6 -translate-y-1/2 rounded-full bg-[var(--p-bg)] sm:top-40" />
+
+          {/* White area */}
+          <div className="flex justify-end border-t-2 border-dashed border-[#d91f26]/40 bg-gradient-to-br from-white to-amber-50 py-4 pe-6 ps-[42%]">
+            <div
+              dir={lang === "en" ? "ltr" : "rtl"}
+              className={`flex flex-col ${lang === "en" ? "items-end" : "items-start"}`}
+            >
+              <p className="text-2xl font-black leading-tight text-[#2b0a10] sm:text-3xl">
+                {text.title}
+              </p>
+              <p className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-2xl font-black leading-tight text-transparent sm:text-3xl">
+                {text.card}
+              </p>
+              <p className="text-sm font-bold text-[#2b0a10]">{text.year}</p>
+              <p className="mt-1 rounded-md border-2 border-[#2b0a10] px-2 text-[10px] font-bold text-[#2b0a10]">
+                {text.valid} <span dir="ltr">03/01/2027</span>
+              </p>
+
+              <div className="mt-3 flex gap-1.5">
+                {time.map((value, i) => (
+                  <div
+                    key={i}
+                    className="min-w-[40px] rounded-lg bg-[#2b0a10] px-1 py-1 text-center"
+                  >
+                    <p className="text-sm font-black tabular-nums text-amber-300">
+                      {left === null ? "--" : String(value).padStart(2, "0")}
+                    </p>
+                    <p className="text-[8px] font-semibold text-white/70">
+                      {labels[i]}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-pressed={applied}
+                className={
+                  "mt-3 rounded-full px-4 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b0a10] focus-visible:ring-offset-2 sm:px-6 sm:text-sm " +
+                  (applied
+                    ? "bg-gradient-to-r from-emerald-600 to-emerald-700"
+                    : "bg-gradient-to-r from-[#ff4d3d] to-[#b0121c]")
+                }
+              >
+                {applied ? `✓ ${text.applied}` : text.apply}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="shine pointer-events-none absolute inset-0 z-20" />
+      </div>
+    </div>
+  );
+}
+
 /* ---------- plan card ---------- */
 
 function PlanCard({
@@ -188,6 +407,7 @@ function PlanCard({
   t,
   isRTL,
   widthClass,
+  discounted,
 }: {
   plan: any;
   index: number;
@@ -197,10 +417,15 @@ function PlanCard({
   t: any;
   isRTL: boolean;
   widthClass: string;
+  discounted: boolean;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const lang = useLang();
   const Icon = TIER_ICONS[index % TIER_ICONS.length];
   const hasPrice = !isNil(plan.price_monthly);
+  const isFirst = index === 0;
+  const price = Number(plan.price_monthly);
+  const finalPrice = discounted ? price * (1 - DISCOUNT_2027) : price;
 
   const sections: any[] = Array.isArray(plan.sections) ? plan.sections : [];
   const delay = Math.min(index, 8) * 90;
@@ -293,27 +518,8 @@ function PlanCard({
             </p>
           )}
 
-          <div className="relative mt-5 flex items-baseline gap-1">
-            {hasPrice ? (
-              <>
-                <span className="text-2xl font-semibold text-[var(--p-acc)]">
-                  ؋
-                </span>
-                <span
-                  className="text-5xl font-bold tabular-nums tracking-tight text-[var(--p-head)]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {mounted ? (
-                    <AnimatedPrice value={Number(plan.price_monthly)} />
-                  ) : (
-                    0
-                  )}
-                </span>
-                <span className="text-sm font-medium text-[var(--p-mute)]">
-                  /mo
-                </span>
-              </>
-            ) : (
+          <div className="relative mt-5">
+            {isFirst || !hasPrice ? (
               <span
                 className={
                   "text-4xl font-semibold text-[var(--p-head)] " +
@@ -321,13 +527,38 @@ function PlanCard({
                 }
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Custom
+                {isFirst ? OFFER_TEXT[lang].free : "Custom"}
+              </span>
+            ) : (
+              <span className="flex flex-wrap items-baseline gap-1">
+                <span className="text-2xl font-semibold text-[var(--p-acc)]">
+                  ؋
+                </span>
+                <span
+                  className="text-5xl font-bold tabular-nums tracking-tight text-[var(--p-head)]"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {mounted ? <AnimatedPrice value={finalPrice} /> : 0}
+                </span>
+                <span className="text-sm font-medium text-[var(--p-mute)]">
+                  /mo
+                </span>
+                {discounted && (
+                  <s className="ms-2 text-sm text-[var(--p-mute)]">
+                    ؋{price.toLocaleString()}
+                  </s>
+                )}
               </span>
             )}
           </div>
 
           <div className="relative mt-5">
-            <PlanCTA plan={plan} featured={featured} t={t} />
+            <PlanCTA
+              plan={plan}
+              featured={featured}
+              t={t}
+              discounted={discounted && !isFirst}
+            />
           </div>
 
           <div className="relative mt-6 space-y-4 rounded-xl bg-[var(--p-inset)] p-4">
@@ -359,7 +590,7 @@ function PlanCard({
                 Layers,
                 t.pricingBasicFeatures || "Basic Features",
               )}
-             
+
               {sections.map((section: any) =>
                 featureRow(
                   section.key,
@@ -388,10 +619,13 @@ function widthFor(count: number) {
 export default function PricingPage() {
   const t = useTranslation();
   const isRTL = useIsRTL();
+  const lang = useLang();
   const [plans, setPlans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [daysLeft, setDaysLeft] = useState(0);
   const tRef = useRef(t);
   tRef.current = t;
 
@@ -427,6 +661,18 @@ export default function PricingPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const update = () =>
+      setDaysLeft(
+        Math.max(0, Math.ceil((DISCOUNT_ENDS_AT - Date.now()) / 86_400_000)),
+      );
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const discounted = applied && daysLeft > 0;
 
   const featuredId = useMemo(() => {
     if (!plans.length) return null;
@@ -494,6 +740,14 @@ export default function PricingPage() {
           </p>
         </div>
 
+        {daysLeft > 0 && (
+          <OfferCard
+            lang={lang}
+            applied={applied}
+            onToggle={() => setApplied((v) => !v)}
+          />
+        )}
+
         {error && (
           <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#E5484D]/50 bg-[#E5484D]/10 px-4 py-3 text-center text-sm text-[var(--p-err)]">
             {error}. {t.pricingReload}
@@ -534,6 +788,7 @@ export default function PricingPage() {
                 t={t}
                 isRTL={isRTL}
                 widthClass={widthClass}
+                discounted={discounted}
               />
             ))
           )}
@@ -690,7 +945,32 @@ export default function PricingPage() {
           );
         }
 
+        .offer-card {
+          background: radial-gradient(circle at 70% 20%, #5a0f1c, #2b0710 70%);
+        }
+        @keyframes shine {
+          0%,
+          60% {
+            transform: translateX(-100%);
+          }
+          100% {
+            transform: translateX(100%);
+          }
+        }
+        .shine {
+          background: linear-gradient(
+            110deg,
+            transparent 40%,
+            rgba(255, 255, 255, 0.22) 50%,
+            transparent 60%
+          );
+          animation: shine 4s ease-in-out infinite;
+        }
+
         @media (prefers-reduced-motion: reduce) {
+          .shine {
+            display: none;
+          }
           .blob-a,
           .blob-b,
           .blob-c,
